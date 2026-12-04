@@ -7,9 +7,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Kairos">
-<link rel="manifest" href="/manifest.webmanifest?v=4">
-<link rel="icon" href="/favicon.png?v=4" type="image/png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4">
+<link rel="manifest" href="/manifest.webmanifest?v=5">
+<link rel="icon" href="/favicon.png?v=5" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5">
 <script>window.KAIROS_APP = "kai"; window.KAIROS_OTHER = "https://calendar.francescogrisoni.com/";</script>
 
 <meta charset="utf-8">
@@ -3176,7 +3176,7 @@ window.KR_LOCK = (() => {
                 set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
                 del(k) { try { localStorage.removeItem(k); } catch (e) {} }};
 
-    const CAL = window.KAIROS_APP === 'cal', NAME = CAL ? 'Calendario' : 'Kairos';
+    const CAL = window.KAIROS_APP === 'cal', NAME = CAL ? 'Kairos Calendar' : 'Kairos';
     const el = document.createElement('div');
     el.id = 'kr-lock';
     el.innerHTML = `<style>
@@ -3197,7 +3197,7 @@ window.KR_LOCK = (() => {
       #kr-lock [hidden]{display:none!important}
     </style>
     <main>
-      <img class="kr-ic" src="/icon-192.png?v=4" alt="">
+      <img class="kr-ic" src="/icon-192.png?v=5" alt="">
       <h1>${NAME}</h1>
       <div class="box" data-v="bio" hidden>
         <button class="go" type="button" data-a="bio">Sblocca con l'impronta</button>
@@ -3669,7 +3669,7 @@ function flip(){
   const c = $("#c3"); c.style.transition = reduce ? "none" : ""; c.style.transform = `rotateY(${state.turns*180}deg)`;
   setTimeout(() => {
     state.face = state.face === "cal" ? "kai" : "cal"; state.sel = null; render(); renderBar();
-    const lg = $("#lg"); if (lg) lg.title = state.face === "cal" ? "Apri Kairos" : "Apri Calendario";
+    const lg = $("#lg"); if (lg) lg.title = state.face === "cal" ? "Apri Kairos" : "Apri Kairos Calendar";
     const f = $("#face"); f.classList.remove("in"); void f.offsetWidth; f.classList.add("in");
   }, reduce ? 0 : 230);
   setTimeout(() => flipping = false, reduce ? 0 : 520);
@@ -3769,7 +3769,7 @@ function render(rebuild){
     root.innerHTML = `<div class="stage"><iframe src="?embed=1&pair=${PAIR.v}${new URLSearchParams(location.search).get("font") ? "&font=" + new URLSearchParams(location.search).get("font") : ""}&fst=${FSTYLE.v}&face=${state.face}&screen=${state.screen}&pv=${state.pv}&cbar=${state.cbar}${state.tint?"":"&notint=1"}${state.oldc?"&oldc=1":""}${state.light?"&light=1":""}"></iframe></div>`; return;
   }
   if (!$("#shell") || rebuild) {
-    root.innerHTML = `<div class="shell" id="shell"><button class="lg" id="lg" aria-label="Passa all'altra app" title="${state.face === "cal" ? "Apri Kairos" : "Apri Calendario"}"><div class="c3" id="c3" style="transform:rotateY(${state.turns*180}deg)"><div class="lfront">${logo(false)}</div><div class="lback">${calLogo()}</div></div></button><div id="face"></div></div>`;
+    root.innerHTML = `<div class="shell" id="shell"><button class="lg" id="lg" aria-label="Passa all'altra app" title="${state.face === "cal" ? "Apri Kairos" : "Apri Kairos Calendar"}"><div class="c3" id="c3" style="transform:rotateY(${state.turns*180}deg)"><div class="lfront">${logo(false)}</div><div class="lback">${calLogo()}</div></div></button><div id="face"></div></div>`;
     $("#lg").onclick = flip;
   }
   $("#lg").title = state.face === "cal" ? "Gira: Obiettivi" : "Gira: Calendario";
@@ -5388,7 +5388,7 @@ async function pushOn(){
     // sul telefono le due app sono separate: gli eventi al Calendario, il resto a Kairos. Sul Mac tutto.
     // due app su due indirizzi (6 dicembre 2026): ognuna ha la sua iscrizione; gli eventi al Calendario, il resto a Kairos
     const kinds = KAIROS_APP === "cal" ? ["eventi"] : ["riepiloghi"];
-    const nome = `${/Android/.test(navigator.userAgent) ? "Android" : PUSH.ios ? "iPhone" : "Mac"} · ${KAIROS_APP === "cal" ? "Calendario" : "Kairos"}`;
+    const nome = `${/Android/.test(navigator.userAgent) ? "Android" : PUSH.ios ? "iPhone" : "Mac"} · ${KAIROS_APP === "cal" ? "Kairos Calendar" : "Kairos"}`;
     PUSH.st = await KG.wk("/push/subscribe", {sub: sub.toJSON(), kinds, app: KAIROS_APP, nome}).then(r => ({iscritto: true, kinds: r.kinds}));
     pushPrefs(true);
     toast("Notifiche attive su questo dispositivo");
@@ -5479,7 +5479,7 @@ function renderSettings(){
       ${st && st.iscritto ? `${tog("nt-kev", kinds.includes("eventi"), "Eventi e call", "L'avviso prima e, per le call, quello con Partecipa")}
         ${tog("nt-krp", kinds.includes("riepiloghi"), "Kairos", "Blocchi con la campanella, promemoria, buongiorno, da ripianificare, revisione")}
         ${row("Prova", "Arriva anche con l'app chiusa", `<button class="btn" id="nt-t1">Notifica</button><button class="btn" id="nt-t2">Call</button>`)}` : ""}
-      ${`<div class="srow"><span><small>Kairos e Calendario sono due app: gli eventi arrivano al Calendario, il resto (blocchi, promemoria, riepiloghi) a Kairos. Attivale in tutte e due.</small></span></div>`}
+      ${`<div class="srow"><span><small>Kairos e Kairos Calendar sono due app: gli eventi arrivano a Kairos Calendar, il resto (blocchi, promemoria, riepiloghi) a Kairos. Attivale in tutte e due.</small></span></div>`}
     </div>
     <div class="sgh">Eventi</div><div class="sgrp">
       ${row("Avviso prima", "", sel("nt-lead", [5, 10, 15, 30].map(n => [n, n + " minuti"]), NOT.lead))}
