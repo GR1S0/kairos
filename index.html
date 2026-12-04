@@ -7,9 +7,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Kairos">
-<link rel="manifest" href="/manifest.webmanifest?v=2">
-<link rel="icon" href="/favicon.png?v=2" type="image/png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<link rel="manifest" href="/manifest.webmanifest?v=3">
+<link rel="icon" href="/favicon.png?v=3" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
 <script>window.KAIROS_APP = "kai";</script>
 
 <meta charset="utf-8">
@@ -2120,9 +2120,18 @@ body.light .mi.k.fatta{background:none;color:#8A8A94}
 .mmd:hover b{background:var(--hover)}
 .mmd.out{color:var(--faint)}
 .mmd.td b,.mmd.td:hover b{background:var(--acc);color:#17171B;font-weight:600}
+/* finestra installata su Mac: la barra del titolo diventa parte dell'app (Window Controls Overlay, 4 dicembre 2026).
+   Le colonne salgono fino in cima, il contenuto scende dell'altezza della barra, i tre pallini stanno sopra la barra laterale. */
+@media (display-mode: window-controls-overlay){ html{--tb:env(titlebar-area-height,33px)} }
+html.wco{--tb:33px}
+.kapp > .rail,.kapp > main,.kapp > .day,.capp > .csb,.capp > .cmain{border-top:var(--tb,0px) solid transparent}
+.lg{top:calc(15px + var(--tb,0px))}
+.tbdrag{display:none}
+@media (display-mode: window-controls-overlay){ .tbdrag{display:block;position:fixed;left:0;right:0;top:0;height:var(--tb);z-index:5;app-region:drag;-webkit-app-region:drag} }
 </style>
 </head>
 <body>
+<div class="tbdrag" aria-hidden="true"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="goo" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur in="SourceGraphic" stdDeviation="3.2" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8" result="g"/><feComposite in="SourceGraphic" in2="g" operator="atop"/></filter></defs></svg>
 <div id="root"></div>
 <script>
@@ -3188,7 +3197,7 @@ window.KR_LOCK = (() => {
       #kr-lock [hidden]{display:none!important}
     </style>
     <main>
-      <img class="kr-ic" src="${CAL ? '/calendario/icon-192.png' : '/icon-192.png'}?v=2" alt="">
+      <img class="kr-ic" src="${CAL ? '/calendario/icon-192.png' : '/icon-192.png'}?v=3" alt="">
       <h1>${NAME}</h1>
       <div class="box" data-v="bio" hidden>
         <button class="go" type="button" data-a="bio">Sblocca con l'impronta</button>
@@ -3563,6 +3572,7 @@ const logo = tinted => { const [a,b,c] = tinted ? ["#C9B2FF","#7656E0","#E6DBFF"
 
 const params = new URLSearchParams(location.search);
 const EMBED = params.has("embed");
+if (params.has("wco")) document.documentElement.classList.add("wco");   // anteprima della barra integrata, fuori dalla finestra installata
 const phoneMQ = matchMedia("(max-width:720px)");
 const state = { view:"mac",   // 3 dicembre 2026: si apre sul Mac; "App telefono" passa al telefono, ricliccando il pulsante acceso si torna al Mac
   face: params.get("face") || (window.KAIROS_APP === "cal" ? "cal" : "kai"), screen: params.get("screen") || "piano", pv: params.get("pv") || "colonne",
@@ -5374,7 +5384,7 @@ async function pushOn(){
     const sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: unb64u(await KG.pushKey())});
     // sul telefono le due app sono separate: gli eventi al Calendario, il resto a Kairos. Sul Mac tutto.
     const kinds = !PUSH.ios ? ["eventi", "riepiloghi"] : KAIROS_APP === "cal" ? ["eventi"] : ["riepiloghi"];
-    const nome = `${PUSH.ios ? "iPhone" : "Mac"} · ${KAIROS_APP === "cal" ? "Calendario" : "Kairos"}`;
+    const nome = `${/Android/.test(navigator.userAgent) ? "Android" : PUSH.ios ? "iPhone" : "Mac"} · ${KAIROS_APP === "cal" ? "Calendario" : "Kairos"}`;
     PUSH.st = await KG.wk("/push/subscribe", {sub: sub.toJSON(), kinds, app: KAIROS_APP, nome}).then(r => ({iscritto: true, kinds: r.kinds}));
     pushPrefs(true);
     toast("Notifiche attive su questo dispositivo");

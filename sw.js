@@ -1,5 +1,5 @@
 // Kairos: il guscio delle due app resta disponibile offline; i dati li tiene store.js (IndexedDB).
-const C = 'kairos-2';
+const C = 'kairos-3';
 const SHELL = ['/', '/index.html', '/calendario/', '/calendario/index.html', '/icon-192.png', '/calendario/icon-192.png', '/img/aree/montagna-320.png', '/img/aree/albero-320.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).catch(() => {})); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
