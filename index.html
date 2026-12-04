@@ -3269,7 +3269,8 @@ window.KR_LOCK = (() => {
         catch (x) { go.disabled = false; go.textContent = 'Sblocca'; input.value = ''; input.focus(); return err('Codice sbagliato.'); }
         if (ls.get('kr-bio') || ls.get('kr-ask')) return done(k);
         pending = k;
-        if (!window.PublicKeyCredential) $('[data-a=bio-on]').hidden = true;
+        // nell'app per Mac le passkey non ci sono (WebKit le dà solo ai browser): restano "Senza codice" e il codice
+        if (!window.PublicKeyCredential || window.KAIROS_MAC) $('[data-a=bio-on]').hidden = true;
         show('offer');
       });
       // alla cifra finale parte da solo
@@ -3344,6 +3345,8 @@ window.KP = (() => {
 (async () => {
   const cfg = await KR_LOCK();
   if (!cfg) { document.body.insertAdjacentHTML("beforeend", '<p style="padding:40px;color:#ECECEF">Kairos non è configurato: manca accesso.json.</p>'); return; }
+  // nell'app per Mac (macapp/): l'app chiede da sé al Worker le notifiche, con l'indirizzo e la chiave che arrivano da qui
+  if (window.KAIROS_MAC) try { webkit.messageHandlers.kairos.postMessage({worker: cfg.worker || "", appKey: cfg.appKey || ""}); } catch (e) {}
   const say = s => { window.KAIROS_SYNC = s; const el = document.querySelector("#ksync"); if (el) el.dataset.s = s; };
   const dati = await KS.init(cfg, {onRemote: d => window.KAIROS_REMOTE && window.KAIROS_REMOTE(d), onState: say});
   KG.init(cfg);
@@ -5465,11 +5468,11 @@ function renderSettings(){
   const chk = (id, on, l) => `<input type="checkbox" class="stog" id="${id}" ${on ? "checked" : ""} aria-label="${l}">`;
   const RUL = [["sempre", "Sempre"], ["persone", "Con persone"], ["mattina", "Al mattino"], ["mai", "Mai"]];
   const st = PUSH.st, kinds = (st && st.kinds) || [];
-  const devState = !PUSH.ok ? (PUSH.ios && !PUSH.home ? "Su iPhone arrivano solo dall'app aggiunta alla schermata Home da Safari" : "Questo browser non le riceve")
+  const devState = window.KAIROS_MAC ? "Le manda l'app per Mac, anche con la finestra chiusa" : !PUSH.ok ? (PUSH.ios && !PUSH.home ? "Su iPhone arrivano solo dall'app aggiunta alla schermata Home da Safari" : "Questo browser non le riceve")
     : !KG.on ? "Prima va collegato il Worker (e Google)"
     : Notification.permission === "denied" ? "Bloccate: si riattivano nelle impostazioni del sistema"
     : st && st.iscritto ? (st.errore ? "Attive su questo dispositivo (il Worker ora non risponde)" : "Attive su questo dispositivo") : st ? "Spente su questo dispositivo" : "…";
-  const devBtn = PUSH.ok && KG.on && Notification.permission !== "denied" && st
+  const devBtn = window.KAIROS_MAC ? `<button class="btn" data-macprova="0">Notifica</button><button class="btn" data-macprova="1">Call</button>` : PUSH.ok && KG.on && Notification.permission !== "denied" && st
     ? st.iscritto ? `<button class="btn" id="nt-off">Spegni</button>` : `<button class="btn main" id="nt-on" ${PUSH.busy ? "disabled" : ""}>${PUSH.busy ? "Un attimo…" : "Attiva"}</button>` : "";
   const notif = `<div class="sgh">Questo dispositivo</div><div class="sgrp">
       ${row("Notifiche", devState, devBtn)}
@@ -5504,7 +5507,8 @@ function renderSettings(){
   $$("[data-stab]").forEach(b => b.onclick = () => { if (state.setTab === b.dataset.stab) return; const ord = ["obi", "cal", "not"];
     K.suono.scelta(Math.sign(ord.indexOf(b.dataset.stab) - ord.indexOf(tab)) || 1, 2); state.setTab = b.dataset.stab; render(); });
   if (tab === "not") {
-    if (!PUSH.st && PUSH.ok && KG.on) pushCheck();
+    if (!PUSH.st && PUSH.ok && KG.on && !window.KAIROS_MAC) pushCheck();
+    $$("[data-macprova]").forEach(b => b.onclick = () => { try { webkit.messageHandlers.kairos.postMessage({prova: b.dataset.macprova === "1"}); } catch (e) {} });
     const ck = (id, fn) => { const el = $("#" + id); if (el) el.onchange = () => fn(el.checked); };
     const nv = (id, fn) => { const el = $("#" + id); if (el) el.onchange = () => { fn(el.value); pushPrefs(); saveSoon(); }; };
     const on = $("#nt-on"); if (on) on.onclick = pushOn;
