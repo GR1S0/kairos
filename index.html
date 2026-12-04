@@ -7,10 +7,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Kairos">
-<link rel="manifest" href="/manifest.webmanifest?v=3">
-<link rel="icon" href="/favicon.png?v=3" type="image/png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
-<script>window.KAIROS_APP = "kai";</script>
+<link rel="manifest" href="/manifest.webmanifest?v=4">
+<link rel="icon" href="/favicon.png?v=4" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4">
+<script>window.KAIROS_APP = "kai"; window.KAIROS_OTHER = "https://calendar.francescogrisoni.com/";</script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -3176,7 +3176,7 @@ window.KR_LOCK = (() => {
                 set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
                 del(k) { try { localStorage.removeItem(k); } catch (e) {} }};
 
-    const CAL = location.pathname.startsWith('/calendario'), NAME = CAL ? 'Calendario' : 'Kairos';
+    const CAL = window.KAIROS_APP === 'cal', NAME = CAL ? 'Calendario' : 'Kairos';
     const el = document.createElement('div');
     el.id = 'kr-lock';
     el.innerHTML = `<style>
@@ -3197,7 +3197,7 @@ window.KR_LOCK = (() => {
       #kr-lock [hidden]{display:none!important}
     </style>
     <main>
-      <img class="kr-ic" src="${CAL ? '/calendario/icon-192.png' : '/icon-192.png'}?v=3" alt="">
+      <img class="kr-ic" src="/icon-192.png?v=4" alt="">
       <h1>${NAME}</h1>
       <div class="box" data-v="bio" hidden>
         <button class="go" type="button" data-a="bio">Sblocca con l'impronta</button>
@@ -5383,7 +5383,8 @@ async function pushOn(){
     const reg = await pushReg();
     const sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: unb64u(await KG.pushKey())});
     // sul telefono le due app sono separate: gli eventi al Calendario, il resto a Kairos. Sul Mac tutto.
-    const kinds = !PUSH.ios ? ["eventi", "riepiloghi"] : KAIROS_APP === "cal" ? ["eventi"] : ["riepiloghi"];
+    // due app su due indirizzi (6 dicembre 2026): ognuna ha la sua iscrizione; gli eventi al Calendario, il resto a Kairos
+    const kinds = KAIROS_APP === "cal" ? ["eventi"] : ["riepiloghi"];
     const nome = `${/Android/.test(navigator.userAgent) ? "Android" : PUSH.ios ? "iPhone" : "Mac"} · ${KAIROS_APP === "cal" ? "Calendario" : "Kairos"}`;
     PUSH.st = await KG.wk("/push/subscribe", {sub: sub.toJSON(), kinds, app: KAIROS_APP, nome}).then(r => ({iscritto: true, kinds: r.kinds}));
     pushPrefs(true);
@@ -5475,7 +5476,7 @@ function renderSettings(){
       ${st && st.iscritto ? `${tog("nt-kev", kinds.includes("eventi"), "Eventi e call", "L'avviso prima e, per le call, quello con Partecipa")}
         ${tog("nt-krp", kinds.includes("riepiloghi"), "Kairos", "Blocchi con la campanella, promemoria, buongiorno, da ripianificare, revisione")}
         ${row("Prova", "Arriva anche con l'app chiusa", `<button class="btn" id="nt-t1">Notifica</button><button class="btn" id="nt-t2">Call</button>`)}` : ""}
-      ${PUSH.ios ? `<div class="srow"><span><small>Sull'iPhone Kairos e Calendario sono due app: gli eventi arrivano al Calendario, il resto (blocchi, promemoria, riepiloghi) a Kairos. Attivale in tutte e due.</small></span></div>` : ""}
+      ${`<div class="srow"><span><small>Kairos e Calendario sono due app: gli eventi arrivano al Calendario, il resto (blocchi, promemoria, riepiloghi) a Kairos. Attivale in tutte e due.</small></span></div>`}
     </div>
     <div class="sgh">Eventi</div><div class="sgrp">
       ${row("Avviso prima", "", sel("nt-lead", [5, 10, 15, 30].map(n => [n, n + " minuti"]), NOT.lead))}
