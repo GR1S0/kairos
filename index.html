@@ -3167,39 +3167,40 @@ window.KR_LOCK = (() => {
                 set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
                 del(k) { try { localStorage.removeItem(k); } catch (e) {} }};
 
+    const CAL = location.pathname.startsWith('/calendario'), NAME = CAL ? 'Calendario' : 'Kairos';
     const el = document.createElement('div');
     el.id = 'kr-lock';
     el.innerHTML = `<style>
       #kr-lock{position:fixed;inset:0;z-index:9999;overflow:auto;background:#1C1C21;color:#ECECEF;display:grid;place-items:center;font:400 16px/1.45 system-ui,-apple-system,sans-serif;
         padding:max(24px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
       #kr-lock main{width:100%;max-width:340px;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
-      #kr-lock .lg{width:84px;height:84px}
+      #kr-lock .kr-ic{position:static;display:block;width:84px;height:84px;border-radius:20px;transform:none;perspective:none}
       #kr-lock h1{margin:0;font:600 34px/1 system-ui,-apple-system,sans-serif;letter-spacing:-.01em}
       #kr-lock p{margin:0;color:#8E8E97}
       #kr-lock .err{color:#FF6B5B;min-height:1.45em}
       #kr-lock form,#kr-lock .box{width:100%;display:flex;flex-direction:column;gap:10px}
-      #kr-lock input{width:100%;font:inherit;font-size:24px;letter-spacing:.3em;text-align:center;padding:14px 12px;border-radius:14px;border:1px solid #3A3A44;background:#26262C;color:#ECECEF}
-      #kr-lock input:focus{outline:2px solid #FF6B5B;outline-offset:1px}
-      #kr-lock button{font:inherit;font-weight:500;border-radius:999px;padding:15px 18px;cursor:pointer;border:1px solid #ECECEF;background:transparent;color:#ECECEF}
+      #kr-lock input{box-sizing:border-box;width:100%;font:inherit;font-size:${n > 8 ? 20 : 24}px;letter-spacing:${n > 8 ? '.12em' : '.3em'};text-align:center;padding:14px 12px;border-radius:14px;border:1px solid #3A3A44;background:#26262C;color:#ECECEF}
+      #kr-lock input:focus{outline:none;border-color:#FF6B5B;box-shadow:0 0 0 3px rgba(255,107,91,.22)}
+      #kr-lock button{box-sizing:border-box;width:100%;text-align:center;font:inherit;font-weight:500;border-radius:999px;padding:15px 18px;cursor:pointer;border:1px solid #ECECEF;background:transparent;color:#ECECEF}
       #kr-lock button.go{background:#FF6B5B;border-color:#FF6B5B;color:#1C1C21}
       #kr-lock button:disabled{opacity:.5;cursor:default}
-      #kr-lock button.link{background:none;border:0;color:#8E8E97;font-weight:350;padding:6px}
+      #kr-lock button.link{width:auto;align-self:center;background:none;border:0;color:#8E8E97;font-weight:350;padding:6px}
       #kr-lock [hidden]{display:none!important}
     </style>
     <main>
-      <img class="lg" src="/icon-192.png" alt="">
-      <h1>Kairos</h1>
+      <img class="kr-ic" src="${CAL ? '/calendario/icon-192.png' : '/icon-192.png'}" alt="">
+      <h1>${NAME}</h1>
       <div class="box" data-v="bio" hidden>
         <button class="go" type="button" data-a="bio">Sblocca con l'impronta</button>
         <button class="link" type="button" data-a="use-code">Usa il codice</button>
       </div>
       <form data-v="code" autocomplete="off" hidden>
-        <p>Inserisci il codice per aprire Kairos.</p>
+        <p>Inserisci il codice per aprire ${NAME}.</p>
         <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="${n}" autocomplete="off" aria-label="Codice a ${n} cifre">
         <button class="go" type="submit">Sblocca</button>
       </form>
       <div class="box" data-v="offer" hidden>
-        <p data-e="offer">Come vuoi aprire Kairos la prossima volta, su questo dispositivo?</p>
+        <p data-e="offer">Come vuoi aprire ${NAME} la prossima volta, su questo dispositivo?</p>
         <button class="go" type="button" data-a="bio-on">Con l'impronta</button>
         <button type="button" data-a="remember">Senza codice</button>
         <button class="link" type="button" data-a="always">Chiedi sempre il codice</button>
