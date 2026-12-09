@@ -11,7 +11,7 @@
 <link rel="icon" href="/favicon.png?v=12" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=12">
 <script>window.KAIROS_APP = "kai"; window.KAIROS_OTHER = "https://calendar.francescogrisoni.com/";</script>
-<script>window.KAIROS_VER = "5fb6db5433c8";</script>
+<script>window.KAIROS_VER = "bb7a6188de7a";</script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -3912,6 +3912,9 @@ const KS_MAKE = (FILE, KEY, COLL, ONE) => {
       const ka = a['_m_' + k] || 0, kb = b['_m_' + k] || 0;
       out[k] = kb > ka ? b[k] : a[k]; out['_m_' + k] = Math.max(ka, kb);
     });
+    // 9 dicembre 2026: le parti che questa versione non conosce (un tipo nuovo, come i promemoria) restano com'erano.
+    // Prima un'app vecchia ancora aperta le buttava a ogni salvataggio
+    [a, b].forEach(v => Object.keys(v || {}).forEach(k => { if (!(k in out)) out[k] = v[k]; }));
     return out;
   }
 
