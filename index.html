@@ -11,7 +11,7 @@
 <link rel="icon" href="/favicon.png?v=12" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=12">
 <script>window.KAIROS_APP = "kai"; window.KAIROS_OTHER = "https://calendar.francescogrisoni.com/";</script>
-<script>window.KAIROS_VER = "c8b258379eab";</script>
+<script>window.KAIROS_VER = "5fb6db5433c8";</script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -3917,6 +3917,9 @@ const KS_MAKE = (FILE, KEY, COLL, ONE) => {
 
   /* ---------- sincronizzazione ---------- */
   const status = s => { if (onState) try { onState(s); } catch (e) {} };
+  // 9 dicembre 2026: all'app sempre una copia. Se l'app tiene gli stessi oggetti di cur, le sue modifiche cambiano anche cur
+  // e save() non le vede più (nessuna differenza da segnare): la modifica di un'azione arrivata da un altro dispositivo si perdeva
+  const tell = d => { if (onRemote) onRemote(JSON.parse(JSON.stringify(d))); };
   async function push() {
     if (!cfg || !dirty) return;
     if (pushing) return pushing;
@@ -3929,7 +3932,7 @@ const KS_MAKE = (FILE, KEY, COLL, ONE) => {
           let next = mine;
           if (remote.sha && remote.sha !== sha) {
             next = merge(fill(remote.data), mine);
-            if (JSON.stringify(next) !== JSON.stringify(mine) && onRemote) { cur = next; onRemote(next); }
+            if (JSON.stringify(next) !== JSON.stringify(mine) && onRemote) { cur = next; tell(next); }
           }
           const newSha = await put(FILE, next, remote.sha, (KEY === 'dati' ? 'kairos: ' : 'finance: ') + new Date().toISOString().slice(0, 16));
           sha = newSha; base = next; if (cur === mine) cur = next; dirty = cur !== next;
@@ -3952,7 +3955,7 @@ const KS_MAKE = (FILE, KEY, COLL, ONE) => {
       const next = dirty ? merge(fill(remote.data), cur) : fill(remote.data);
       cur = next; base = fill(remote.data); sha = remote.sha;
       await set(KEY, {cur, base, sha, dirty});
-      if (onRemote) onRemote(cur);
+      tell(cur);
       if (dirty) push(); else status('ok');
     } catch (e) { status(e.code === 'auth' ? 'auth' : 'offline'); }
   }
@@ -5634,7 +5637,10 @@ addEventListener("error", e => { if (KBOOT.ok) return; KBOOT.err = e.message || 
   // nell'app per Mac (macapp/): l'app chiede da sé al Worker le notifiche, con l'indirizzo e la chiave che arrivano da qui
   if (window.KAIROS_MAC) try { webkit.messageHandlers.kairos.postMessage({worker: cfg.worker || "", appKey: cfg.appKey || ""}); } catch (e) {}
   const say = s => { window.KAIROS_SYNC = s; const el = document.querySelector("#ksync"); if (el) el.dataset.s = s; };
-  const dati = await KS.init(cfg, {onRemote: d => window.KAIROS_REMOTE && window.KAIROS_REMOTE(d), onState: say, step: kStep});
+  // 9 dicembre 2026: i dati nuovi da GitHub possono arrivare (0,3 s dopo l'apertura) prima che l'app sia pronta, mentre aspetta
+  // immagini e calendari: prima andavano persi, l'app mostrava la copia vecchia e al primo salvataggio cancellava le cose nuove
+  // e rimetteva quelle tolte altrove. Ora restano da parte e l'app parte da quelli
+  const dati = await KS.init(cfg, {onRemote: d => window.KAIROS_REMOTE ? window.KAIROS_REMOTE(d) : (window.KAIROS_PENDING = d), onState: say, step: kStep});
   // 7 dicembre 2026: Kairos Finance ha il suo file privato (finanza.json) e non fa aspettare l'apertura di Kairos
   KSF.init(cfg, {onRemote: d => KF.remote(d)}).then(d => { KF.load(d); if (window.KAIROS_FIN_READY) window.KAIROS_FIN_READY(); }).catch(e => console.error(e));
   KG.init(cfg);
@@ -5642,6 +5648,7 @@ addEventListener("error", e => { if (KBOOT.ok) return; KBOOT.err = e.message || 
   kStep("gcal"); window.KAIROS_GCAL = (await KS.get("gcal")) || {cals: [], eventi: []};
   kStep("risorse"); await Promise.race([KP.load(), new Promise(r => setTimeout(r, 2500))]);
   kStep("personali"); await KP.personali();   // 8 dicembre 2026: i calendari, privati (risorse/personali.json)
+  if (window.KAIROS_PENDING) { window.KAIROS_DATI = window.KAIROS_PENDING; window.KAIROS_PENDING = null; }
   kStep("app"); const m = document.createElement("script"); m.textContent = document.getElementById("kmain").textContent; document.body.appendChild(m);
   if (document.getElementById("root").childElementCount) { KBOOT.ok = true; try { sessionStorage.removeItem("kr-rl"); } catch (e) {} }
   else kFail("errore");
