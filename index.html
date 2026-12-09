@@ -6,16 +6,16 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Kairos">
-<link rel="manifest" href="/manifest.webmanifest?v=12">
-<link rel="icon" href="/favicon.png?v=12" type="image/png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=12">
+<meta name="apple-mobile-web-app-title" content="Goals">
+<link rel="manifest" href="/manifest.webmanifest?v=13">
+<link rel="icon" href="/favicon.png?v=13" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=13">
 <script>window.KAIROS_APP = "kai"; window.KAIROS_OTHER = "https://calendar.francescogrisoni.com/";</script>
-<script>window.KAIROS_VER = "bb7a6188de7a";</script>
+<script>window.KAIROS_VER = "50926e7dc34b";</script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kairos</title>
+<title>Kairos Goals</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <!-- Mockup locale. I font Pangram in fonts/ hanno licenza personale: questa cartella non va mai in un repository pubblico. -->
 <style>
@@ -4146,7 +4146,7 @@ window.KR_LOCK = (() => {
                 set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
                 del(k) { try { localStorage.removeItem(k); } catch (e) {} }};
 
-    const CAL = window.KAIROS_APP === 'cal', FIN = window.KAIROS_APP === 'fin', NAME = CAL ? 'Kairos Calendar' : FIN ? 'Kairos Finance' : 'Kairos';
+    const CAL = window.KAIROS_APP === 'cal', FIN = window.KAIROS_APP === 'fin', NAME = CAL ? 'Kairos Calendar' : FIN ? 'Kairos Finance' : 'Kairos Goals';
     // 6 dicembre 2026: in inglese se in Impostazioni › Generale hai scelto English su questo dispositivo
     const EN = (() => { try { return localStorage.getItem('kairos-lingua') === 'en'; } catch (e) { return false; } })(), T = (it, en) => EN ? en : it;
     const el = document.createElement('div');
@@ -4177,7 +4177,7 @@ window.KR_LOCK = (() => {
       #kr-lock button.go:hover:not(:disabled){box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.18),0 0 0 4px rgba(247,201,72,.22)}` : ''}
     </style>
     <main>
-      <img class="kr-ic" src="/icon-192.png?v=12" alt="">
+      <img class="kr-ic" src="/icon-192.png?v=13" alt="">
       <h1>${NAME}</h1>
       <div class="box" data-v="bio" hidden>
         <button class="go" type="button" data-a="bio">${T("Sblocca con l'impronta", 'Unlock with fingerprint')}</button>
@@ -4267,7 +4267,7 @@ window.KR_LOCK = (() => {
         } catch (x) {
           if (x.message === 'noprf') {
             ls.del('kr-bio-wait');
-            $('[data-e=offer]').textContent = T('L\'impronta qui non funziona: la passkey è finita in un gestore che non la supporta. Puoi aprire Kairos senza codice su questo dispositivo.', 'Fingerprint doesn\'t work here: the passkey ended up in a manager that doesn\'t support it. You can open Kairos without a code on this device.');
+            $('[data-e=offer]').textContent = T('L\'impronta qui non funziona: la passkey è finita in un gestore che non la supporta. Puoi aprire ' + NAME + ' senza codice su questo dispositivo.', 'Fingerprint doesn\'t work here: the passkey ended up in a manager that doesn\'t support it. You can open ' + NAME + ' without a code on this device.');
             $('[data-a=bio-on]').hidden = true;
           } else if (ls.get('kr-bio-wait')) { $('[data-a=bio-on]').textContent = T('Conferma l\'impronta', 'Confirm fingerprint'); err(T('Tocca ancora per confermare.', 'Tap again to confirm.')); }
           else err(T('Passkey non creata. Se compare un altro gestore di password, scegli Google Password Manager, oppure usa "Senza codice".', 'Passkey not created. If another password manager shows up, choose Google Password Manager, or use "Without a code".'));
@@ -5282,7 +5282,7 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
   function vSet() {
     const t = S.stab, tema = H.tema();
     const temi = [["chiaro", "Chiaro"], ["scuro", "Scuro"], ["sistema", "Sistema"]];
-    const gen = `<div class="sgh">Aspetto</div><div class="sgrp"><div class="srow scol"><span><b>Tema</b><small>Lo stesso di Kairos e del Calendario: cambiarlo qui lo cambia anche lì</small></span>
+    const gen = `<div class="sgh">Aspetto</div><div class="sgrp"><div class="srow scol"><span><b>Tema</b><small>Lo stesso di Kairos Goals e Kairos Calendar: cambiarlo qui lo cambia anche lì</small></span>
         <div class="tcards">${temi.map(([k, l]) => `<button data-ftema="${k}" class="tcard ${tema === k ? "on" : ""}"><span class="tprev">${k === "sistema" ? `<span class="tpl l"></span><span class="tpl d half"></span>` : `<span class="tpl ${k === "chiaro" ? "l" : "d"}"></span>`}</span><b>${l}</b></button>`).join("")}</div></div></div>
       <div class="sgh">Cifre</div><div class="sgrp">
         ${srow("Centesimi", S.cent ? "99,55 €" : "100 € (arrotondati, i conti restano esatti)", tog("cent", S.cent))}
@@ -5312,7 +5312,7 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
         return `<div class="sgh">Categorie di ${DOM[d].n}</div><div class="sgrp">${cs.map(c => { const n = attive().filter(r => r.dom === d && r.cat === c).length;
           return `<div class="srow"><span><b>${esc(c)}</b></span><em>${nSp(n)}</em></div>`; }).join("")}</div>`; }).join("")}
       <div class="sgh">In dollari</div><div class="sgrp">${srow("Cambio del dollaro", "Per le spese pagate in dollari: più o meno quello di Revolut. In euro si arrotondano per eccesso", `<input class="fi eur num" data-cambio value="${String(CAMBIO).replace(".", ",")}"><em>€ per 1 $</em>`)}</div>`;
-    const avv = `<div class="ipo"><i></i><span>Queste scelte si salvano già. Le notifiche vere di Finance arrivano quando le colleghiamo al server di Kairos, come quelle di Kairos e del Calendario.</span></div>
+    const avv = `<div class="ipo"><i></i><span>Queste scelte si salvano già. Le notifiche vere di Finance arrivano quando le colleghiamo al server di Kairos, come quelle di Kairos Goals e Kairos Calendar.</span></div>
       <div class="sgh">Prima di pagare</div><div class="sgrp">
         ${srow("Avviso", "Quanto prima di ogni pagamento. Ogni spesa può averne uno suo", pills("avv", [["0", "Il giorno"], ["1", "1 giorno"], ["3", "3 giorni"], ["7", "1 settimana"]], S.avv))}
         ${srow("Rinnovi grossi", `Sopra i ${S.soglia} €, anche due settimane prima: il tempo di disdire o di mettere da parte`, tog("grossi", S.grossi))}
@@ -5356,7 +5356,7 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
     face.innerHTML = `<div class="fapp nb ${S.pl ? "ko" : ""} ${S.pr ? "withday" : ""}">
       <div class="ntb"><span class="ntl"></span>
         <button class="ibtn ntsb" data-fpin="l" title="${S.pl ? "Chiudi la barra" : "Tienila aperta"}" aria-label="Barra delle pagine">${H.PANEL(true, S.pl, 18)}</button>
-        <button class="ibtn ntk" data-face="kai" title="Apri Kairos" aria-label="Apri Kairos">${H.KAI}</button>
+        <button class="ibtn ntk" data-face="kai" title="Apri Kairos Goals" aria-label="Apri Kairos Goals">${H.KAI}</button>
         <button class="ibtn ntk ntc" data-face="cal" title="Apri Kairos Calendar" aria-label="Apri Kairos Calendar">${H.CAL31}</button>
         <span class="sp"></span>${fsel}
         <button class="ibtn ntrs ${S.pr ? "on" : ""}" data-fpin="r" title="${S.pr ? "Chiudi i prossimi 30 giorni" : "I prossimi 30 giorni: passaci sopra per vederli, clicca per tenerli aperti"}" aria-label="I prossimi 30 giorni">${H.PANEL(false, S.pr, 18)}</button>
@@ -5599,13 +5599,13 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
 const KBOOT = {step: "avvio", at: Date.now(), t0: Date.now(), ok: false, err: "", en: (() => { try { return localStorage.getItem("kairos-lingua") === "en"; } catch (e) { return false; } })()};
 const kStep = s => { KBOOT.step = s; KBOOT.at = Date.now(); };
 /* 8 dicembre 2026 · se all'avvio qualcosa va storto (di solito una pagina arrivata a metà mentre si pubblica una versione nuova) l'app
-   si ricarica da sola una volta; se non basta, una schermata gentile con l'icona dell'app in cui si è (Kairos o Kairos Calendar),
-   «Kairos si è aggiornato» e Ricarica. L'errore vero resta piccolo e tenue in fondo */
+   si ricarica da sola una volta; se non basta, una schermata gentile con l'icona dell'app in cui si è (Kairos Goals o Kairos Calendar),
+   «Kairos Goals si è aggiornato» e Ricarica. L'errore vero resta piccolo e tenue in fondo */
 const kFail = why => { if (KBOOT.ok || document.getElementById("kfail")) return; const ss = (k, v) => { try { if (v === undefined) return +sessionStorage.getItem(k) || 0; sessionStorage.setItem(k, v); } catch (e) { return Infinity; } };
   if (why === "lento" && ss("kr-rl") < 2) { ss("kr-rl", ss("kr-rl") + 1); location.reload(); return; }
   if (why === "errore" && Date.now() - ss("kr-er") > 60000) { ss("kr-er", Date.now()); location.reload(); return; }
   const lt = (() => { try { const t = localStorage.getItem("kairos-tema") || "scuro"; return /[?&]light/.test(location.search) || t === "chiaro" || (t === "sistema" && matchMedia("(prefers-color-scheme: light)").matches); } catch (e) { return false; } })();
-  const en = KBOOT.en, cal = window.KAIROS_APP === "cal", nome = cal ? "Kairos Calendar" : window.KAIROS_APP === "fin" ? "Kairos Finance" : "Kairos", up = why !== "lento";
+  const en = KBOOT.en, cal = window.KAIROS_APP === "cal", nome = cal ? "Kairos Calendar" : window.KAIROS_APP === "fin" ? "Kairos Finance" : "Kairos Goals", up = why !== "lento";
   const dove = (en ? {codice: "at unlock", copia: "while reading the data saved on this device", rete: "while downloading the data", gcal: "while reading the events saved on this device", risorse: "while loading the images", personali: "while loading your calendars", app: "at startup"}
     : {codice: "allo sblocco", copia: "a leggere i dati salvati sul dispositivo", rete: "a scaricare i dati", gcal: "a leggere gli eventi salvati sul dispositivo", risorse: "a caricare le immagini", personali: "a caricare i tuoi calendari", app: "all'avvio"})[KBOOT.step] || (en ? "at startup" : "all'avvio");
   const tit = up ? (en ? nome + " has been updated" : nome + " si è aggiornato") : (en ? nome + " is taking too long" : nome + " ci sta mettendo troppo");
@@ -6095,7 +6095,7 @@ function flip(){
   const c = $("#c3"); c.style.transition = reduce ? "none" : ""; c.style.transform = `rotateY(${state.turns*180}deg)`;
   setTimeout(() => {
     state.face = state.face === "cal" ? "kai" : "cal"; state.sel = null; render(); renderBar();
-    const lg = $("#lg"); if (lg) lg.title = state.face === "cal" ? T("Apri Kairos", "Open Kairos") : T("Apri Kairos Calendar", "Open Kairos Calendar");
+    const lg = $("#lg"); if (lg) lg.title = state.face === "cal" ? T("Apri Kairos Goals", "Open Kairos Goals") : T("Apri Kairos Calendar", "Open Kairos Calendar");
     const f = $("#face"); f.classList.remove("in"); void f.offsetWidth; f.classList.add("in");
   }, reduce ? 0 : 230);
   setTimeout(() => flipping = false, reduce ? 0 : 520);
@@ -6246,7 +6246,7 @@ function render(rebuild){
     root.innerHTML = `<div class="stage"><iframe src="?embed=1&pair=${PAIR.v}${new URLSearchParams(location.search).get("font") ? "&font=" + new URLSearchParams(location.search).get("font") : ""}&fst=${FSTYLE.v}&face=${state.face}&screen=${state.screen}&pv=${state.pv}&cbar=${state.cbar}${state.tint?"":"&notint=1"}${state.oldc?"&oldc=1":""}${state.light?"&light=1":""}"></iframe></div>`; return;
   }
   if (!$("#shell") || rebuild) {
-    root.innerHTML = `<div class="shell" id="shell"><button class="lg" id="lg" aria-label="${T("Passa all'altra app", "Switch to the other app")}" title="${state.face === "cal" ? T("Apri Kairos", "Open Kairos") : T("Apri Kairos Calendar", "Open Kairos Calendar")}"><div class="c3" id="c3" style="transform:rotateY(${state.turns*180}deg)"><div class="lfront">${logo(false)}</div><div class="lback">${calLogo()}</div></div></button><div id="face"></div></div>`;
+    root.innerHTML = `<div class="shell" id="shell"><button class="lg" id="lg" aria-label="${T("Passa all'altra app", "Switch to the other app")}" title="${state.face === "cal" ? T("Apri Kairos Goals", "Open Kairos Goals") : T("Apri Kairos Calendar", "Open Kairos Calendar")}"><div class="c3" id="c3" style="transform:rotateY(${state.turns*180}deg)"><div class="lfront">${logo(false)}</div><div class="lback">${calLogo()}</div></div></button><div id="face"></div></div>`;
     $("#lg").onclick = flip;
   }
   $("#lg").title = state.face === "cal" ? T("Gira: Obiettivi", "Flip: Goals") : T("Gira: Calendario", "Flip: Calendar");
@@ -6871,7 +6871,7 @@ function renderCalFace(){
   const rsbBtn = !ph && !rsbOpen ? `<button class="ibtn rsbo" data-rsb title="${T("Da ripianificare", "To reschedule")}" aria-label="${T("Da ripianificare", "To reschedule")}${rip.length ? `: ${rip.length}` : ""}">${ICO("rep", 17, 1.9)}${rip.length ? `<em>${rip.length}</em>` : ""}</button>` : "";
   /* la barra in alto alla Notion: il pulsante di Da ripianificare resta sempre lì, aperta o chiusa; accanto la faccina porta a Kairos */
   const ntrs = `<button class="ibtn rsbo ntrs ${rsbOpen ? "on" : ""}" data-rsb title="${rsbOpen ? T("Chiudi Da ripianificare", "Close To reschedule") : T("Da ripianificare: passaci sopra per vederla, clicca per tenerla aperta", "To reschedule: hover to see it, click to keep it open")}" aria-label="${T("Da ripianificare", "To reschedule")}${rip.length ? `: ${rip.length}` : ""}">${ICO("rep", 17, 1.9)}${rip.length ? `<em>${rip.length}</em>` : ""}</button>`;
-  const ntk = `<button class="ibtn ntk" data-flip title="${T("Apri Kairos", "Open Kairos")}" aria-label="${T("Apri Kairos", "Open Kairos")}">${FIN_KAI}</button>${FINBTN()}`;
+  const ntk = `<button class="ibtn ntk" data-flip title="${T("Apri Kairos Goals", "Open Kairos Goals")}" aria-label="${T("Apri Kairos Goals", "Open Kairos Goals")}">${FIN_KAI}</button>${FINBTN()}`;
   const ntb = NB ? `<div class="ntb"><span class="ntl"></span><button class="ibtn ntsb" data-csb title="${csbMin ? T("Tienila aperta", "Keep it open") : T("Chiudi la barra", "Close the sidebar")}" aria-label="${T("Barra dei calendari", "Calendars sidebar")}">${PANEL(true, !csbMin, 18)}</button>${ntk}${state.calScreen && SHEAD.v === "c" ? `<button class="ibtn ntback" data-calback title="${T("Torna al Calendario", "Back to Calendar")}">${ICO("al", 15, 1.9)}${T("Calendario", "Calendar")}</button>` : ""}<span class="sp"></span>${state.calScreen ? "" : `${CVSEL(v)}<span class="nav3 ${NAVST.v}"><button class="ibtn oggi" data-nav="0" title="${T("Torna a oggi", "Back to today")}">${T("Oggi", "Today")}</button></span>`}${ntrs}</div>` : "";
   $("#face").innerHTML = `<div class="capp ${state.tint?"tinted":""} ${csbMin ? "min" : ""} ${rsbOpen ? "rs" : ""} ${NB ? "nb" : ""}">${ntb}${side}${NB && csbMin ? `<span class="nbedge"></span>` : ""}${NB && !rsbOpen ? `<span class="nbedge r"></span>` : ""}<div class="cmain">
     <header class="top"><h1>${calTitle()}</h1>${chip}<span class="sp"></span>
@@ -7429,7 +7429,7 @@ function renderEvEditor(){
       </div></div>
       <div class="er"><span class="ei"><i class="cdot" style="background:${calCol(dr.cal)}"></i></span><div class="ec">
         <div class="xline">${G ? `<span class="xtx">${esc(calName(dr.cal))}</span>` : `${xm("cal", "", esc(calName(dr.cal)), [["L",T("Lavoro", "Work")],["P",T("Personale", "Personal")]].map(([f, l]) => `<b class="xh">${l}</b>` + GCALS.map((c, k) => [c, k]).filter(([c]) => c.fam === f).map(([c, k]) => xi("cal", k, `<i class="cdot" style="background:${calCol(c.id)}"></i>${esc(calName(c.id))}`, dr.cal === c.id)).join("")).join(""))}`}
-        ${xm("link", dr.link ? "" : "dim", dr.link ? esc((goalsOpt.concat(projOpt).find(o => o[0] === dr.link) || [, T("Collegato a Kairos", "Linked to Kairos")])[1]) : T("Collega a Kairos", "Link to Kairos"),
+        ${xm("link", dr.link ? "" : "dim", dr.link ? esc((goalsOpt.concat(projOpt).find(o => o[0] === dr.link) || [, T("Collegato a Kairos Goals", "Linked to Kairos Goals")])[1]) : T("Collega a Kairos Goals", "Link to Kairos Goals"),
           xi("link", "", T("Non collegato", "Not linked"), !dr.link) + (goalsOpt.length ? `<b class="xh">${T("Obiettivi", "Goals")}</b>` + goalsOpt.map(([v, l]) => xi("link", v, esc(l), dr.link === v)).join("") : "") + (projOpt.length ? `<b class="xh">${T("Progetti", "Projects")}</b>` + projOpt.map(([v, l]) => xi("link", v, esc(l), dr.link === v)).join("") : ""))}</div>
       </div></div>
       <div class="er"><span class="ei">${ICO("ppl")}</span><div class="ec">${G ? GPPL() : `
@@ -8478,7 +8478,7 @@ const ME = {nome: "Francesco", foto: null};
 { const im = new Image(); im.onload = () => { ME.foto = im.src; render(); }; im.src = "img/profilo.jpg"; }
 const AVATAR = px => { const src = state.avatar || ME.foto; return `<span class="avt" style="width:${px}px;height:${px}px;font-size:${Math.round(px * .44)}px"><b>${ME.nome[0]}</b>${src ? `<img src="${src}" alt="">` : ""}</span>`; };
 const calBack = () => state.face === "cal" ? `<button class="cback" data-calback>${ICO("al", 18, 2)}${T("Calendario", "Calendar")}</button>`
-  : `<button class="cback" data-kback>${ICO("al", 18, 2)}Kairos</button>`;   // 6 dicembre 2026: anche da Kairos si torna indietro (sul Mac)
+  : `<button class="cback" data-kback>${ICO("al", 18, 2)}Kairos Goals</button>`;   // 6 dicembre 2026: anche da Kairos Goals si torna indietro (sul Mac); il nome dal 10 dicembre 2026
 /* 6 dicembre 2026: testata di Impostazioni e Profilo: il ritorno al Calendario, il titolo e sotto il titolo le schede. Da provare:
    ?sh=a la freccia con "Calendario" sopra il titolo, la scritta allineata al titolo e la freccia fuori, nel margine;
    ?sh=b un bottone tondo con la freccia sulla stessa riga del titolo, le schede allineate al titolo;
@@ -8590,7 +8590,7 @@ async function pushCheck(){
 }
 async function pushOn(){
   // 8 dicembre 2026: dal sito di Finance niente iscrizione. Finance non manda ancora notifiche, e il Worker la prenderebbe per Kairos
-  if (window.KAIROS_APP === "fin") { toast(T("Le notifiche si attivano dalle app Kairos e Calendar", "Turn notifications on from the Kairos and Calendar apps")); return; }
+  if (window.KAIROS_APP === "fin") { toast(T("Le notifiche si attivano da Kairos Goals e Kairos Calendar", "Turn notifications on from Kairos Goals and Kairos Calendar")); return; }
   PUSH.busy = true; render();
   try {
     if (await Notification.requestPermission() !== "granted") { PUSH.st = {iscritto: false}; return; }
@@ -8599,7 +8599,7 @@ async function pushOn(){
     // sul telefono le due app sono separate: gli eventi al Calendario, il resto a Kairos. Sul Mac tutto.
     // due app su due indirizzi (6 dicembre 2026): ognuna ha la sua iscrizione; gli eventi al Calendario, il resto a Kairos
     const kinds = KAIROS_APP === "cal" ? ["eventi"] : ["riepiloghi"];
-    const nome = `${/Android/.test(navigator.userAgent) ? "Android" : PUSH.ios ? "iPhone" : "Mac"} · ${KAIROS_APP === "cal" ? "Kairos Calendar" : "Kairos"}`;
+    const nome = `${/Android/.test(navigator.userAgent) ? "Android" : PUSH.ios ? "iPhone" : "Mac"} · ${KAIROS_APP === "cal" ? "Kairos Calendar" : "Kairos Goals"}`;
     PUSH.st = await KG.wk("/push/subscribe", {sub: sub.toJSON(), kinds, app: KAIROS_APP, nome}).then(r => ({iscritto: true, kinds: r.kinds}));
     pushPrefs(true);
     toast(T("Notifiche attive su questo dispositivo", "Notifications are on for this device"));
@@ -8729,9 +8729,9 @@ function renderSettings(){
   const notif = `<div class="sgh">${T("Questo dispositivo", "This device")}</div><div class="sgrp">
       ${row(T("Notifiche", "Notifications"), devState, devBtn)}
       ${st && st.iscritto ? `${tog("nt-kev", kinds.includes("eventi"), T("Eventi e call", "Events and calls"), T("L'avviso prima e, per le call, quello con Partecipa", "The heads-up before and, for calls, the one with Join"))}
-        ${tog("nt-krp", kinds.includes("riepiloghi"), "Kairos", T("Blocchi con la campanella, promemoria, buongiorno, da ripianificare, revisione", "Blocks with the bell, reminders, good morning, to reschedule, review"))}
+        ${tog("nt-krp", kinds.includes("riepiloghi"), "Kairos Goals", T("Blocchi con la campanella, promemoria, buongiorno, da ripianificare, revisione", "Blocks with the bell, reminders, good morning, to reschedule, review"))}
         ${row(T("Prova", "Test"), T("Arriva anche con l'app chiusa", "Arrives even with the app closed"), `<button class="btn" id="nt-t1">${T("Notifica", "Notification")}</button><button class="btn" id="nt-t2">Call</button>`)}` : ""}
-      ${`<div class="srow"><span><small>${T("Kairos e Kairos Calendar sono due app: gli eventi arrivano a Kairos Calendar, il resto (blocchi, promemoria, riepiloghi) a Kairos. Attivale in tutte e due.", "Kairos and Kairos Calendar are two apps: events go to Kairos Calendar, everything else (blocks, reminders, summaries) to Kairos. Turn them on in both.")}</small></span></div>`}
+      ${`<div class="srow"><span><small>${T("Kairos Goals e Kairos Calendar sono due app: gli eventi arrivano a Kairos Calendar, il resto (blocchi, promemoria, riepiloghi) a Kairos Goals. Attivale in tutte e due.", "Kairos Goals and Kairos Calendar are two apps: events go to Kairos Calendar, everything else (blocks, reminders, summaries) to Kairos Goals. Turn them on in both.")}</small></span></div>`}
     </div>
     <div class="sgh">${T("Eventi", "Events")}</div><div class="sgrp">
       ${row(T("Avviso prima", "Alert before"), "", sel("nt-lead", [5, 10, 15, 30].map(n => [n, n + T(" minuti", " minutes")]), NOT.lead))}
