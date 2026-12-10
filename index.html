@@ -11,7 +11,7 @@
 <link rel="icon" href="/favicon.png?v=13" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=13">
 <script>window.KAIROS_APP = "kai"; window.KAIROS_OTHER = "https://calendar.francescogrisoni.com/";</script>
-<script>window.KAIROS_VER = "e323a32c5dff";</script>
+<script>window.KAIROS_VER = "e269b2ab83f1";</script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1922,9 +1922,17 @@ body[data-azi=bordo] .az .rw:hover .aico,body[data-azi=fuori] .az .rw:hover .aic
 .dpr select{background:transparent;border:0;color:var(--muted);font:inherit;font-size:14px;text-align:right;color-scheme:dark;max-width:58%} .dpr select:disabled{opacity:.4}
 .dpnote{margin:0;padding:8px 12px 10px;font-size:12px;color:var(--faint)}
 .drow .dd .ico{vertical-align:-1px;margin-left:5px}
-/* promemoria (9 dicembre 2026): la campanella al posto dell'anello, si spunta come l'anello; nel calendario un segno all'ora */
-.ring.pring{border:0;display:grid;place-items:center;color:var(--muted);cursor:pointer} .ring.pring:hover{color:var(--ink)}
-.ring.pring.km{color:inherit}
+/* promemoria: lo stesso anello delle azioni (10 dicembre 2026, mockup/promemoria-segno-2.html, A; prima la campanella al posto
+   dell'anello); la campanella sta nella riga sotto il titolo. Spuntato esce da Scadenze e va nell'Archivio (chiesto da Francesco il
+   10 dicembre 2026: niente più barrato fino a mezzanotte), dove le cose fatte stanno per giorno e si cercano */
+.drow small svg{flex:none}
+.ring[data-pdone],.ring[data-pundo]{cursor:pointer}
+.darch{display:flex;align-items:center;gap:10px;width:100%;margin:22px 0 0;padding:13px 14px;border-radius:16px;background:var(--col);color:var(--ink);text-align:left;font-size:15px}
+.darch small{flex:1;color:var(--faint);font-size:12px} .darch svg{color:var(--muted);flex:none}
+.dsq{display:block;width:100%;height:44px;margin:4px 0 6px;border:0;border-radius:14px;background:var(--col);color:var(--ink);font:inherit;font-size:15px;padding:0 14px;outline:none}
+.dsq:focus{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--acc) 60%,transparent)}
+header.top .ibtn.dbk{margin-left:-6px}
+.az .card .pmore.parch{display:block;width:100%;text-align:left} .az .card .pmore.parch:hover{color:var(--ink)}
 .az .du.late{color:var(--warn);font-weight:600}
 .az .du .ico{vertical-align:-1px;margin-left:5px}
 .az .card .pmore{font-size:12px;color:var(--faint);padding:6px 14px 8px}
@@ -1938,6 +1946,7 @@ body.light .qfoot .btn.ghost.danger{color:#D72114}
 .kprom b{font-weight:600;font-variant-numeric:tabular-nums;flex:none}
 .kprom::after{content:"";flex:1;min-width:6px;border-top:1px dashed var(--faint);margin-left:4px}
 body.light .kprom span{box-shadow:0 1px 3px rgba(20,20,32,.14)}
+.kprom.fatto{opacity:.5} .kprom.fatto i{font-style:normal;text-decoration:line-through} .kprom i{font-style:normal;overflow:hidden;text-overflow:ellipsis}
 /* barra laterale del Mac: le impostazioni in fondo */
 .rail .nav.set{margin-top:auto}
 /* avatar sotto l'ingranaggio: porta al Profilo (3 dicembre 2026). Senza foto, l'iniziale su un corallo; la foto va in img/profilo.jpg */
@@ -6330,7 +6339,7 @@ actions.filter(a => /^(Lungo|Ripetute)/.test(a.t)).forEach(a => { const b = bloc
 const FX = { volo:null, posa:null, bars:null, festa:null, panel:null, barra:null };
 /* un'azione fatta; se era l'ultima del suo traguardo, il traguardo è raggiunto e il sorriso ride (una volta sola) */
 function fattaAzione(a){
-  a.stato = "fatta";
+  a.stato = "fatta"; a.fattaIl = Date.now();   // 10 dicembre 2026: per l'Archivio di Scadenze, che le mette nel giorno in cui le hai fatte
   if (a.ms) { const m = M(a.ms), [d, tot] = msProgress(m);
     if (!m.misura && tot && d >= tot && m.stato !== "raggiunto") { m.stato = "raggiunto"; if (K.raro("ms-" + m.id)) FX.festa = m; } }
 }
@@ -6446,7 +6455,7 @@ function bindCommon(){
   $$("[data-ordt]").forEach(b => b.onclick = () => { const to = b.dataset.ordt; K.suono.scelta(to === "azioni" ? 1 : -1, 1.3); vt(to === "azioni" ? 1 : -1, "x", () => { state.screen = to; render(); }); });   // il suono lo fa l'indicatore che scorre
   $$("[data-day]").forEach(b => b.onclick = () => { state.day = +b.dataset.day; state.sel = null; render(); });
   $$("[data-ord]").forEach(b => b.onclick = () => { if (state.screen === b.dataset.ord) return; const to = b.dataset.ord; vt(to === "azioni" ? 1 : -1, "x", () => { state.screen = to; render(); }); });
-  $$("[data-s]").forEach(b => b.onclick = () => guardForm(() => { const k = b.dataset.s, from = navKey(); clearPops();
+  $$("[data-s]").forEach(b => b.onclick = () => guardForm(() => { const k = b.dataset.s, from = navKey(); clearPops(); state.dueArch = false;
     const go = () => { state.planScroll = null;
       if (k === "obiettivi" || k === "progetti") { if (state.screen === "obiettivi" && state.gtab !== k) state.gopen = false; state.gtab = k; state.screen = "obiettivi"; state.projOpen = null; }
       else { if (["impostazioni","profilo"].includes(k) && !["impostazioni","profilo"].includes(state.screen)) state.kPrev = state.screen; state.screen = k; }
@@ -6553,8 +6562,9 @@ function timeline(d, H, opts={}){
     return `<div class="ev k ${b.dur <= 45 ? "sh" : ""} ${a.stato} ${isOff(a)?"off":""} ${state.sel===i?"sel":""} cc" draggable="true" data-b="${i}" title="${esc(calOfAction(a))}" data-fam="${calFam(calOfAction(a))}" style="top:${(b.s-START*60)/60*H + 1}px;height:${h}px;z-index:${Math.round(b.s/15)};--c:${kc}">${evIn(emo(a) + esc(a.t), b.s, b.dur, h)}</div>`;
   }).join("");
   // i promemoria (9 dicembre 2026): un segno all'ora, senza durata; non occupano tempo e non vanno su Google
-  const dt = addD(WEEK0, d), pr = reminders.filter(p => p.due && okArea(p.area || "P") && promOn(p, dt)).map(p => { const m = promMin(p), late = promAtD(p, dt) < Date.now() && sameD(dt, promDay(p));
-    return `<div class="kprom ${late ? "late" : ""}" style="top:${(m - START*60)/60*H}px" title="${esc(p.t)} · ${hhmm(m)}"><span>${ICO("bell", 11, 2)}<b>${hhmm(m)}</b>${esc(p.t)}</span></div>`; }).join("");
+  const dt = addD(WEEK0, d), kp = (p, m, cls) => `<div class="kprom ${cls}" style="top:${(m - START*60)/60*H}px" title="${esc(p.t)} · ${hhmm(m)}"><span>${ICO("bell", 11, 2)}<b>${hhmm(m)}</b><i>${esc(p.t)}</i></span></div>`;
+  const pr = reminders.filter(p => promOpen(p) && okArea(p.area || "P") && promOn(p, dt)).map(p => kp(p, promMin(p), promAtD(p, dt) < Date.now() && sameD(dt, promDay(p)) ? "late" : "")).join("")
+    + reminders.filter(p => okArea(p.area || "P")).flatMap(p => (p.fatti || []).filter(f => f.due === iso(dt)).map(f => kp(p, f.time, "fatto"))).join("");
   const hrs = opts.labels ? Array.from({length:END-START},(_,i) => `<div class="hr" style="top:${i*H}px"><span>${hhL((START+i)*60)}</span></div>`).join("") : "";
   const fut = d >= 0 && d < 7 ? "" : FUT.filter(f => f.date === key(dt) && A(f.a)).map(f => { const a = A(f.a), c = calOfAction(a);
     return `<div class="ev k cc pianificata" data-fam="${calFam(c)}" style="top:${(f.s-START*60)/60*H + 1}px;height:${Math.max(EVMIN, f.dur/60*H-1)}px;--c:${calCol(c)}">${evIn(emo(a) + esc(a.t), f.s, f.dur, Math.max(EVMIN, f.dur/60*H-1))}</div>`; }).join("");
@@ -8663,7 +8673,7 @@ function pushStato(){
     const at = remAt(a), g = goalOf(a), m = a.ms && M(a.ms);
     return at && at > now - 864e5 && at < now + 60 * 864e5 ? {id: a.id, t: a.t, at, per: g ? g.breve || g.titolo : m ? m.breve || m.titolo : ""} : null; }).filter(Boolean);
   // 9 dicembre 2026: i promemoria, ognuna delle volte nei prossimi 60 giorni, così quelli che si ripetono suonano anche se l'app resta chiusa
-  reminders.forEach(p => { let d = promDay(p);
+  reminders.filter(promOpen).forEach(p => { let d = promDay(p);
     for (let k = 0; d && k < 40; k++) { const at = promAtD(p, d); if (at >= now + 60 * 864e5) break;
       if (at > now - 864e5) prom.push({id: `${p.id}-${iso(d)}`, t: p.t, at, per: ""}); d = promNext(p, d); } });
   prom.sort((x, y) => x.at - y.at);   // il Worker ne tiene 300: restano i più vicini
@@ -8841,19 +8851,55 @@ function renderHome(){
 }
 /* Scadenze: le azioni con una data, anche senza obiettivo o progetto; si spuntano qui (come in Superlist) */
 function renderDue(){
+  if (state.dueArch) return renderArch();
   // 9 dicembre 2026: anche i promemoria, mescolati alle azioni per ora; quelli passati e non spuntati stanno tra le scadute
-  const L = dueList(), PL = promList(), grp = [[T("Scadute", "Overdue"), a => dueDays(a) < 0, p => promLate(p)], [T("Oggi", "Today"), a => dueDays(a) === 0, p => !promLate(p) && promDays(p) === 0], [T("Domani", "Tomorrow"), a => dueDays(a) === 1, p => promDays(p) === 1], [T("Questa settimana", "This week"), a => dueDays(a) > 1 && dueDate(a.due) <= addD(WEEK0, 6), p => promDays(p) > 1 && promDay(p) <= addD(WEEK0, 6)], [T("Più avanti", "Later"), a => dueDate(a.due) > addD(WEEK0, 6), p => promDay(p) > addD(WEEK0, 6)]];
-  const inGrp = (fa, fp) => [...L.filter(fa).map(a => [dueDate(a.due).getTime() + (a.time || 0) * 60e3, row(a)]), ...PL.filter(fp).map(p => [promAt(p), promRow(p)])].sort((x, y) => x[0] - y[0]).map(x => x[1]);
+  const PX = promList().map(p => ({late: promLate(p), day: promDay(p), at: promAt(p), html: promRow(p)}));
+  PX.forEach(x => x.days = Math.round((x.day - TD) / 864e5));
+  const L = dueList(), grp = [[T("Scadute", "Overdue"), a => dueDays(a) < 0, x => x.late], [T("Oggi", "Today"), a => dueDays(a) === 0, x => !x.late && x.days === 0], [T("Domani", "Tomorrow"), a => dueDays(a) === 1, x => !x.late && x.days === 1], [T("Questa settimana", "This week"), a => dueDays(a) > 1 && dueDate(a.due) <= addD(WEEK0, 6), x => !x.late && x.days > 1 && x.day <= addD(WEEK0, 6)], [T("Più avanti", "Later"), a => dueDate(a.due) > addD(WEEK0, 6), x => !x.late && x.day > addD(WEEK0, 6)]];
+  const inGrp = (fa, fp) => [...L.filter(fa).map(a => [dueDate(a.due).getTime() + (a.time || 0) * 60e3, row(a), 1]), ...PX.filter(fp).map(x => [x.at, x.html, x.fatto ? 0 : 1])].sort((x, y) => x[0] - y[0]);
   const lbl = a => { const n = dueDays(a), d = dueDate(a.due); return n < 0 ? (EN ? `${-n} ${-n === 1 ? "day" : "days"} overdue` : `scaduta ${-n === 1 ? "ieri" : `da ${-n} giorni`}`) : n === 0 ? T("oggi", "today") : n === 1 ? T("domani", "tomorrow") : `${GD3[d.getDay()]} ${d.getDate()}`; };
   const row = a => { const [ar, link] = linkOf(a);
     return `<div class="act drow ${a.stato}" data-a="${a.id}" data-aedit="${a.id}"><span class="ring ${ringCls(a)}" data-done="${a.id}" role="checkbox" aria-checked="false" aria-label="${T("Segna come fatta", "Mark as done")}"></span>
       <span class="dmain"><span class="t">${esc(a.t)}</span><small><i style="background:${ar ? areaColor(ar) : "var(--faint)"}"></i>${esc(link)}</small></span>
       <span class="dd ${dueDays(a) < 0 ? "late" : ""}">${lbl(a)}${a.time != null ? ` · ${hhmm(a.time)}` : ""}${a.rip && a.rip.unit ? ICO("rep", 11, 2.2) : ""}${a.rem ? ICO("bell", 11, 2.2) : ""}</span></div>`; };
   $("#main").innerHTML = `<header class="top"><h1>${T("Scadenze", "Deadlines")}</h1><span class="sp"></span>${pills()}</header><div class="dl">
-    ${L.length || PL.length ? grp.map(([t, fa, fp]) => { const xs = inGrp(fa, fp); return xs.length ? `<div class="dgh">${t}<span>${xs.length}</span></div><div class="dcard">${xs.join("")}</div>` : ""; }).join("")
-      : `<div class="dempty"><b>${T("Niente in scadenza", "Nothing due")}</b><span>${T("Le azioni con una data e i promemoria compaiono qui, anche quelli senza obiettivo.", "Actions with a date and reminders show up here, even those without a goal.")}</span></div>`}</div>`;
+    ${L.length || PX.length ? grp.map(([t, fa, fp]) => { const xs = inGrp(fa, fp), n = xs.reduce((s, x) => s + x[2], 0); return xs.length ? `<div class="dgh">${t}${n ? `<span>${n}</span>` : ""}</div><div class="dcard">${xs.map(x => x[1]).join("")}</div>` : ""; }).join("")
+      : `<div class="dempty"><b>${T("Niente in scadenza", "Nothing due")}</b><span>${T("Le azioni con una data e i promemoria compaiono qui, anche quelli senza obiettivo.", "Actions with a date and reminders show up here, even those without a goal.")}</span></div>`}
+    <button class="darch" data-darch>${ICO("tray", 17, 1.8)}<span>${T("Archivio", "Archive")}</span><small>${T("le cose fatte, per giorno", "what you've done, by day")}</small>${ICO("chev", 14, 2)}</button></div>`;
   // un tocco sulla riga riapre l'azione per modificarla (5 dicembre 2026); il cerchio la spunta come prima
   $$("#main [data-aedit]").forEach(r => r.onclick = e => { if (e.target.closest("[data-done]")) return; openEdit(r.dataset.aedit); });
+  bindProm();
+}
+/* l'Archivio di Scadenze (10 dicembre 2026, chiesto da Francesco): le cose fatte, per giorno, le più recenti in cima, e una ricerca
+   per titolo. Promemoria (ogni volta fatta) e azioni fatte; quelle fatte prima di oggi non hanno il momento e stanno nel giorno
+   della scadenza (senza scadenza non ci sono). Vale il filtro Tutto / Personale / Lavoro. Un tocco sull'anello pieno di un
+   promemoria lo rimette da fare. */
+const nrm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+function archItems(){
+  const out = [];
+  reminders.filter(p => okArea(p.area || "P")).forEach(p => (p.fatti || []).forEach(f => out.push({at: f.at, t: p.t, p, f, ora: true})));
+  actions.filter(a => a.stato === "fatta" && okArea(areaOf(a)) && (a.fattaIl || a.due)).forEach(a =>
+    out.push({at: a.fattaIl || dueDate(a.due).getTime() + (a.time || 0) * 60e3, t: a.t, a, ora: !!a.fattaIl}));
+  return out.sort((x, y) => y.at - x.at);
+}
+const archRow = x => { const [ar, link] = x.a ? linkOf(x.a) : [];
+  const undo = x.p && (x.p.fatti || []).at(-1) === x.f ? `data-pundo="${x.p.id}" role="checkbox" aria-checked="true" aria-label="${T("Segna come da fare", "Mark as not done")}"` : "";
+  return `<div class="act drow"><span class="ring done" ${undo}></span>
+    <span class="dmain"><span class="t">${esc(x.t)}</span><small>${x.p ? `${ICO("bell", 11, 2)}${T("Promemoria", "Reminder")}` : `<i style="background:${ar ? areaColor(ar) : "var(--faint)"}"></i>${esc(link)}`}</small></span>
+    <span class="dd">${x.ora ? hhmm(hmOf(x.at)) : ""}</span></div>`; };
+function archHtml(){
+  const q = nrm(state.dueQ).trim(), xs = archItems().filter(x => !q || nrm(x.t).includes(q));
+  if (!xs.length) return `<div class="dempty"><b>${q ? T("Niente con queste parole", "Nothing matches") : T("Ancora niente", "Nothing yet")}</b>${q ? "" : `<span>${T("Quando spunti un promemoria o un'azione, la trovi qui, nel giorno in cui l'hai fatta.", "When you tick off a reminder or an action, you'll find it here, on the day you did it.")}</span>`}</div>`;
+  const days = new Map();
+  xs.forEach(x => { const d = new Date(x.at); d.setHours(0, 0, 0, 0); const k = d.getTime(); if (!days.has(k)) days.set(k, []); days.get(k).push(x); });
+  return [...days].map(([k, ys]) => { const d = new Date(k), n = Math.round((d - TD) / 864e5);
+    const lbl = n === 0 ? T("Oggi", "Today") : n === -1 ? T("Ieri", "Yesterday") : `${GD3[d.getDay()]} ${d.getDate()} ${MS3[d.getMonth()]}${d.getFullYear() !== TD.getFullYear() ? ` ${d.getFullYear()}` : ""}`;
+    return `<div class="dgh">${lbl}<span>${ys.length}</span></div><div class="dcard">${ys.map(archRow).join("")}</div>`; }).join("");
+}
+function renderArch(){
+  $("#main").innerHTML = `<header class="top"><button class="ibtn dbk" data-darx aria-label="${T("Indietro", "Back")}">${ICO("al", 18, 1.9)}</button><h1>${T("Archivio", "Archive")}</h1><span class="sp"></span>${pills()}</header><div class="dl">
+    <input id="dsq" class="dsq" type="search" placeholder="${T("Cerca tra le cose fatte", "Search what you've done")}" value="${esc(state.dueQ || "")}" autocomplete="off" spellcheck="false"><div id="darl">${archHtml()}</div></div>`;
+  const sq = $("#dsq"); sq.oninput = () => { state.dueQ = sq.value; $("#darl").innerHTML = archHtml(); bindProm(); };
   bindProm();
 }
 /* dopo "Aggiungi": il logo corallo arriva con un rimbalzo e sorride, poi se ne va. Piccolo e senza velo:
@@ -9092,8 +9138,10 @@ const GD3 = EN ? ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"] : ["dom","lun","mar
 const dueDate = pDay;
 /* ---------- Promemoria (9 dicembre 2026, strada A di mockup/promemoria.html) ----------
    Una cosa da un secondo da non dimenticare: testo, giorno e ora (sempre: se scegli solo il giorno, le 9), ripetizione, area.
-   Niente durata, obiettivo, stati. Suona all'ora (dall'app Kairos, come i "Ricordamelo"), si spunta e sparisce; se si ripete
-   passa alla volta dopo, saltando quelle già passate (non si accumulano). Non entra nel Piano, nelle Azioni, nelle ore né
+   Niente durata, obiettivo, stati. Suona all'ora (dall'app Kairos, come i "Ricordamelo"); se si ripete, spuntarlo lo porta
+   alla volta dopo, saltando quelle già passate (non si accumulano).
+   10 dicembre 2026: spuntato non si cancella più. Ogni volta fatta va in p.fatti ({due, time, at}), che restano per l'archivio
+   delle cose fatte; uno che non si ripete prende anche p.fatto (quando). Spuntato esce dalle liste e si ritrova nell'Archivio di Scadenze. Non entra nel Piano, nelle Azioni, nelle ore né
    tra quelle da ripianificare: se lo ignori resta tra le scadute di Scadenze finché non lo spunti.
    Si vede in Scadenze (telefono), nella colonna di destra delle Azioni (Mac) e nel Calendario, come un segno all'ora. */
 const PR = id => reminders.find(p => p.id === id);
@@ -9118,20 +9166,30 @@ function promNext(p, d){   // la volta dopo il giorno d, o null se non si ripete
 function promOn(p, dt){ let d = promDay(p); const t = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()).getTime();
   for (let k = 0; d && k < 400; k++) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); if (x === t) return true; if (x > t) return false; d = promNext(p, d); }
   return false; }
-const promList = () => reminders.filter(p => p.due && okArea(p.area || "P")).sort((x, y) => promAt(x) - promAt(y));
-const promLbl = p => { const n = promDays(p), d = promDay(p);
-  return `${n === -1 ? T("ieri", "yesterday") : n === 0 ? T("oggi", "today") : n === 1 ? T("domani", "tomorrow") : `${GD3[d.getDay()]} ${d.getDate()}`} · ${hhmm(promMin(p))}`; };
+const promOpen = p => !!p.due && !p.fatto;
+const promList = () => reminders.filter(p => promOpen(p) && okArea(p.area || "P")).sort((x, y) => promAt(x) - promAt(y));
+const promLblD = (d, m) => { const n = Math.round((d - TD) / 864e5);
+  return `${n === -1 ? T("ieri", "yesterday") : n === 0 ? T("oggi", "today") : n === 1 ? T("domani", "tomorrow") : `${GD3[d.getDay()]} ${d.getDate()}`} · ${hhmm(m)}`; };
+const promLbl = p => promLblD(promDay(p), promMin(p));
+const hmOf = ms => { const x = new Date(ms); return x.getHours() * 60 + x.getMinutes(); };
 /* le scelte rapide del "+": tra un'ora (al quarto d'ora), stasera alle 18 (finché è prima delle 17), domani alle 9 */
 const promQuick = () => { const t1 = Math.ceil((NOW_MIN + 60) / 15) * 15, out = [[T("Tra un'ora", "In an hour"), t1 >= 1440 ? addD(TD, 1) : TD, t1 % 1440]];
   if (NOW_MIN < 17 * 60) out.push([T("Stasera", "Tonight"), TD, 18 * 60]);
   out.push([T("Domani mattina", "Tomorrow morning"), addD(TD, 1), 540]); return out; };
 function promDone(p){
-  let d = promDay(p); const now = Date.now();
-  do d = promNext(p, d); while (d && promAtD(p, d) <= now);
-  if (d) p.due = iso(d); else reminders.splice(reminders.indexOf(p), 1);
+  const now = Date.now(); p.fatti = [...(p.fatti || []), {due: p.due, time: promMin(p), at: now}];
+  let d = promDay(p);
+  if (p.rip && p.rip.unit) do d = promNext(p, d); while (d && promAtD(p, d) <= now); else d = null;
+  if (d) p.due = iso(d); else p.fatto = now;
 }
-const promRow = p => `<div class="act drow prom" data-pedit="${p.id}"><span class="ring pring" data-pdone="${p.id}" role="checkbox" aria-checked="false" aria-label="${T("Segna come fatto", "Mark as done")}">${ICO("bell", 14, 2)}</span>
-  <span class="dmain"><span class="t">${esc(p.t)}</span><small>${T("Promemoria", "Reminder")}</small></span>
+/* un tocco sull'anello pieno nell'Archivio: torna com'era (solo l'ultima volta fatta) */
+function promUndo(p){
+  const f = (p.fatti || []).at(-1); if (!f) return;
+  p.fatti = p.fatti.slice(0, -1); if (!p.fatti.length) delete p.fatti;
+  delete p.fatto; p.due = f.due;
+}
+const promRow = p => `<div class="act drow prom" data-pedit="${p.id}"><span class="ring" data-pdone="${p.id}" role="checkbox" aria-checked="false" aria-label="${T("Segna come fatto", "Mark as done")}"></span>
+  <span class="dmain"><span class="t">${esc(p.t)}</span><small>${ICO("bell", 11, 2)}${T("Promemoria", "Reminder")}</small></span>
   <span class="dd ${promLate(p) ? "late" : ""}">${promLbl(p)}${p.rip && p.rip.unit ? ICO("rep", 11, 2.2) : ""}</span></div>`;
 function openPromEdit(id){
   const p = PR(id); if (!p) return; clearPops();
@@ -9139,13 +9197,16 @@ function openPromEdit(id){
   state.qadd = {...qDefaults("promemoria"), edit: p.id, t: p.t, due, due0: due, time: promMin(p), rep, rep0: rep, area: p.area || "P"};
   state.qanim = true; K.suono.premi(); render();
 }
-/* spuntare un promemoria: la campanella diventa la spunta, il titolo si barra, la riga scivola via */
+/* spuntare un promemoria: l'anello si riempie, il titolo si barra, la riga scivola via verso l'Archivio */
 function bindProm(){
   $$("#main [data-pdone]").forEach(r => r.onclick = e => { e.stopPropagation(); const p = PR(r.dataset.pdone); if (!p || r._km) return;
     const row = r.closest(".drow, .rw"); r.classList.add("km");
     const t1 = K.anello(r, true), tt = row && row.querySelector(".t, .tt"), t2 = tt ? K.barrato(tt) : 0;
     const chiudi = () => { promDone(p); render(); };
     K.attendi(Math.max(t1, t2) + 180).then(() => row ? K.via(row, {togli:false}).then(chiudi) : chiudi()); });
+  $$("#main [data-pundo]").forEach(r => r.onclick = e => { e.stopPropagation(); const p = PR(r.dataset.pundo); if (!p) return; promUndo(p); K.suono.premi(); render(); });
+  $$("#main [data-darch]").forEach(b => b.onclick = () => { state.archFrom = state.screen; state.screen = "scadenze"; state.dueArch = true; state.dueQ = ""; K.suono.premi(); render(); });
+  $$("#main [data-darx]").forEach(b => b.onclick = () => { state.dueArch = false; state.dueQ = ""; state.screen = phoneMQ.matches ? "scadenze" : state.archFrom || "azioni"; render(); });
   $$("#main [data-pedit]").forEach(r => r.onclick = e => { if (e.target.closest("[data-pdone]")) return; openPromEdit(r.dataset.pedit); });
 }
 function renderActions(onlyRip){
@@ -9190,9 +9251,9 @@ function renderActions(onlyRip){
   const prog = vis.filter(a => a.stato === "in_corso"), wait = vis.filter(a => a.stato === "in_attesa");
   const plan = vis.filter(a => a.stato === "pianificata"), done = vis.filter(a => a.stato === "fatta");
   // i promemoria sul Mac (9 dicembre 2026): in cima a destra, i prossimi sei; sul telefono stanno in Scadenze
-  const pl = phoneMQ.matches ? [] : promList();
-  const promAside = pl.length ? `<div class="gh">${T("Promemoria", "Reminders")}<span class="n">${pl.length}</span></div><div class="card">${pl.slice(0, 6).map(p => `<div class="rw nog prom" data-pedit="${p.id}"><span class="ring pring" data-pdone="${p.id}" role="checkbox" aria-checked="false" aria-label="${T("Segna come fatto", "Mark as done")}">${ICO("bell", 14, 2)}</span>
-      <div><div class="tt">${esc(p.t)}</div></div><span class="du ${promLate(p) ? "late" : ""}">${promLbl(p)}${p.rip && p.rip.unit ? ICO("rep", 11, 2.2) : ""}</span></div>`).join("")}${pl.length > 6 ? `<div class="pmore">${T(`altri ${pl.length - 6}`, `${pl.length - 6} more`)}</div>` : ""}</div>` : "";
+  const pl = phoneMQ.matches ? [] : promList(), arch = !phoneMQ.matches && archItems().length;
+  const promAside = pl.length || arch ? `<div class="gh">${T("Promemoria", "Reminders")}${pl.length ? `<span class="n">${pl.length}</span>` : ""}</div><div class="card">${pl.slice(0, 6).map(p => `<div class="rw nog prom" data-pedit="${p.id}"><span class="ring" data-pdone="${p.id}" role="checkbox" aria-checked="false" aria-label="${T("Segna come fatto", "Mark as done")}"></span>
+      <div><div class="tt">${esc(p.t)}</div></div><span class="du ${promLate(p) ? "late" : ""}">${promLbl(p)}${p.rip && p.rip.unit ? ICO("rep", 11, 2.2) : ""}</span></div>`).join("")}${pl.length > 6 ? `<div class="pmore">${T(`altri ${pl.length - 6}`, `${pl.length - 6} more`)}</div>` : ""}${arch ? `<button class="pmore parch" data-darch>${T("Archivio: le cose fatte, per giorno ›", "Archive: what you've done, by day ›")}</button>` : ""}</div>` : "";
   const aside = onlyRip ? "" : `<div class="aside">
     ${promAside}
     ${sec(T("In corso", "In progress"), prog, {h:"", row:{nog:true, noplus:true}})}
