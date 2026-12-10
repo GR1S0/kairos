@@ -11,7 +11,7 @@
 <link rel="icon" href="/favicon.png?v=13" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=13">
 <script>window.KAIROS_APP = "kai"; window.KAIROS_OTHER = "https://calendar.francescogrisoni.com/";</script>
-<script>window.KAIROS_VER = "a5781abe820c";</script>
+<script>window.KAIROS_VER = "58ec20f6c2df";</script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8695,8 +8695,9 @@ async function pushCheck(){
   if (!PUSH.ok || !KG.on) return;
   // al massimo 4 secondi: se il service worker non risponde, le Impostazioni mostrano comunque «Attiva» (10 dicembre 2026)
   const sub = await Promise.race([pushReg().then(r => r.pushManager.getSubscription()), new Promise(r => setTimeout(() => r(null), 4000))]).catch(() => null);
-  PUSH.st = sub ? await KG.wk("/push/me", {endpoint: sub.endpoint}).catch(e => ({iscritto: true, errore: e.code})) : {iscritto: false};
-  if (state.screen === "impostazioni" || state.face === "fin") render();
+  // anche il Worker al massimo 8 secondi; finito il controllo si ridisegna anche nelle Impostazioni del Calendario (calScreen): prima restavano i «…»
+  PUSH.st = sub ? await Promise.race([KG.wk("/push/me", {endpoint: sub.endpoint}), new Promise((_, n) => setTimeout(() => n({code: "lento"}), 8000))]).catch(e => ({iscritto: true, errore: e.code})) : {iscritto: false};
+  if (state.screen === "impostazioni" || state.calScreen === "impostazioni" || state.face === "fin") render();
 }
 async function pushOn(){
   PUSH.busy = true; render();
@@ -8880,7 +8881,7 @@ function renderSettings(){
   $$("[data-stab]").forEach(b => b.onclick = () => { if (state.setTab === b.dataset.stab) return; const ord = STABS.map(x => x[0]);
     K.suono.scelta(Math.sign(ord.indexOf(b.dataset.stab) - ord.indexOf(tab)) || 1, 2); state.setTab = b.dataset.stab; render(); });
   if (tab === "not") {
-    if (!PUSH.st && PUSH.ok && KG.on && !window.KAIROS_MAC) pushCheck();
+    if (!PUSH.st && PUSH.ok && KG.on && !window.KAIROS_MAC && !PUSH.chk) { PUSH.chk = true; pushCheck().finally(() => { PUSH.chk = false; }); }
     $$("[data-macprova]").forEach(b => b.onclick = () => { try { webkit.messageHandlers.kairos.postMessage({prova: b.dataset.macprova === "1"}); } catch (e) {} });
     const ck = (id, fn) => { const el = $("#" + id); if (el) el.onchange = () => fn(el.checked); };
     const nv = (id, fn) => { const el = $("#" + id); if (el) el.onchange = () => { fn(el.value); pushPrefs(); saveSoon(); }; };
