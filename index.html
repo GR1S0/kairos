@@ -11,7 +11,7 @@
 <link rel="icon" href="/favicon.png?v=13" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=13">
 <script>window.KAIROS_APP = "kai"; window.KAIROS_OTHER = "https://calendar.francescogrisoni.com/";</script>
-<script>window.KAIROS_VER = "e269b2ab83f1";</script>
+<script>window.KAIROS_VER = "d62553f1612a";</script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1927,8 +1927,8 @@ body[data-azi=bordo] .az .rw:hover .aico,body[data-azi=fuori] .az .rw:hover .aic
    10 dicembre 2026: niente più barrato fino a mezzanotte), dove le cose fatte stanno per giorno e si cercano */
 .drow small svg{flex:none}
 .ring[data-pdone],.ring[data-pundo]{cursor:pointer}
-.darch{display:flex;align-items:center;gap:10px;width:100%;margin:22px 0 0;padding:13px 14px;border-radius:16px;background:var(--col);color:var(--ink);text-align:left;font-size:15px}
-.darch small{flex:1;color:var(--faint);font-size:12px} .darch svg{color:var(--muted);flex:none}
+.darch{display:flex;align-items:center;justify-content:center;gap:4px;margin:22px auto 0;padding:10px 14px;background:none;color:var(--muted);font-size:15px}
+.darch svg{flex:none} .darch:hover{color:var(--ink)}
 .dsq{display:block;width:100%;height:44px;margin:4px 0 6px;border:0;border-radius:14px;background:var(--col);color:var(--ink);font:inherit;font-size:15px;padding:0 14px;outline:none}
 .dsq:focus{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--acc) 60%,transparent)}
 header.top .ibtn.dbk{margin-left:-6px}
@@ -8865,7 +8865,7 @@ function renderDue(){
   $("#main").innerHTML = `<header class="top"><h1>${T("Scadenze", "Deadlines")}</h1><span class="sp"></span>${pills()}</header><div class="dl">
     ${L.length || PX.length ? grp.map(([t, fa, fp]) => { const xs = inGrp(fa, fp), n = xs.reduce((s, x) => s + x[2], 0); return xs.length ? `<div class="dgh">${t}${n ? `<span>${n}</span>` : ""}</div><div class="dcard">${xs.map(x => x[1]).join("")}</div>` : ""; }).join("")
       : `<div class="dempty"><b>${T("Niente in scadenza", "Nothing due")}</b><span>${T("Le azioni con una data e i promemoria compaiono qui, anche quelli senza obiettivo.", "Actions with a date and reminders show up here, even those without a goal.")}</span></div>`}
-    <button class="darch" data-darch>${ICO("tray", 17, 1.8)}<span>${T("Archivio", "Archive")}</span><small>${T("le cose fatte, per giorno", "what you've done, by day")}</small>${ICO("chev", 14, 2)}</button></div>`;
+    <button class="darch" data-darch><span>${T("Archivio", "Archive")}</span>${ICO("chev", 16, 2)}</button></div>`;
   // un tocco sulla riga riapre l'azione per modificarla (5 dicembre 2026); il cerchio la spunta come prima
   $$("#main [data-aedit]").forEach(r => r.onclick = e => { if (e.target.closest("[data-done]")) return; openEdit(r.dataset.aedit); });
   bindProm();
@@ -9253,7 +9253,7 @@ function renderActions(onlyRip){
   // i promemoria sul Mac (9 dicembre 2026): in cima a destra, i prossimi sei; sul telefono stanno in Scadenze
   const pl = phoneMQ.matches ? [] : promList(), arch = !phoneMQ.matches && archItems().length;
   const promAside = pl.length || arch ? `<div class="gh">${T("Promemoria", "Reminders")}${pl.length ? `<span class="n">${pl.length}</span>` : ""}</div><div class="card">${pl.slice(0, 6).map(p => `<div class="rw nog prom" data-pedit="${p.id}"><span class="ring" data-pdone="${p.id}" role="checkbox" aria-checked="false" aria-label="${T("Segna come fatto", "Mark as done")}"></span>
-      <div><div class="tt">${esc(p.t)}</div></div><span class="du ${promLate(p) ? "late" : ""}">${promLbl(p)}${p.rip && p.rip.unit ? ICO("rep", 11, 2.2) : ""}</span></div>`).join("")}${pl.length > 6 ? `<div class="pmore">${T(`altri ${pl.length - 6}`, `${pl.length - 6} more`)}</div>` : ""}${arch ? `<button class="pmore parch" data-darch>${T("Archivio: le cose fatte, per giorno ›", "Archive: what you've done, by day ›")}</button>` : ""}</div>` : "";
+      <div><div class="tt">${esc(p.t)}</div></div><span class="du ${promLate(p) ? "late" : ""}">${promLbl(p)}${p.rip && p.rip.unit ? ICO("rep", 11, 2.2) : ""}</span></div>`).join("")}${pl.length > 6 ? `<div class="pmore">${T(`altri ${pl.length - 6}`, `${pl.length - 6} more`)}</div>` : ""}${arch ? `<button class="pmore parch" data-darch>${T("Archivio ›", "Archive ›")}</button>` : ""}</div>` : "";
   const aside = onlyRip ? "" : `<div class="aside">
     ${promAside}
     ${sec(T("In corso", "In progress"), prog, {h:"", row:{nog:true, noplus:true}})}
