@@ -11,7 +11,7 @@
 <link rel="icon" href="/favicon.png?v=13" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=13">
 <script>window.KAIROS_APP = "kai"; window.KAIROS_OTHER = "https://calendar.francescogrisoni.com/";</script>
-<script>window.KAIROS_VER = "d62553f1612a";</script>
+<script>window.KAIROS_VER = "9357b65b7eea";</script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1926,13 +1926,33 @@ body[data-azi=bordo] .az .rw:hover .aico,body[data-azi=fuori] .az .rw:hover .aic
    dell'anello); la campanella sta nella riga sotto il titolo. Spuntato esce da Scadenze e va nell'Archivio (chiesto da Francesco il
    10 dicembre 2026: niente più barrato fino a mezzanotte), dove le cose fatte stanno per giorno e si cercano */
 .drow small svg{flex:none}
+/* la descrizione del promemoria (10 dicembre 2026, chiesta da Francesco): un posto dove incollare una cosa e riprenderla.
+   Nella finestra un campo sotto il titolo, come la Descrizione degli eventi, che cresce col testo. Nelle liste non si legge: c'è un
+   tassello (un quadratino col suo fondo, solo se la descrizione c'è) a destra sotto l'ora, e un tocco lo copia. L'ora sale alla riga
+   del titolo e la riga si alza quanto serve al tassello (versione C di mockup/promemoria-descrizione.html, scelta da Francesco).
+   Altre proprietà (un link…) saranno altri tasselli accanto */
+.qdesc{resize:none;min-height:40px;max-height:168px;line-height:1.4;overflow-y:auto;display:block}
+.ptas{display:flex;gap:4px;justify-content:flex-end}
+.ptile{width:24px;height:24px;border-radius:8px;background:var(--hover);color:var(--muted);display:grid;place-items:center;flex:none;transition:background .12s,color .12s,box-shadow .12s}
+.ptile:hover{color:var(--ink);box-shadow:0 0 0 1px var(--faint)}
+.ptx{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:3px;flex:none}
+/* Scadenze e Archivio: titolo e ora in alto, la riga della campanella e i tasselli sotto, alti uguali */
+.drow.pt{align-items:stretch} .drow.pt > .ring{align-self:center}
+.drow.pt .dmain{justify-content:space-between}
+.drow.pt .t,.drow.pt .ptx .dd{line-height:20px}
+.drow.pt small{min-height:24px}
+.drow.pt .ptx .dd{display:inline-flex;align-items:center}
+/* la colonna Promemoria del Mac: il titolo all'altezza della pillola dell'ora, il tassello sotto */
+.az .aside .rw.pt{align-items:start} .az .aside .rw.pt > .ring{margin-top:3px} .az .aside .rw.pt .tt{padding-top:2px}
+.az .aside .rw.pt .du{display:inline-flex;align-items:center;gap:4px} .az .aside .rw.pt .du .ico{margin:0}
 .ring[data-pdone],.ring[data-pundo]{cursor:pointer}
 .darch{display:flex;align-items:center;justify-content:center;gap:4px;margin:22px auto 0;padding:10px 14px;background:none;color:var(--muted);font-size:15px}
 .darch svg{flex:none} .darch:hover{color:var(--ink)}
 .dsq{display:block;width:100%;height:44px;margin:4px 0 6px;border:0;border-radius:14px;background:var(--col);color:var(--ink);font:inherit;font-size:15px;padding:0 14px;outline:none}
 .dsq:focus{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--acc) 60%,transparent)}
 header.top .ibtn.dbk{margin-left:-6px}
-.az .card .pmore.parch{display:block;width:100%;text-align:left} .az .card .pmore.parch:hover{color:var(--ink)}
+/* 10 dicembre 2026 (Francesco): «Archivio ›» sulla riga dell'intestazione Promemoria, a destra, fuori dal riquadro; prima era l'ultima riga dentro */
+.az .gh .parch{margin-left:auto;display:inline-flex;align-items:center;gap:1px;align-self:center;font-size:12px;color:var(--faint)} .az .gh .parch:hover{color:var(--ink)} .az .gh .parch svg{flex:none}
 .az .du.late{color:var(--warn);font-weight:600}
 .az .du .ico{vertical-align:-1px;margin-left:5px}
 .az .card .pmore{font-size:12px;color:var(--faint);padding:6px 14px 8px}
@@ -8884,11 +8904,12 @@ function archItems(){
 }
 const archRow = x => { const [ar, link] = x.a ? linkOf(x.a) : [];
   const undo = x.p && (x.p.fatti || []).at(-1) === x.f ? `data-pundo="${x.p.id}" role="checkbox" aria-checked="true" aria-label="${T("Segna come da fare", "Mark as not done")}"` : "";
-  return `<div class="act drow"><span class="ring done" ${undo}></span>
+  const tas = x.p ? promTas(x.p) : "", dd = `<span class="dd">${x.ora ? hhmm(hmOf(x.at)) : ""}</span>`;
+  return `<div class="act drow ${tas ? "pt" : ""}"><span class="ring done" ${undo}></span>
     <span class="dmain"><span class="t">${esc(x.t)}</span><small>${x.p ? `${ICO("bell", 11, 2)}${T("Promemoria", "Reminder")}` : `<i style="background:${ar ? areaColor(ar) : "var(--faint)"}"></i>${esc(link)}`}</small></span>
-    <span class="dd">${x.ora ? hhmm(hmOf(x.at)) : ""}</span></div>`; };
+    ${tas ? `<span class="ptx">${dd}${tas}</span>` : dd}</div>`; };
 function archHtml(){
-  const q = nrm(state.dueQ).trim(), xs = archItems().filter(x => !q || nrm(x.t).includes(q));
+  const q = nrm(state.dueQ).trim(), xs = archItems().filter(x => !q || nrm(x.t + " " + (x.p && x.p.desc || "")).includes(q));   // anche nella descrizione del promemoria
   if (!xs.length) return `<div class="dempty"><b>${q ? T("Niente con queste parole", "Nothing matches") : T("Ancora niente", "Nothing yet")}</b>${q ? "" : `<span>${T("Quando spunti un promemoria o un'azione, la trovi qui, nel giorno in cui l'hai fatta.", "When you tick off a reminder or an action, you'll find it here, on the day you did it.")}</span>`}</div>`;
   const days = new Map();
   xs.forEach(x => { const d = new Date(x.at); d.setHours(0, 0, 0, 0); const k = d.getTime(); if (!days.has(k)) days.set(k, []); days.get(k).push(x); });
@@ -9035,6 +9056,7 @@ function renderQuickAdd(){
       <div class="qlab">${T("Stato", "Status")}${inCal ? ` <span>· ${T("è nel calendario", "it's in the calendar")}</span>` : st === "da_ripianificare" ? ` <span>· ${T("da ripianificare", "to reschedule")}</span>` : ""}</div><div class="qchips qst">${scelte.map(([k, l]) => `<button data-qst="${k}" class="${st === k ? "on" : ""}"><span class="ring ${ringCls({stato: k})}"></span>${l}</button>`).join("")}</div>
       ${st === "in_attesa" ? `<input class="qsel" id="qnota" placeholder="${T("Cosa aspetti? Es. le foto da Anna", "What are you waiting for? E.g. the photos from Anna")}" value="${esc(q.nota || "")}" autocomplete="off">` : ""}`; })() : ""}`
     : q.type === "promemoria" ? `<input class="qin" id="qt" placeholder="${T("Cosa devi ricordarti?", "What should you remember?")}" value="${esc(q.t)}" autocomplete="off">
+      <textarea class="qsel qdesc" id="qdesc" rows="1" placeholder="${T("Descrizione", "Description")}">${esc(q.desc || "")}</textarea>
       <div class="qlab">${T("Quando", "When")}</div><div class="qchips">${promQuick().map(([l, d, m], i) => `<button data-qpq="${i}" class="${q.due === dueKey(d) && q.time === m ? "on" : ""}">${l}<small>${hhmm(m)}</small></button>`).join("")}</div>
       <button class="qdate ${q.due ? "set" : ""}" data-qpick>${ICO("bell", 17, 1.8)}<span>${q.due ? dueSummary(q) : T("Scegli giorno e ora", "Pick day and time")}</span>${ICO("chev", 15, 2)}</button>
       ${areaChips}`
@@ -9080,6 +9102,9 @@ function renderQuickAdd(){
   $$("#qsheet [data-qdur]").forEach(b => b.onclick = () => { q.dur = +b.dataset.qdur; K.suono.scelta(1, 1.3); render(); });
   $$("#qsheet [data-qst]").forEach(b => b.onclick = () => { q.stato = b.dataset.qst; K.suono.scelta(1, 1.3); render(); if (q.stato === "in_attesa") $("#qnota")?.focus(); });
   const qno = $("#qnota"); if (qno) qno.oninput = e => { q.nota = e.target.value; };
+  // la descrizione del promemoria cresce col testo; Invio va a capo, Cmd/Ctrl+Invio salva
+  const qde = $("#qdesc"); if (qde) { const fit = () => { qde.style.height = "auto"; qde.style.height = qde.scrollHeight + "px"; }; fit();
+    qde.oninput = () => { q.desc = qde.value; fit(); }; qde.onkeydown = e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); save(); } }; }
   $$("#qsheet [data-qpq]").forEach(b => b.onclick = () => { const [, d, m] = promQuick()[+b.dataset.qpq]; q.due = dueKey(d); q.time = m; K.suono.scelta(1, 1.3); render(); });
   const pdel = sh.querySelector("[data-pdel]"); if (pdel) pdel.onclick = () => { const p = PR(q.edit); if (p) reminders.splice(reminders.indexOf(p), 1); state.qadd = null; render(); toast(T("Promemoria eliminato", "Reminder deleted")); };
   function save(andOpen){
@@ -9088,9 +9113,9 @@ function renderQuickAdd(){
       if (!q.due) { sh.querySelector("[data-qpick]").click(); return; }
       const d = dueDate(q.due), time = q.time != null ? q.time : 540, rip = q.rep ? repFromKey(q.rep, d) : undefined;
       if (q.edit) { const p = PR(q.edit);
-        if (p) Object.assign(p, {t: q.t.trim(), due: q.due === q.due0 ? p.due : iso(d), time, area: q.area, rip: !q.rep ? undefined : q.rep !== q.rep0 || q.due !== q.due0 ? rip : p.rip});
+        if (p) Object.assign(p, {t: q.t.trim(), desc: (q.desc || "").trim() || undefined, due: q.due === q.due0 ? p.due : iso(d), time, area: q.area, rip: !q.rep ? undefined : q.rep !== q.rep0 || q.due !== q.due0 ? rip : p.rip});
         state.qadd = null; K.suono.premi(); render(); toast(T("Promemoria aggiornato", "Reminder updated")); return; }
-      reminders.push({id: newId("p"), t: q.t.trim(), due: iso(d), time, area: q.area, rip});
+      reminders.push({id: newId("p"), t: q.t.trim(), desc: (q.desc || "").trim() || undefined, due: iso(d), time, area: q.area, rip});
       state.qadd = null; render(); sorrisoMini(T("Promemoria aggiunto", "Reminder added"), `${dayName(d)} · ${hhmm(time)}`); return; }
     if (q.type === "azione" && q.edit) {
       const a = A(q.edit); if (!a) { state.qadd = null; render(); return; }
@@ -9188,13 +9213,23 @@ function promUndo(p){
   p.fatti = p.fatti.slice(0, -1); if (!p.fatti.length) delete p.fatti;
   delete p.fatto; p.due = f.due;
 }
-const promRow = p => `<div class="act drow prom" data-pedit="${p.id}"><span class="ring" data-pdone="${p.id}" role="checkbox" aria-checked="false" aria-label="${T("Segna come fatto", "Mark as done")}"></span>
+/* i tasselli delle proprietà: oggi solo la descrizione (un tocco la copia) */
+const promTas = p => p.desc ? `<span class="ptas"><button class="ptile" data-pcopy="${p.id}" aria-label="${T("Copia la descrizione", "Copy the description")}">${ICO("note", 14, 2)}</button></span>` : "";
+const promRow = p => { const dd = `<span class="dd ${promLate(p) ? "late" : ""}">${promLbl(p)}${p.rip && p.rip.unit ? ICO("rep", 11, 2.2) : ""}</span>`, tas = promTas(p);
+  return `<div class="act drow prom ${tas ? "pt" : ""}" data-pedit="${p.id}"><span class="ring" data-pdone="${p.id}" role="checkbox" aria-checked="false" aria-label="${T("Segna come fatto", "Mark as done")}"></span>
   <span class="dmain"><span class="t">${esc(p.t)}</span><small>${ICO("bell", 11, 2)}${T("Promemoria", "Reminder")}</small></span>
-  <span class="dd ${promLate(p) ? "late" : ""}">${promLbl(p)}${p.rip && p.rip.unit ? ICO("rep", 11, 2.2) : ""}</span></div>`;
+  ${tas ? `<span class="ptx">${dd}${tas}</span>` : dd}</div>`; };
+/* copiare: dove l'API degli appunti non c'è o rifiuta (una WebView), il vecchio modo */
+function copyText(s){
+  const old = () => { const ta = document.createElement("textarea"); ta.value = s; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;left:-9999px;opacity:0";
+    document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (e) {} ta.remove(); };
+  try { if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(s).catch(old); } catch (e) {}
+  old(); return Promise.resolve();
+}
 function openPromEdit(id){
   const p = PR(id); if (!p) return; clearPops();
   const d = promDay(p), rep = repKeyOf(p.rip), due = d ? dueKey(d) : "";
-  state.qadd = {...qDefaults("promemoria"), edit: p.id, t: p.t, due, due0: due, time: promMin(p), rep, rep0: rep, area: p.area || "P"};
+  state.qadd = {...qDefaults("promemoria"), edit: p.id, t: p.t, desc: p.desc || "", due, due0: due, time: promMin(p), rep, rep0: rep, area: p.area || "P"};
   state.qanim = true; K.suono.premi(); render();
 }
 /* spuntare un promemoria: l'anello si riempie, il titolo si barra, la riga scivola via verso l'Archivio */
@@ -9207,7 +9242,10 @@ function bindProm(){
   $$("#main [data-pundo]").forEach(r => r.onclick = e => { e.stopPropagation(); const p = PR(r.dataset.pundo); if (!p) return; promUndo(p); K.suono.premi(); render(); });
   $$("#main [data-darch]").forEach(b => b.onclick = () => { state.archFrom = state.screen; state.screen = "scadenze"; state.dueArch = true; state.dueQ = ""; K.suono.premi(); render(); });
   $$("#main [data-darx]").forEach(b => b.onclick = () => { state.dueArch = false; state.dueQ = ""; state.screen = phoneMQ.matches ? "scadenze" : state.archFrom || "azioni"; render(); });
-  $$("#main [data-pedit]").forEach(r => r.onclick = e => { if (e.target.closest("[data-pdone]")) return; openPromEdit(r.dataset.pedit); });
+  $$("#main [data-pedit]").forEach(r => r.onclick = e => { if (e.target.closest("[data-pdone], [data-pcopy]")) return; openPromEdit(r.dataset.pedit); });
+  // il tassello della descrizione: un tocco la copia (10 dicembre 2026)
+  $$("#main [data-pcopy]").forEach(b => b.onclick = e => { e.stopPropagation(); const p = PR(b.dataset.pcopy); if (!p || !p.desc) return;
+    copyText(p.desc); K.suono.premi(); toast(T("Descrizione copiata", "Description copied")); });
 }
 function renderActions(onlyRip){
   const vis = actions.filter(a => okArea(areaOf(a)) && a.stato !== "scartata");
@@ -9252,8 +9290,9 @@ function renderActions(onlyRip){
   const plan = vis.filter(a => a.stato === "pianificata"), done = vis.filter(a => a.stato === "fatta");
   // i promemoria sul Mac (9 dicembre 2026): in cima a destra, i prossimi sei; sul telefono stanno in Scadenze
   const pl = phoneMQ.matches ? [] : promList(), arch = !phoneMQ.matches && archItems().length;
-  const promAside = pl.length || arch ? `<div class="gh">${T("Promemoria", "Reminders")}${pl.length ? `<span class="n">${pl.length}</span>` : ""}</div><div class="card">${pl.slice(0, 6).map(p => `<div class="rw nog prom" data-pedit="${p.id}"><span class="ring" data-pdone="${p.id}" role="checkbox" aria-checked="false" aria-label="${T("Segna come fatto", "Mark as done")}"></span>
-      <div><div class="tt">${esc(p.t)}</div></div><span class="du ${promLate(p) ? "late" : ""}">${promLbl(p)}${p.rip && p.rip.unit ? ICO("rep", 11, 2.2) : ""}</span></div>`).join("")}${pl.length > 6 ? `<div class="pmore">${T(`altri ${pl.length - 6}`, `${pl.length - 6} more`)}</div>` : ""}${arch ? `<button class="pmore parch" data-darch>${T("Archivio ›", "Archive ›")}</button>` : ""}</div>` : "";
+  const promAside = pl.length || arch ? `<div class="gh">${T("Promemoria", "Reminders")}${pl.length ? `<span class="n">${pl.length}</span>` : ""}${arch ? `<button class="parch" data-darch><span>${T("Archivio", "Archive")}</span>${ICO("chev", 13, 2)}</button>` : ""}</div>${pl.length ? `<div class="card">${pl.slice(0, 6).map(p => { const du = `<span class="du ${promLate(p) ? "late" : ""}">${promLbl(p)}${p.rip && p.rip.unit ? ICO("rep", 11, 2.2) : ""}</span>`, tas = promTas(p);
+      return `<div class="rw nog prom ${tas ? "pt" : ""}" data-pedit="${p.id}"><span class="ring" data-pdone="${p.id}" role="checkbox" aria-checked="false" aria-label="${T("Segna come fatto", "Mark as done")}"></span>
+      <div><div class="tt">${esc(p.t)}</div></div>${tas ? `<span class="ptx">${du}${tas}</span>` : du}</div>`; }).join("")}${pl.length > 6 ? `<div class="pmore">${T(`altri ${pl.length - 6}`, `${pl.length - 6} more`)}</div>` : ""}</div>` : ""}` : "";
   const aside = onlyRip ? "" : `<div class="aside">
     ${promAside}
     ${sec(T("In corso", "In progress"), prog, {h:"", row:{nog:true, noplus:true}})}
