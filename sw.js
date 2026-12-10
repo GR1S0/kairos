@@ -19,13 +19,15 @@ self.addEventListener('fetch', e => {
     net.then(r => { clearTimeout(t); out(r); }, () => { clearTimeout(t); copy().then(r => { out(r); if (!done) { done = true; res(Response.error()); } }); }); }));
 });
 // Le notifiche arrivano dal Worker su Cloudflare (worker/src/avvisi.js), anche con l'app chiusa.
-// d.app dice di quale app è: gli eventi del Calendario, il resto di Kairos. Una call: il tocco (o "Partecipa") apre Meet.
+// d.app dice di quale app è: dal 10 dicembre 2026 il Worker la manda solo all'app giusta. Una call: il tocco (o "Partecipa") apre Meet.
+// 10 dicembre 2026 (mockup/notifiche-app.html): niente icon, cioè niente immagine grande a destra. Su Android l'app la dice già
+// l'icona a sinistra, che è quella dell'app che consegna la notifica
 const appOf = d => d.app || ((d.url || '').startsWith('/calendario') ? 'cal' : 'kai');
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = {title: 'Kairos', body: e.data ? e.data.text() : ''}; }
-  const mine = appOf(d) === ME, icon = mine ? '/icon-192.png' : OTHER + 'icon-192.png';
+  const mine = appOf(d) === ME;
   e.waitUntil(self.registration.showNotification(d.title || 'Kairos Goals', {
-    body: d.body || '', tag: d.tag || undefined, renotify: !!d.tag, timestamp: d.ts || Date.now(), icon, badge: icon,
+    body: d.body || '', tag: d.tag || undefined, renotify: !!d.tag, timestamp: d.ts || Date.now(), badge: '/icon-192.png',
     requireInteraction: !!d.stay, data: {url: mine ? '/' : OTHER, join: d.join || ''},
     actions: d.join ? [{action: 'join', title: 'Partecipa'}, {action: 'open', title: 'Apri'}] : []}));
 });

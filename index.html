@@ -11,7 +11,7 @@
 <link rel="icon" href="/favicon.png?v=13" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=13">
 <script>window.KAIROS_APP = "kai"; window.KAIROS_OTHER = "https://calendar.francescogrisoni.com/";</script>
-<script>window.KAIROS_VER = "9357b65b7eea";</script>
+<script>window.KAIROS_VER = "e8ee55c835d3";</script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -4817,6 +4817,7 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
     if (!window.KSF) return;
     KSF.save({v: 1, spese: R.map(strip), entrate: ENT.map(strip),
       impostazioni: {...Object.fromEntries(SAVED.map(k => [k, S[k]])), fisco: {co: {...FISCO.co}, inps: FISCO.inps, imp: FISCO.imp, R: {...FISCO.R}}, cambio: CAMBIO}});
+    if (window.KAIROS_FIN_CHANGED) window.KAIROS_FIN_CHANGED();   // gli avvisi al Worker (10 dicembre 2026)
   }
   const nid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
@@ -4904,6 +4905,45 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
   const senzaTasse = () => !ENT.length && !Object.values(FISCO.R).some(v => +v > 0);
 
   const attive = () => R.filter(r => !r.arch);
+
+  /* ---------- le notifiche (10 dicembre 2026) ----------
+     Gli avvisi dei prossimi `giorni`, ognuno col suo momento (alle 9:00), con le regole di Impostazioni › Notifiche: prima di ogni
+     pagamento (S.avv, o quello della spesa; "no": nessuno), i rinnovi sopra la soglia anche due settimane prima, il giorno di un incasso
+     segnato, due settimane prima di una scadenza fiscale con la cifra stimata, il primo del mese il riepilogo. Un rinnovo senza giorno
+     (dal foglio arriva solo il mese) conta il primo del mese, come nel resto di Finance, e lo dice; le spese di ogni mese senza giorno
+     non hanno un avviso loro: stanno nel riepilogo del mese. Li manda la pagina al Worker (pushFin in index.html), che li consegna solo
+     all'app Kairos Finance */
+  function avvisi(giorni = 60) {
+    const now = Date.now(), oggi = new Date(); oggi.setHours(0, 0, 0, 0);
+    const fine = new Date(oggi); fine.setDate(fine.getDate() + giorni);
+    const alle9 = (dt, prima) => new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() - prima, 9, 0).getTime();
+    const ok = at => at > now - 864e5 && at < +fine;
+    const out = [], add = (id, t, b, at) => { if (ok(at)) out.push({id, t, b, at}); };
+    const mesi = [...Array(Math.ceil(giorni / 28) + 2)].map((_, k) => { const m = oggi.getMonth() + k; return {y: oggi.getFullYear() + Math.floor(m / 12), mo: m % 12}; });
+    const quando = n => n === 0 ? "Oggi" : n === 1 ? "Domani" : n === 7 ? "Tra una settimana" : n === 14 ? "Tra due settimane" : `Tra ${n} giorni`;
+    for (const {y, mo} of mesi) for (const x of inMese(y, mo, attive())) {
+      const r = x.r; if (r.tipo === "budget" || (x.nod && r.ogni === 1)) continue;
+      const dt = new Date(y, mo, x.d), n = r.avviso === "no" ? null : r.avviso && r.avviso !== "def" ? +r.avviso : +S.avv;
+      const giorno = x.nod ? `a ${MESI[mo]}, giorno da definire` : fD(dt);
+      if (n != null) add(`s${r.id}-${iso(dt)}`, r.t, x.nod ? `${Cap(giorno)} · ${eurS(r)}` : `${quando(n)}${n > 1 ? `, ${giorno}` : ""} · ${eurS(r)}`, alle9(dt, n));
+      if (S.grossi && r.tipo === "rinnovo" && r.c > S.soglia && (n == null || n < 14))
+        add(`g${r.id}-${iso(dt)}`, r.t, `${x.nod ? Cap(giorno) : `Tra due settimane, ${giorno}`} · ${eurS(r)}. Il tempo di disdire o di mettere da parte`, alle9(dt, 14));
+    }
+    if (S.inc) ENT.filter(e => e.d && pD(e.d) >= oggi).forEach(e => add(`e${e.id || e.d}-${e.d}`, `Incasso: ${e.cl || e.t || "un incasso"}`,
+      `Dovrebbe arrivare oggi · ${eur(e.c)}. Controlla che sia arrivato`, alle9(pD(e.d), 0)));
+    if (S.tax) prossTasse().filter(x => x.c > 0).forEach(x => add(`t${iso(x.dt)}-${x.t}`, `${x.t} tra due settimane`,
+      `${fD(x.dt)} · ${x.det} · circa ${eur(x.c, 0)}`, alle9(x.dt, 14)));
+    if (S.riep) for (const {y, mo} of mesi) {
+      const ps = inMese(y, mo, attive()).filter(x => x.r.tipo !== "budget"), tot = sum(ps.map(x => x.r.c));
+      const tas = [...scad(y)].filter(x => x.c > 0 && x.dt.getMonth() === mo), big = ps.filter(x => x.r.tipo === "rinnovo").sort((a, b) => b.r.c - a.r.c)[0];
+      if (!ps.length && !tas.length) continue;
+      let b = ps.length ? `${ps.length === 1 ? "1 pagamento" : ps.length + " pagamenti"}, ${eur(tot, 0)} in tutto.` : "Nessun pagamento ricorrente.";
+      if (big) b += ` Il rinnovo più grosso: ${big.r.t}, ${eur(big.r.c, 0)}.`;
+      if (tas.length) b += ` Tasse: circa ${eur(sum(tas.map(x => x.c)), 0)}.`;
+      add(`m${y}-${mo + 1}`, Cap(MESI[mo]), b, alle9(new Date(y, mo, 1), 0));
+    }
+    return out.sort((a, b) => a.at - b.at).slice(0, 300);
+  }
   const rows = () => S.dom === "tutto" ? attive() : attive().filter(r => r.dom === S.dom);
 
   /* ---------- icone ---------- */
@@ -5352,7 +5392,14 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
         return `<div class="sgh">Categorie di ${DOM[d].n}</div><div class="sgrp">${cs.map(c => { const n = attive().filter(r => r.dom === d && r.cat === c).length;
           return `<div class="srow"><span><b>${esc(c)}</b></span><em>${nSp(n)}</em></div>`; }).join("")}</div>`; }).join("")}
       <div class="sgh">In dollari</div><div class="sgrp">${srow("Cambio del dollaro", "Per le spese pagate in dollari: più o meno quello di Revolut. In euro si arrotondano per eccesso", `<input class="fi eur num" data-cambio value="${String(CAMBIO).replace(".", ",")}"><em>€ per 1 $</em>`)}</div>`;
-    const avv = `<div class="ipo"><i></i><span>Queste scelte si salvano già. Le notifiche vere di Finance arrivano quando le colleghiamo al server di Kairos, come quelle di Kairos Goals e Kairos Calendar.</span></div>
+    // 10 dicembre 2026: le notifiche di Finance arrivano dall'app Kairos Finance (mockup/notifiche-app.html): si attivano qui, su ogni dispositivo
+    const N = H && H.notif ? H.notif() : {testo: "…"};
+    const nctl = N.az === "on" ? `<button class="btn pr" data-fnot="on" ${N.busy ? "disabled" : ""}>${N.busy ? "Un attimo…" : "Attiva"}</button>` : N.az === "off" ? `<button class="btn" data-fnot="off">Spegni</button>` : "";
+    const avv = `<div class="sgh">Questo dispositivo</div><div class="sgrp">
+        ${srow("Notifiche", N.testo, nctl)}
+        ${N.prova ? srow("Prova", "Arriva anche con l'app chiusa", `<button class="btn" data-fnot="prova">Notifica</button>`) : ""}
+        <div class="srow"><span><small>Da qui arrivano pagamenti, rinnovi, incassi, scadenze fiscali e il riepilogo del mese. Gli eventi arrivano da Kairos Calendar, promemoria e riepiloghi da Kairos Goals.</small></span></div>
+      </div>
       <div class="sgh">Prima di pagare</div><div class="sgrp">
         ${srow("Avviso", "Quanto prima di ogni pagamento. Ogni spesa può averne uno suo", pills("avv", [["0", "Il giorno"], ["1", "1 giorno"], ["3", "3 giorni"], ["7", "1 settimana"]], S.avv))}
         ${srow("Rinnovi grossi", `Sopra i ${S.soglia} €, anche due settimane prima: il tempo di disdire o di mettere da parte`, tog("grossi", S.grossi))}
@@ -5442,6 +5489,7 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
     $$("[data-stab]").forEach(b => b.onclick = go(() => { S.stab = b.dataset.stab; setTimeout(() => face.querySelector(".shd .ftabs button.on")?.scrollIntoView({inline: "nearest", block: "nearest"})); }));
     $$("[data-pl]").forEach(b => b.onclick = go(() => { S[b.dataset.pl] = b.dataset.v; persist(); }));
     $$("[data-tog]").forEach(b => b.onchange = go(() => { S[b.dataset.tog] = b.checked; persist(); }));
+    $$("[data-fnot]").forEach(b => b.onclick = () => { const k = b.dataset.fnot; if (!H) return; k === "on" ? H.notifOn() : k === "off" ? H.notifOff() : H.notifProva(); });
     $$("[data-ftema]").forEach(b => b.onclick = () => H.setTema(b.dataset.ftema));
     $$("[data-fis]").forEach(b => b.onchange = go(() => { const v = parseFloat(b.value.replace(",", ".")); if (!(v > 0 && v < 100)) return;
       const [k, a] = b.dataset.fis.split("."); if (a) FISCO[k][a] = v / 100; else FISCO[k] = v / 100; persist(); }));
@@ -5628,6 +5676,7 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
     get open() { return !!(E || EE); },
     close: chiudi,
     get loaded() { return loaded; },
+    avvisi,
   };
 })();
 </script>
@@ -5692,7 +5741,7 @@ addEventListener("error", e => { if (KBOOT.ok) return; KBOOT.err = e.message || 
     setTimeout(go, 0); return true; };
   const dati = await KS.init(cfg, {onRemote: d => window.KAIROS_REMOTE ? window.KAIROS_REMOTE(d) : (window.KAIROS_PENDING = d), onState: say, step: kStep, onStale});
   // 7 dicembre 2026: Kairos Finance ha il suo file privato (finanza.json) e non fa aspettare l'apertura di Kairos
-  KSF.init(cfg, {onRemote: d => KF.remote(d), onStale}).then(d => { KF.load(d); if (window.KAIROS_FIN_READY) window.KAIROS_FIN_READY(); }).catch(e => console.error(e));
+  KSF.init(cfg, {onRemote: d => { KF.remote(d); if (window.KAIROS_FIN_CHANGED) window.KAIROS_FIN_CHANGED(); }, onStale}).then(d => { KF.load(d); if (window.KAIROS_FIN_READY) window.KAIROS_FIN_READY(); if (window.KAIROS_FIN_CHANGED) window.KAIROS_FIN_CHANGED(); }).catch(e => console.error(e));
   KG.init(cfg);
   window.KAIROS_DATI = dati;
   kStep("gcal"); window.KAIROS_GCAL = (await KS.get("gcal")) || {cals: [], eventi: []};
@@ -6167,7 +6216,16 @@ const FIN_31 = KMARK("cal31", "31");   // 9 dicembre 2026: privato anche il 31 (
 const FINBTN = () => `<button class="ibtn ntk ntf" data-fin title="${T("Apri Kairos Finance", "Open Kairos Finance")}" aria-label="${T("Apri Kairos Finance", "Open Kairos Finance")}">${KF.ICONA}</button>`;
 const FINHOST = {render: () => render(), face: f => goFace(f), tema: () => TEMA.v,
   setTema: k => { if (TEMA.v === k) return; TEMA.v = k; try { localStorage.setItem("kairos-tema", k); } catch (e) {} K.suono.premi(); state.light = temaLight(); renderBar(); render(true); },
-  PANEL: (l, o, px) => PANEL(l, o, px), get FIC() { return FIC; }, KAI: FIN_KAI, CAL31: FIN_31, get PLUS() { return ICO("plus", 22, 2.4); }};
+  PANEL: (l, o, px) => PANEL(l, o, px), get FIC() { return FIC; }, KAI: FIN_KAI, CAL31: FIN_31, get PLUS() { return ICO("plus", 22, 2.4); },
+  // 10 dicembre 2026: le notifiche di Finance su questo dispositivo (Impostazioni › Notifiche di Finance). az: "on", "off" o niente
+  notif(){ const st = PUSH.st;
+    if (window.KAIROS_MAC) return {testo: T("Sul Mac non arrivano ancora: arrivano sul telefono, dall'app Kairos Finance", "Not on the Mac yet: they arrive on the phone, from the Kairos Finance app")};
+    if (!PUSH.ok) return {testo: T("Questo browser non le riceve", "This browser can't receive them")};
+    if (!KG.on) return {testo: T("Prima va collegato il Worker (e Google)", "Connect the Worker (and Google) first")};
+    if (Notification.permission === "denied") return {testo: T("Bloccate: si riattivano nelle impostazioni del sistema", "Blocked: turn them back on in the system settings")};
+    if (!st) { if (!PUSH.chk) { PUSH.chk = true; pushCheck().finally(() => { PUSH.chk = false; }); } return {testo: "…"}; }
+    return st.iscritto ? {testo: T("Attive su questo dispositivo", "On for this device"), az: "off", prova: true} : {testo: T("Spente su questo dispositivo", "Off for this device"), az: "on", busy: PUSH.busy}; },
+  notifOn: () => pushOn(), notifOff: () => pushOff(), notifProva: () => pushTest(false)};
 function renderFinFace(){ document.body.classList.toggle("nbar", !phoneMQ.matches); KF.paint($("#face"), FINHOST); }
 window.KAIROS_FIN_READY = () => { if (state.face === "fin") render(); };
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-fin]"); if (b) { e.stopPropagation(); goFace("fin"); } });
@@ -8632,22 +8690,18 @@ async function pushCheck(){
   if (!PUSH.ok || !KG.on) return;
   const sub = await pushReg().then(r => r.pushManager.getSubscription()).catch(() => null);
   PUSH.st = sub ? await KG.wk("/push/me", {endpoint: sub.endpoint}).catch(e => ({iscritto: true, errore: e.code})) : {iscritto: false};
-  if (state.screen === "impostazioni") render();
+  if (state.screen === "impostazioni" || state.face === "fin") render();
 }
 async function pushOn(){
-  // 8 dicembre 2026: dal sito di Finance niente iscrizione. Finance non manda ancora notifiche, e il Worker la prenderebbe per Kairos
-  if (window.KAIROS_APP === "fin") { toast(T("Le notifiche si attivano da Kairos Goals e Kairos Calendar", "Turn notifications on from Kairos Goals and Kairos Calendar")); return; }
   PUSH.busy = true; render();
   try {
     if (await Notification.requestPermission() !== "granted") { PUSH.st = {iscritto: false}; return; }
     const reg = await pushReg();
     const sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: unb64u(await KG.pushKey())});
-    // sul telefono le due app sono separate: gli eventi al Calendario, il resto a Kairos. Sul Mac tutto.
-    // due app su due indirizzi (6 dicembre 2026): ognuna ha la sua iscrizione; gli eventi al Calendario, il resto a Kairos
-    const kinds = KAIROS_APP === "cal" ? ["eventi"] : ["riepiloghi"];
-    const nome = `${/Android/.test(navigator.userAgent) ? "Android" : PUSH.ios ? "iPhone" : "Mac"} · ${KAIROS_APP === "cal" ? "Kairos Calendar" : "Kairos Goals"}`;
-    PUSH.st = await KG.wk("/push/subscribe", {sub: sub.toJSON(), kinds, app: KAIROS_APP, nome}).then(r => ({iscritto: true, kinds: r.kinds}));
-    pushPrefs(true);
+    // 10 dicembre 2026 (mockup/notifiche-app.html, B): ogni app ha la sua iscrizione e riceve solo le sue notifiche (il Worker decide quali)
+    const nome = `${/Android/.test(navigator.userAgent) ? "Android" : PUSH.ios ? "iPhone" : "Mac"} · ${APPNOME[KAIROS_APP] || "Kairos Goals"}`;
+    PUSH.st = await KG.wk("/push/subscribe", {sub: sub.toJSON(), app: KAIROS_APP, nome}).then(r => ({iscritto: true, kinds: r.kinds}));
+    pushPrefs(true); if (KAIROS_APP === "fin") pushFin(true);
     toast(T("Notifiche attive su questo dispositivo", "Notifications are on for this device"));
   } catch (e) { console.warn("notifiche", e); toast(e.code === "offline" ? T("Serve la rete per attivarle", "You need a connection to turn them on") : T("Non sono riuscito ad attivarle", "Couldn't turn them on")); }
   finally { PUSH.busy = false; render(); }
@@ -8657,12 +8711,14 @@ async function pushOff(){
   if (sub) { await KG.wk("/push/unsubscribe", {endpoint: sub.endpoint}).catch(() => {}); await sub.unsubscribe().catch(() => {}); }
   PUSH.st = {iscritto: false}; render();
 }
-async function pushKinds(k, on){
-  const sub = await pushReg().then(r => r.pushManager.getSubscription()).catch(() => null); if (!sub) return;
-  const kinds = new Set((PUSH.st && PUSH.st.kinds) || []); on ? kinds.add(k) : kinds.delete(k);
-  PUSH.st = await KG.wk("/push/subscribe", {sub: sub.toJSON(), kinds: [...kinds], app: KAIROS_APP}).then(r => ({iscritto: true, kinds: r.kinds})).catch(() => PUSH.st);
-  render();
-}
+const APPNOME = {kai: "Kairos Goals", cal: "Kairos Calendar", fin: "Kairos Finance"};
+/* cosa arriva da questa app e cosa dalle altre (10 dicembre 2026): lo dicono le Impostazioni di ognuna */
+const PUSHCOSA = () => ({cal: T("eventi e call, con l'avviso prima e, per le call, quello con Partecipa", "events and calls, with the heads-up before and, for calls, the one with Join"),
+  kai: T("blocchi con la campanella, promemoria, buongiorno, da ripianificare, revisione", "blocks with the bell, reminders, good morning, to reschedule, review"),
+  fin: T("pagamenti, rinnovi, incassi, scadenze fiscali e il riepilogo del mese", "payments, renewals, income, tax deadlines and the monthly summary")});
+const PUSHALTRE = () => ({cal: T("Promemoria, blocchi e riepiloghi arrivano da Kairos Goals; i soldi da Kairos Finance. Attiva le notifiche anche lì.", "Reminders, blocks and summaries come from Kairos Goals; money from Kairos Finance. Turn notifications on there too."),
+  kai: T("Gli eventi arrivano da Kairos Calendar; i soldi da Kairos Finance. Attiva le notifiche anche lì.", "Events come from Kairos Calendar; money from Kairos Finance. Turn notifications on there too."),
+  fin: T("Gli eventi arrivano da Kairos Calendar, promemoria e riepiloghi da Kairos Goals.", "Events come from Kairos Calendar, reminders and summaries from Kairos Goals.")});
 async function pushTest(call){
   const sub = await pushReg().then(r => r.pushManager.getSubscription()).catch(() => null); if (!sub) return;
   const r = await KG.wk("/push/test", {endpoint: sub.endpoint, join: !!call}).catch(e => ({ok: false, e}));
@@ -8695,7 +8751,7 @@ function pushStato(){
   // 9 dicembre 2026: i promemoria, ognuna delle volte nei prossimi 60 giorni, così quelli che si ripetono suonano anche se l'app resta chiusa
   reminders.filter(promOpen).forEach(p => { let d = promDay(p);
     for (let k = 0; d && k < 40; k++) { const at = promAtD(p, d); if (at >= now + 60 * 864e5) break;
-      if (at > now - 864e5) prom.push({id: `${p.id}-${iso(d)}`, t: p.t, at, per: ""}); d = promNext(p, d); } });
+      if (at > now - 864e5) prom.push({id: `${p.id}-${iso(d)}`, t: p.t, at, per: "", ...(p.desc && p.desc.trim() ? {d: p.desc.trim().slice(0, 200)} : {})}); d = promNext(p, d); } });   // d: la descrizione, nella notifica (10 dicembre 2026)
   prom.sort((x, y) => x.at - y.at);   // il Worker ne tiene 300: restano i più vicini
   // 7 dicembre 2026: anche i titoli solo tuoi degli eventi in cui sei invitato, così le notifiche e la barra del Mac li usano
   const titoli = [...TIT.values()].map(x => ({id: x.id, t: x.t}));
@@ -8705,6 +8761,17 @@ function pushStato(){
   if (k === was && Date.now() - at < 3600e3) return;
   KG.wk("/push/stato", body).then(() => { try { localStorage.setItem("kr-rip", k); localStorage.setItem("kr-rip-at", Date.now()); } catch (e) {} }).catch(() => {});
 }
+/* 10 dicembre 2026: gli avvisi di Kairos Finance. Li calcola finanza.js (KF.avvisi) con le regole di Finance › Impostazioni › Notifiche,
+   ognuno col suo momento, per i prossimi 60 giorni; il Worker li manda solo all'app Finance. Partono da qualunque app li ha caricati,
+   solo quando cambiano (e comunque ogni ora, come lo stato) */
+function pushFin(now){
+  if (!KG.on || !window.KF || !KF.loaded || !KF.avvisi) return;
+  const avvisi = KF.avvisi(60), k = JSON.stringify(avvisi) + (window.KAIROS_VER || "");
+  let was = null, at = 0; try { was = localStorage.getItem("kr-fin"); at = +localStorage.getItem("kr-fin-at") || 0; } catch (e) {}
+  if (!now && k === was && Date.now() - at < 3600e3) return;
+  KG.wk("/push/finanza", {avvisi}).then(() => { try { localStorage.setItem("kr-fin", k); localStorage.setItem("kr-fin-at", Date.now()); } catch (e) {} }).catch(() => {});
+}
+window.KAIROS_FIN_CHANGED = () => { clearTimeout(pushFin.t); pushFin.t = setTimeout(() => pushFin(), 1500); };
 /* la stagione cambia date e settimane dappertutto: si salva e si riapre l'app */
 function saveSeason(reload){
   KD.stagione = {nome: SEASON.nome, da: SETS.inizio, durata: SETS.durata};
@@ -8765,7 +8832,7 @@ function renderSettings(){
   const tm = (id, v) => OREF(id, v, "fi t");
   const chk = (id, on, l) => `<input type="checkbox" class="stog" id="${id}" ${on ? "checked" : ""} aria-label="${l}">`;
   const RUL = [["sempre", T("Sempre", "Always")], ["persone", T("Con persone", "With people")], ["mattina", T("Al mattino", "In the morning")], ["mai", T("Mai", "Never")]];
-  const st = PUSH.st, kinds = (st && st.kinds) || [];
+  const st = PUSH.st;
   const devState = window.KAIROS_MAC ? T("Le manda l'app per Mac, anche con la finestra chiusa", "The Mac app sends them, even with the window closed") : !PUSH.ok ? (PUSH.ios && !PUSH.home ? T("Su iPhone arrivano solo dall'app aggiunta alla schermata Home da Safari", "On iPhone they only come from the app added to the Home Screen from Safari") : T("Questo browser non le riceve", "This browser can't receive them"))
     : !KG.on ? T("Prima va collegato il Worker (e Google)", "Connect the Worker (and Google) first")
     : Notification.permission === "denied" ? T("Bloccate: si riattivano nelle impostazioni del sistema", "Blocked: turn them back on in the system settings")
@@ -8774,10 +8841,8 @@ function renderSettings(){
     ? st.iscritto ? `<button class="btn" id="nt-off">${T("Spegni", "Turn off")}</button>` : `<button class="btn main" id="nt-on" ${PUSH.busy ? "disabled" : ""}>${PUSH.busy ? T("Un attimo…", "One moment…") : T("Attiva", "Turn on")}</button>` : "";
   const notif = `<div class="sgh">${T("Questo dispositivo", "This device")}</div><div class="sgrp">
       ${row(T("Notifiche", "Notifications"), devState, devBtn)}
-      ${st && st.iscritto ? `${tog("nt-kev", kinds.includes("eventi"), T("Eventi e call", "Events and calls"), T("L'avviso prima e, per le call, quello con Partecipa", "The heads-up before and, for calls, the one with Join"))}
-        ${tog("nt-krp", kinds.includes("riepiloghi"), "Kairos Goals", T("Blocchi con la campanella, promemoria, buongiorno, da ripianificare, revisione", "Blocks with the bell, reminders, good morning, to reschedule, review"))}
-        ${row(T("Prova", "Test"), T("Arriva anche con l'app chiusa", "Arrives even with the app closed"), `<button class="btn" id="nt-t1">${T("Notifica", "Notification")}</button><button class="btn" id="nt-t2">Call</button>`)}` : ""}
-      ${`<div class="srow"><span><small>${T("Kairos Goals e Kairos Calendar sono due app: gli eventi arrivano a Kairos Calendar, il resto (blocchi, promemoria, riepiloghi) a Kairos Goals. Attivale in tutte e due.", "Kairos Goals and Kairos Calendar are two apps: events go to Kairos Calendar, everything else (blocks, reminders, summaries) to Kairos Goals. Turn them on in both.")}</small></span></div>`}
+      ${st && st.iscritto ? row(T("Prova", "Test"), T("Arriva anche con l'app chiusa", "Arrives even with the app closed"), `<button class="btn" id="nt-t1">${T("Notifica", "Notification")}</button>${KAIROS_APP === "cal" ? `<button class="btn" id="nt-t2">Call</button>` : ""}`) : ""}
+      ${window.KAIROS_MAC ? "" : `<div class="srow"><span><small>${T("Da qui arrivano", "From here")}: ${PUSHCOSA()[KAIROS_APP] || PUSHCOSA().kai}. ${PUSHALTRE()[KAIROS_APP] || PUSHALTRE().kai}</small></span></div>`}
     </div>
     <div class="sgh">${T("Eventi", "Events")}</div><div class="sgrp">
       ${row(T("Avviso prima", "Alert before"), "", sel("nt-lead", [5, 10, 15, 30].map(n => [n, n + T(" minuti", " minutes")]), NOT.lead))}
@@ -8813,7 +8878,6 @@ function renderSettings(){
     const nv = (id, fn) => { const el = $("#" + id); if (el) el.onchange = () => { fn(el.value); pushPrefs(); saveSoon(); }; };
     const on = $("#nt-on"); if (on) on.onclick = pushOn;
     const off = $("#nt-off"); if (off) off.onclick = pushOff;
-    ck("nt-kev", v => pushKinds("eventi", v)); ck("nt-krp", v => pushKinds("riepiloghi", v));
     const t1 = $("#nt-t1"); if (t1) t1.onclick = () => pushTest(false);
     const t2 = $("#nt-t2"); if (t2) t2.onclick = () => pushTest(true);
     nv("nt-lead", v => { NOT.lead = +v; });
@@ -9632,7 +9696,7 @@ window.KAIROS_REMOTE = D => {
 gevents.forEach(e => { e.gsig = evSig(e, addD(WEEK0, e.d)); });
 setTimeout(gread, 200);
 setTimeout(pushStato, 4000);   // 7 dicembre 2026: al Worker anche all'apertura (manda solo se è cambiato)
-setInterval(() => { if (document.visibilityState === "visible" && !state.evDraft) gread(); pushStato(); }, 5 * 60e3);
+setInterval(() => { if (document.visibilityState === "visible" && !state.evDraft) gread(); pushStato(); pushFin(); }, 5 * 60e3);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible") return;
   const n = new Date(); if (!sameD(n, TD)) { KS.save(collect()); KS.flush().finally(() => location.reload()); return; }   // un giorno nuovo: si riparte da oggi
   NOW_MIN = n.getHours() * 60 + n.getMinutes(); if (!state.evDraft) gread(); });
