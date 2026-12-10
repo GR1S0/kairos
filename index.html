@@ -11,7 +11,7 @@
 <link rel="icon" href="/favicon.png?v=13" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=13">
 <script>window.KAIROS_APP = "kai"; window.KAIROS_OTHER = "https://calendar.francescogrisoni.com/";</script>
-<script>window.KAIROS_VER = "50926e7dc34b";</script>
+<script>window.KAIROS_VER = "e323a32c5dff";</script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -3827,7 +3827,13 @@ body .exconfa.big.xl .btn:is(.txt,.ptxt,.ntxt){padding:0 8px}
 // suo perché una vista per altri (il collaboratore) non possa mai portarsi dietro le cifre per sbaglio.
 const KS_MAKE = (FILE, KEY, COLL, ONE) => {
   const EMPTY = () => ({v: 1, tolti: {}, ...Object.fromEntries(ONE.map(k => [k, k === 'stagione' ? null : {}])), ...Object.fromEntries(COLL.map(c => [c, []]))});
-  let cfg = null, cur = null, base = null, sha = null, dirty = false, pushing = null, timer = null, onRemote = null, onState = null;
+  let cfg = null, cur = null, base = null, sha = null, dirty = false, pushing = null, timer = null, onRemote = null, onState = null, onStale = null;
+  // 10 dicembre 2026: le parti del file che questo codice conosce. Una parte che non conosce vuol dire che il file l'ha scritto
+  // un codice più nuovo: questa pagina è vecchia (una copia in cache, un'app rimasta sospesa da ieri) e non deve scrivere
+  const KNOWN = k => k === 'v' || k === 'tolti' || k.startsWith('_m_') || COLL.includes(k) || ONE.includes(k);
+  const newer = d => !!d && Object.keys(d).some(k => !KNOWN(k));
+  // l'app si ricarica (onStale dice true) e scrive col codice nuovo; le modifiche restano nella copia locale e partono dopo
+  const stale = d => newer(d) && !!onStale && (() => { try { return onStale() === true; } catch (e) { return false; } })();
   const api = () => (cfg && cfg.api) || 'https://api.github.com';
 
   /* ---------- IndexedDB minimo ---------- */
@@ -3932,6 +3938,7 @@ const KS_MAKE = (FILE, KEY, COLL, ONE) => {
         try {
           status('sync');
           const remote = await getWithSha(FILE);
+          if (stale(remote.data)) { status('pending'); break; }
           let next = mine;
           if (remote.sha && remote.sha !== sha) {
             next = merge(fill(remote.data), mine);
@@ -3955,6 +3962,7 @@ const KS_MAKE = (FILE, KEY, COLL, ONE) => {
     try {
       const remote = await getWithSha(FILE);
       if (!remote.sha || remote.sha === sha) { status(dirty ? 'pending' : 'ok'); return; }
+      if (stale(remote.data)) { status(dirty ? 'pending' : 'ok'); return; }
       const next = dirty ? merge(fill(remote.data), cur) : fill(remote.data);
       cur = next; base = fill(remote.data); sha = remote.sha;
       await set(KEY, {cur, base, sha, dirty});
@@ -3965,7 +3973,7 @@ const KS_MAKE = (FILE, KEY, COLL, ONE) => {
 
   return {
     async init(c, handlers = {}) {
-      cfg = c; onRemote = handlers.onRemote; onState = handlers.onState; const step = handlers.step || (() => {});
+      cfg = c; onRemote = handlers.onRemote; onState = handlers.onState; onStale = handlers.onStale; const step = handlers.step || (() => {});
       step('copia'); const loc = await get(KEY);
       if (loc && loc.cur) { cur = fill(loc.cur); base = fill(loc.base); sha = loc.sha; dirty = !!loc.dirty; setTimeout(() => (dirty ? push() : pull()), 300); }
       else {
@@ -3981,6 +3989,9 @@ const KS_MAKE = (FILE, KEY, COLL, ONE) => {
     save(next) {
       next = fill(JSON.parse(JSON.stringify(next)));
       next.tolti = Object.assign({}, cur.tolti);
+      // 10 dicembre 2026: anche qui le parti che questa versione non conosce restano com'erano (prima solo nell'unione:
+      // se nessun altro aveva scritto nel frattempo, il salvataggio le toglieva)
+      Object.keys(cur).forEach(k => { if (!KNOWN(k) && !(k in next)) next[k] = cur[k]; });
       const st = stamp(next, cur);
       if (JSON.stringify(st) === JSON.stringify(cur)) return;
       cur = st; dirty = true; set(KEY, {cur, base, sha, dirty}); status('pending');
@@ -5643,9 +5654,16 @@ addEventListener("error", e => { if (KBOOT.ok) return; KBOOT.err = e.message || 
   // 9 dicembre 2026: i dati nuovi da GitHub possono arrivare (0,3 s dopo l'apertura) prima che l'app sia pronta, mentre aspetta
   // immagini e calendari: prima andavano persi, l'app mostrava la copia vecchia e al primo salvataggio cancellava le cose nuove
   // e rimetteva quelle tolte altrove. Ora restano da parte e l'app parte da quelli
-  const dati = await KS.init(cfg, {onRemote: d => window.KAIROS_REMOTE ? window.KAIROS_REMOTE(d) : (window.KAIROS_PENDING = d), onState: say, step: kStep});
+  /* 10 dicembre 2026: nel file c'è una parte che questa pagina non conosce, quindi l'ha scritto un codice più nuovo e questa pagina
+     è vecchia (un'app sospesa da ieri che si risveglia, una copia in cache aperta senza rete). Non scrive e si ricarica appena non stai
+     scrivendo: le modifiche restano nella copia locale e partono col codice nuovo. Una volta ogni 10 minuti al massimo: se il sito manda
+     ancora la pagina vecchia, si salva come prima (le parti sconosciute restano com'erano). Prima una pagina così toglieva i promemoria */
+  const onStale = () => { const t = Date.now(); try { if (t - (+sessionStorage.getItem("kr-stale") || 0) < 10 * 60e3) return false; sessionStorage.setItem("kr-stale", String(t)); } catch (e) { return false; }
+    const go = () => { const a = document.activeElement; if (a && a.closest && a.closest("input, textarea, select, [contenteditable]")) { setTimeout(go, 3000); return; } location.reload(); };
+    setTimeout(go, 0); return true; };
+  const dati = await KS.init(cfg, {onRemote: d => window.KAIROS_REMOTE ? window.KAIROS_REMOTE(d) : (window.KAIROS_PENDING = d), onState: say, step: kStep, onStale});
   // 7 dicembre 2026: Kairos Finance ha il suo file privato (finanza.json) e non fa aspettare l'apertura di Kairos
-  KSF.init(cfg, {onRemote: d => KF.remote(d)}).then(d => { KF.load(d); if (window.KAIROS_FIN_READY) window.KAIROS_FIN_READY(); }).catch(e => console.error(e));
+  KSF.init(cfg, {onRemote: d => KF.remote(d), onStale}).then(d => { KF.load(d); if (window.KAIROS_FIN_READY) window.KAIROS_FIN_READY(); }).catch(e => console.error(e));
   KG.init(cfg);
   window.KAIROS_DATI = dati;
   kStep("gcal"); window.KAIROS_GCAL = (await KS.get("gcal")) || {cals: [], eventi: []};
@@ -6538,13 +6556,15 @@ function timeline(d, H, opts={}){
   const dt = addD(WEEK0, d), pr = reminders.filter(p => p.due && okArea(p.area || "P") && promOn(p, dt)).map(p => { const m = promMin(p), late = promAtD(p, dt) < Date.now() && sameD(dt, promDay(p));
     return `<div class="kprom ${late ? "late" : ""}" style="top:${(m - START*60)/60*H}px" title="${esc(p.t)} · ${hhmm(m)}"><span>${ICO("bell", 11, 2)}<b>${hhmm(m)}</b>${esc(p.t)}</span></div>`; }).join("");
   const hrs = opts.labels ? Array.from({length:END-START},(_,i) => `<div class="hr" style="top:${i*H}px"><span>${hhL((START+i)*60)}</span></div>`).join("") : "";
+  const fut = d >= 0 && d < 7 ? "" : FUT.filter(f => f.date === key(dt) && A(f.a)).map(f => { const a = A(f.a), c = calOfAction(a);
+    return `<div class="ev k cc pianificata" data-fam="${calFam(c)}" style="top:${(f.s-START*60)/60*H + 1}px;height:${Math.max(EVMIN, f.dur/60*H-1)}px;--c:${calCol(c)}">${evIn(emo(a) + esc(a.t), f.s, f.dur, Math.max(EVMIN, f.dur/60*H-1))}</div>`; }).join("");
   const now = d === TODAY ? `<div class="now" style="top:${(NOW_MIN-START*60)/60*H}px"></div>${opts.labels && NOWL.v === "notion" ? `<span class="nowp nowpd" style="top:${(NOW_MIN-START*60)/60*H}px">${hhmm(NOW_MIN)}</span>` : ""}` : "";
   let hint = "";
   if (opts.hint && d === TODAY && ![...blocks, ...gevents].some(x => x.d === d && x.s < 18.5*60 && x.s + x.dur > 17*60))
     hint = `<div class="hint" style="top:${(17*60-START*60)/60*H}px;height:${1.5*H-2}px">${T("Libero 17:00 – 18:30 · trascina qui", `Free ${hhmm(17*60)} – ${hhmm(18.5*60)} · drag here`)}</div>`;
   const dr = state.evDraft, ghost = dr && dr.ref == null && dr.d === d && state.face === "cal"
     ? `<div class="ev cc nev ${dr.allDay ? "" : "nmov"}" title="${dr.allDay ? "" : T("Trascina per spostarlo", "Drag to move it")}" data-fam="${calFam(dr.cal)}" style="top:${dr.allDay ? 0 : (dr.s-START*60)/60*H}px;height:${dr.allDay ? 18 : Math.min(dr.dur, TL1*60 - dr.s)/60*H-1}px;--c:${calCol(dr.cal)}"><div class="n">${emo(dr)}${esc(dr.t || T("Nuovo evento", "New event"))}</div>${dr.allDay ? "" : `<div class="tm">${hhmm(dr.s)} – ${hhmm(dr.s+dr.dur)}</div>`}</div>` : "";
-  return `<div class="tl ${opts.cls||""}" data-d="${d}" data-h="${H}" style="height:${(END-START)*H}px">${bandsFor(d, H)}${hrs}${ev}${kb}${pr}${ghost}${now}${hint}</div>`;
+  return `<div class="tl ${opts.cls||""}" data-d="${d}" data-h="${H}" style="height:${(END-START)*H}px">${bandsFor(wdOf(d), H)}${hrs}${ev}${kb}${fut}${pr}${ghost}${now}${hint}</div>`;
 }
 /* 3 dicembre 2026: i giorni continuano di lato (una settimana prima, quattro dopo) e col trackpad scorrono liberi;
    nel mockup solo questa settimana ha dei dati, le altre si vedono ma non si aprono */
@@ -6557,7 +6577,7 @@ function bindDrops(){
   $$("[data-b]").forEach(el => el.addEventListener("dragstart", e => { e.dataTransfer.setData("text", "b:" + el.dataset.b); e.dataTransfer.setData("off", String(e.clientY - el.getBoundingClientRect().top)); }));
   $$('[data-a][draggable="true"]').forEach(el => el.addEventListener("dragstart", e => e.dataTransfer.setData("text", "a:" + el.dataset.a)));
   $$(".tl:not(.ro)").forEach(c => {
-    const H = +c.dataset.h;
+    const H = +c.dataset.h; if (baseIdx(addD(WEEK0, +c.dataset.d)) < 0) return;   // 10 dicembre 2026: fuori da questa settimana le azioni non si mettono
     c.addEventListener("dragover", e => { e.preventDefault(); c.classList.add("drop"); });
     c.addEventListener("dragleave", () => c.classList.remove("drop"));
     c.addEventListener("drop", e => {
@@ -6677,15 +6697,10 @@ function calMove(n){
   else state.anchor = new Date(a.getFullYear()+n, a.getMonth(), 1);
   syncDay(); state.sel = null; render();
 }
-function timelineFor(d, H, opts={}){
-  const i = baseIdx(d); if (i >= 0) return timeline(i, H, opts);
-  const START = TL0, END = TL1;
-  const ev = genEvents(d).filter(e => !longEv(e) && okArea(e.acc) && !calHidden(calOfEvent(e))).map(e => `<div data-fam="${calFam(calOfEvent(e))}" ${giAttr(e)} class="ev g ${CMODE.v === "cal" ? "cc" : CMODE.v === "bordo" ? "cb" : ""} ${evPast(e) ? "past" : ""} ${e.me === false ? "ghost" : evSt(e)} ${e.dur <= 45 ? "sh" : ""} ${state.evDraft && state.evDraft.ref === gevents.indexOf(e) ? "editing" : ""}" style="top:${(e.s-START*60)/60*H + 1}px;height:${Math.max(EVMIN, e.dur/60*H-1)}px;z-index:${Math.round(e.s/15)};--c:${calCol(calOfEvent(e))}">${evIn(emo(e) + esc(e.t), e.s, e.dur, Math.max(EVMIN, e.dur/60*H-1))}${tfold(e)}</div>`).join("");
-  const hrs = opts.labels ? Array.from({length:END-START},(_,k) => `<div class="hr" style="top:${k*H}px"><span>${hhL((START+k)*60)}</span></div>`).join("") : "";
-  const fut = FUT.filter(f => f.date === key(d)).map(f => { const a = A(f.a), c = calOfAction(a);
-    return `<div class="ev k cc pianificata" data-fam="${calFam(c)}" style="top:${(f.s-START*60)/60*H + 1}px;height:${Math.max(EVMIN, f.dur/60*H-1)}px;--c:${calCol(c)}">${evIn(emo(a) + esc(a.t), f.s, f.dur, Math.max(EVMIN, f.dur/60*H-1))}</div>`; }).join("");
-  return `<div class="tl ro ${opts.cls||""}" style="height:${(END-START)*H}px">${bandsFor((d.getDay()+6)%7, H)}${hrs}${ev}${fut}</div>`;
-}
+/* 10 dicembre 2026: anche i giorni fuori da questa settimana si modificano come gli altri (un clic crea un evento, si trascina, si sposta):
+   prima erano disegnati in sola lettura e il 18 dicembre nella vista Giorno il clic non faceva niente. Le azioni invece si mettono
+   solo in questa settimana (bindDrops) */
+function timelineFor(d, H, opts={}){ return timeline(dOff(d), H, opts); }
 /* la riga "tutto il giorno": compleanni e scadenze, sopra le ore (2 dicembre 2026) */
 const adFor = d => { const i = baseIdx(d);
   // questa settimana: i suoi eventi, più quelli di più giorni cominciati prima e che arrivano fin qui
@@ -6952,7 +6967,7 @@ function renderCalFace(){
     const h1 = $(".capp .top h1"), days = [...sc.querySelectorAll(".schd")];
     const head = () => { const top = days.find(el => el.offsetTop + el.offsetHeight > sc.scrollTop + 8); if (top && h1) h1.textContent = capM(fromKey(top.dataset.k), true); };
     head(); sc.onscroll = () => { state.schY = sc.scrollTop; head(); }; } }
-  $$("[data-cfnew]").forEach(b => b.onclick = () => { const i = baseIdx(state.anchor), d = i >= 0 ? i : TODAY, s0 = firstFree({dur: 60}, d);
+  $$("[data-cfnew]").forEach(b => b.onclick = () => { const i = baseIdx(state.anchor), d = i >= 0 || state.calView === "giorno" ? dOff(state.anchor) : TODAY, s0 = firstFree({dur: 60}, d);
     state.cfab = false; state.evDraft = {...newDraft(d, s0, 60), allDay: b.dataset.cfnew === "ad"}; state.evFocus = true; state.evAnim = true; K.suono.scelta(1, 2); render(); });   // 7 dicembre 2026: creare un evento si sente (il tic di premi quasi non si sentiva)
   if (state.cfab && !K.ridotto()) $$(".cfdial button").forEach((b, i, all) => K.anima(b, [{opacity:0, transform:"translateY(12px) scale(.96)"}, {opacity:1, transform:"none"}], {ms: 200, delay: (all.length - 1 - i) * 45, ease:"kit.land", tieni:false}));
   $$("[data-cvm]").forEach(b => b.onclick = e => { e.stopPropagation(); if (MENU.key === "cvm") return menuClose();
@@ -7145,7 +7160,8 @@ const emoK = e => { if (EMS.has(e)) return EMS.get(e); let k = 1;
   if (!(k > .5 && k < 1.5)) k = 1; EMS.set(e, k); return k; };
 const evIn = (tit, s, dur, hpx) => { const m = /^<span class="emo">([\s\S]*?)<\/span>/.exec(tit); if (m) tit = tit.slice(m[0].length);
   return `${m ? `<span class="emo" style="--ek:${emoK(m[1]).toFixed(3)}">${m[1]}</span>` : ""}<div class="n" style="--nl:${Math.max(1, phoneMQ.matches ? Math.floor((hpx - EVP[0] - EVP[2] - 16) / 16.5) : Math.floor((hpx - EVP[0] - EVP[2] - 15) / 15.6))}">${tit}</div><div class="tm">${hrange(s, Math.min(1440, s + dur))}</div>`; };   // 7 dicembre 2026: l'emoji davanti al titolo esce dal titolo, in una colonna sua · 2 dicembre 2026: un evento corto occupa comunque due righe, così titolo e orario si leggono senza cliccare
-const inFascia = (d, s) => d < 5 && FASCE.some(f => s >= f.a * 60 && s < f.b * 60);
+function wdOf(d){ return ((d % 7) + 7) % 7; }   // 10 dicembre 2026: d conta da lunedì di questa settimana; per gli altri giorni serve il giorno della settimana
+const inFascia = (d, s) => wdOf(d) < 5 && FASCE.some(f => s >= f.a * 60 && s < f.b * 60);
 /* 4 dicembre 2026 · un evento che si ripete va su Google come serie (RRULE, senza fine): con Google Meet, Google dà un solo link
    per tutta la serie, lo stesso ogni volta. Il link lo crea Google al salvataggio; finché non arriva, qui c'è solo il segnaposto */
 const MEETNEW = "nuovo";
