@@ -11,7 +11,7 @@
 <link rel="icon" href="/favicon.png?v=13" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=13">
 <script>window.KAIROS_APP = "kai"; window.KAIROS_OTHER = "https://calendar.francescogrisoni.com/";</script>
-<script>window.KAIROS_VER = "9cdd72c43bdb";</script>
+<script>window.KAIROS_VER = "77368e36a82a";</script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -207,6 +207,17 @@ main{min-width:0;display:flex;flex-direction:column;overflow:hidden;position:rel
 .pch .bar,.pch .seg{margin-left:16px}
 .pcb{margin:12px 0 0;overflow-y:auto;min-height:0}
 .pcb .act{align-items:flex-start} .pcb .act .t{white-space:normal;line-height:1.35} .pcb .act .ring,.pcb .act .d{margin-top:1px}
+/* la proposta nelle colonne senza blocchi (12 dicembre 2026, versione B di mockup/piano-colonne.html) */
+.pcb .act.pprop{background:color-mix(in srgb,var(--bg) 35%,transparent)}
+.pprop .t{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.ppick{display:inline-flex;align-items:center;gap:4px;position:relative}
+.ppick:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.pwhen{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:11.5px;color:var(--faint);line-height:1.3}
+.pchip{display:inline-flex;border-radius:999px;overflow:hidden;color:var(--acc);white-space:nowrap;font-variant-numeric:tabular-nums;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 55%,transparent)}
+.pchip button{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;font-size:11.5px}
+.pchip button + button{padding:2px 6px 2px 5px;box-shadow:inset 1px 0 0 color-mix(in srgb,var(--acc) 35%,transparent)}
+.pchip button:hover{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.pchip svg{width:13px;height:13px}
 .pc.off h3,.goal.off h3{color:var(--muted);font-weight:400;cursor:default}
 .plist{padding:0 22px 40px;max-width:640px}
 .goal{padding:14px 0 12px;border-bottom:1px solid var(--line)}
@@ -3856,7 +3867,9 @@ body .exconfa.big.xl .btn:is(.txt,.ptxt,.ntxt){padding:0 8px}
 // suo perché una vista per altri (il collaboratore) non possa mai portarsi dietro le cifre per sbaglio.
 const KS_MAKE = (FILE, KEY, COLL, ONE) => {
   const EMPTY = () => ({v: 1, tolti: {}, ...Object.fromEntries(ONE.map(k => [k, k === 'stagione' ? null : {}])), ...Object.fromEntries(COLL.map(c => [c, []]))});
-  let cfg = null, cur = null, base = null, sha = null, dirty = false, pushing = null, timer = null, onRemote = null, onState = null, onStale = null;
+  let cfg = null, cur = null, base = null, sha = null, dirty = false, pushing = null, timer = null, onRemote = null, onState = null, onStale = null, onFlush = null;
+  // 13 dicembre 2026: ready = c'è una base vera (la copia buona sul dispositivo, o una lettura da GitHub riuscita). Vedi first()
+  let ready = false, touched = false, firsting = null;
   // 10 dicembre 2026: le parti del file che questo codice conosce. Una parte che non conosce vuol dire che il file l'ha scritto
   // un codice più nuovo: questa pagina è vecchia (una copia in cache, un'app rimasta sospesa da ieri) e non deve scrivere
   const KNOWN = k => k === 'v' || k === 'tolti' || k.startsWith('_m_') || COLL.includes(k) || ONE.includes(k);
@@ -3958,18 +3971,48 @@ const KS_MAKE = (FILE, KEY, COLL, ONE) => {
   // 9 dicembre 2026: all'app sempre una copia. Se l'app tiene gli stessi oggetti di cur, le sue modifiche cambiano anche cur
   // e save() non le vede più (nessuna differenza da segnare): la modifica di un'azione arrivata da un altro dispositivo si perdeva
   const tell = d => { if (onRemote) onRemote(JSON.parse(JSON.stringify(d))); };
+  // 13 dicembre 2026: prima di unire con quello che arriva da fuori, l'app consegna lo stato che ha in mano adesso (onFlush chiama save).
+  // L'app salva con un attimo di ritardo, e quando riceve l'unione sostituisce tutto il suo stato: una modifica fatta in quell'attimo
+  // (o arrivata mentre si leggeva da GitHub) non entrava nell'unione e spariva, qui e nel file. Tutto in fila, senza attese in mezzo
+  const flushApp = () => { if (onFlush) try { onFlush(); } catch (e) {} };
+  /* 13 dicembre 2026 · la prima lettura. Un dispositivo nuovo aperto senza rete parte vuoto: finché GitHub non ha risposto una volta,
+     quello che l'app salva resta da parte (sul dispositivo, segnato «prima»: non è una copia buona) e niente va su GitHub. Prima partiva
+     lo stesso: la stagione predefinita di un'app vuota, salvata «adesso», nell'unione batteva quella vera, e così le impostazioni.
+     Quando la lettura riesce le raccolte si sommano come sempre; le parti singole (stagione, impostazioni…) restano quelle del file */
+  function first(say) {
+    if (firsting) return firsting;
+    firsting = (async () => {
+      try {
+        const remote = await getWithSha(FILE);
+        if (stale(remote.data)) { status('pending'); return; }
+        if (say) flushApp();   // say: l'app è già partita (dentro init non c'è ancora niente da chiederle)
+        const r = fill(remote.data);
+        if (touched) { cur = merge(r, cur); if (remote.sha) ONE.forEach(k => { cur[k] = r[k]; cur['_m_' + k] = r['_m_' + k] || 0; }); }
+        else cur = r;
+        base = r; sha = remote.sha; ready = true; dirty = touched; touched = false;
+        await set(KEY, {cur, base, sha, dirty});
+        if (say) tell(cur);
+        if (dirty) push(); else status('ok');
+      } catch (e) { status(e.code === 'auth' ? 'auth' : 'offline'); }
+    })().finally(() => { firsting = null; });
+    return firsting;
+  }
+  const sync = () => (!ready ? first(true) : dirty ? push() : pull());
   async function push() {
-    if (!cfg || !dirty) return;
+    if (!cfg || !ready || !dirty) return;
     if (pushing) return pushing;
     pushing = (async () => {
       for (let tries = 0; tries < 4 && dirty; tries++) {
-        const mine = cur;
+        let mine = cur;
         try {
           status('sync');
           const remote = await getWithSha(FILE);
           if (stale(remote.data)) { status('pending'); break; }
+          const changed = !!remote.sha && remote.sha !== sha;
+          if (changed) flushApp();
+          mine = cur;   // lo stato di adesso, non quello di prima della lettura: un save() arrivato nel frattempo entra nell'unione e nel file
           let next = mine;
-          if (remote.sha && remote.sha !== sha) {
+          if (changed) {
             next = merge(fill(remote.data), mine);
             if (JSON.stringify(next) !== JSON.stringify(mine) && onRemote) { cur = next; tell(next); }
           }
@@ -3988,10 +4031,12 @@ const KS_MAKE = (FILE, KEY, COLL, ONE) => {
   }
   async function pull() {
     if (!cfg) return;
+    if (!ready) return first(true);
     try {
       const remote = await getWithSha(FILE);
       if (!remote.sha || remote.sha === sha) { status(dirty ? 'pending' : 'ok'); return; }
       if (stale(remote.data)) { status(dirty ? 'pending' : 'ok'); return; }
+      flushApp();   // quello che l'app non aveva ancora consegnato entra nell'unione (e marca dirty)
       const next = dirty ? merge(fill(remote.data), cur) : fill(remote.data);
       cur = next; base = fill(remote.data); sha = remote.sha;
       await set(KEY, {cur, base, sha, dirty});
@@ -4002,16 +4047,18 @@ const KS_MAKE = (FILE, KEY, COLL, ONE) => {
 
   return {
     async init(c, handlers = {}) {
-      cfg = c; onRemote = handlers.onRemote; onState = handlers.onState; onStale = handlers.onStale; const step = handlers.step || (() => {});
+      cfg = c; onRemote = handlers.onRemote; onState = handlers.onState; onStale = handlers.onStale; onFlush = handlers.onFlush; const step = handlers.step || (() => {});
       step('copia'); const loc = await get(KEY);
-      if (loc && loc.cur) { cur = fill(loc.cur); base = fill(loc.base); sha = loc.sha; dirty = !!loc.dirty; setTimeout(() => (dirty ? push() : pull()), 300); }
+      // da parte, non una copia buona: salvata prima che GitHub avesse mai risposto («prima»; o, dal codice di prima del 13 dicembre 2026, senza sha e da mandare)
+      const parte = !!(loc && loc.cur && (loc.prima || (!loc.sha && loc.dirty)));
+      if (loc && loc.cur && !parte) { cur = fill(loc.cur); base = fill(loc.base); sha = loc.sha; dirty = !!loc.dirty; ready = true; setTimeout(sync, 300); }
       else {
-        step('rete'); try { const r = await getWithSha(FILE); cur = fill(r.data); base = fill(r.data); sha = r.sha; await set(KEY, {cur, base, sha, dirty: false}); status('ok'); }
-        catch (e) { cur = fill(null); base = fill(null); status(e.code === 'auth' ? 'auth' : 'offline'); }
+        cur = fill(parte ? loc.cur : null); base = fill(null); touched = parte;
+        step('rete'); await first(false);
       }
-      addEventListener('online', () => (dirty ? push() : pull()));
-      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') (dirty ? push() : pull()); });
-      setInterval(() => { if (document.visibilityState === 'visible') (dirty ? push() : pull()); }, 90e3);
+      addEventListener('online', sync);
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sync(); });
+      setInterval(() => { if (document.visibilityState === 'visible') sync(); }, 90e3);
       return JSON.parse(JSON.stringify(cur));
     },
     // l'app consegna lo stato intero dopo ogni modifica: qui si capisce cosa è cambiato
@@ -4023,7 +4070,9 @@ const KS_MAKE = (FILE, KEY, COLL, ONE) => {
       Object.keys(cur).forEach(k => { if (!KNOWN(k) && !(k in next)) next[k] = cur[k]; });
       const st = stamp(next, cur);
       if (JSON.stringify(st) === JSON.stringify(cur)) return;
-      cur = st; dirty = true; set(KEY, {cur, base, sha, dirty}); status('pending');
+      cur = st;
+      if (!ready) { touched = true; set(KEY, {cur, prima: true}); return; }   // GitHub non ha ancora risposto una volta: resta da parte, non parte niente (first)
+      dirty = true; set(KEY, {cur, base, sha, dirty}); status('pending');
       clearTimeout(timer); timer = setTimeout(push, 1500);
     },
     flush: () => { clearTimeout(timer); return push(); },
@@ -4822,6 +4871,16 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
   const nid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
   /* ---------- conti ---------- */
+  /* 13 dicembre 2026 · una cifra scritta a mano si legge con una regola sola, per spese, incassi, anteprime e ricavi degli anni passati.
+     Prima ogni campo faceva a modo suo: «1.200» in una spesa diventava 1,20 €, «35000.50» nei ricavi 3.500.050 €.
+     Via spazi e «€». Con la virgola i punti sono migliaia e la virgola è il decimale (1.234,56). Senza virgola un punto è migliaia solo
+     se dopo ha tre cifre, a gruppi (1.200, 1.234.567); altrimenti è il decimale (1234.56). Vuoto, o non una cifra: NaN */
+  const num = v => { if (typeof v === "number") return v;
+    let s = String(v ?? "").replace(/[\s€]/g, ""); if (!s) return NaN;
+    if (s.includes(",")) s = s.replace(/\./g, "").replace(",", "."); else if (/^-?[1-9]\d{0,2}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
+    return /^-?(\d+\.?\d*|\.\d+)$/.test(s) ? parseFloat(s) : NaN; };
+  // una cifra che non si può salvare (vuota, zero, negativa, non una cifra): il campo prende il fuoco e dice cosa manca, come per il nome
+  const serveCifra = n => { if (!n) return; n.focus(); n.select(); n.placeholder = "Serve una cifra"; };
   const daUsd = u => Math.ceil(u * CAMBIO);
   function cambia() { R.forEach(r => { if (r.usd) r.c = daUsd(r.usd); }); }
   const byId = id => R.find(x => x.id === id);
@@ -5494,7 +5553,8 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
     $$("[data-ftema]").forEach(b => b.onclick = () => H.setTema(b.dataset.ftema));
     $$("[data-fis]").forEach(b => b.onchange = go(() => { const v = parseFloat(b.value.replace(",", ".")); if (!(v > 0 && v < 100)) return;
       const [k, a] = b.dataset.fis.split("."); if (a) FISCO[k][a] = v / 100; else FISCO[k] = v / 100; persist(); }));
-    $$("[data-ricavi]").forEach(b => b.onchange = go(() => { const v = parseFloat(b.value.replace(/\./g, "").replace(",", ".")); if (v > 0) FISCO.R[b.dataset.ricavi] = v; else delete FISCO.R[b.dataset.ricavi]; persist(); }));
+    $$("[data-ricavi]").forEach(b => b.onchange = go(() => { const v = num(b.value);   // vuoto toglie la cifra; qualcosa che non è una cifra lascia quella di prima
+      if (v > 0) FISCO.R[b.dataset.ricavi] = v; else if (!b.value.trim()) delete FISCO.R[b.dataset.ricavi]; else return; persist(); }));
     $$("[data-cambio]").forEach(b => b.onchange = go(() => { const v = parseFloat(b.value.replace(",", ".")); if (v > 0) { CAMBIO = v; cambia(); persist(); } }));
     $$("[data-csv]").forEach(b => b.onclick = () => csv(b.dataset.csv));
     // il + di Finance: passandoci sopra si apre il menu, attaccato al +
@@ -5564,11 +5624,11 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
     drawScheda(true);
   }
   function calcTxt() {
-    const c = parseFloat(String(E.c).replace(",", ".")) || 0, o = +E.ogni;
-    if (!c) return "";
+    const c = num(E.c), o = +E.ogni;
+    if (!(c > 0)) return "";
     return o === 1 ? `${eur(c * 12)} l'anno` : `${eur(c / o)} al mese · ${eur(c * 12 / o)} l'anno`;
   }
-  const usdH = () => { const u = parseFloat(String(E.usd ?? "").replace(",", ".")) || 0; return u ? `In euro ≈ ${eur(daUsd(u))}, al cambio di ${String(CAMBIO).replace(".", ",")} arrotondato per eccesso. Il cambio è nelle Impostazioni.` : "Il prezzo in dollari, con l'IVA."; };
+  const usdH = () => { const u = num(E.usd); return u > 0 ? `In euro ≈ ${eur(daUsd(u))}, al cambio di ${String(CAMBIO).replace(".", ",")} arrotondato per eccesso. Il cambio è nelle Impostazioni.` : "Il prezzo in dollari, con l'IVA."; };
   function drawScheda(first) {
     const v = veil(), cats = [...new Set(R.filter(x => x.dom === E.dom).map(x => x.cat))];
     const nuova = E.id == null, dub = !E.varia && +E.ogni > 12 && !nuova && annoDubbio(byId(E.id)) && !E.ytouched;
@@ -5596,7 +5656,7 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
         <span class="sp"></span><button class="btn" data-x>Annulla</button><button class="btn pr" data-save>${nuova ? "Aggiungi" : "Salva"}</button></div></div>`;
     v.classList.add("on");
     const q = s => v.querySelectorAll(s);
-    q("[data-f]").forEach(i => i.oninput = () => { E[i.dataset.f] = i.value; if (i.dataset.f === "data") E.ytouched = true; if (i.dataset.f === "usd") { E.c = String(daUsd(parseFloat(String(E.usd).replace(",", ".")) || 0)); v.querySelector("#usdh").textContent = usdH(); }
+    q("[data-f]").forEach(i => i.oninput = () => { E[i.dataset.f] = i.value; if (i.dataset.f === "data") E.ytouched = true; if (i.dataset.f === "usd") { const u = num(E.usd); E.c = String(daUsd(u > 0 ? u : 0)); v.querySelector("#usdh").textContent = usdH(); }
       if (["c", "usd"].includes(i.dataset.f)) v.querySelector("#calc").textContent = calcTxt(); });
     q("[data-cur]").forEach(b => b.onclick = () => { E.val = E.val === "usd" ? "eur" : "usd"; if (E.val === "eur") E.usd = ""; drawScheda(); });
     q("[data-fs]").forEach(s => s.onchange = () => { if (s.value === "__new") { E.catNew = true; E.cat = ""; } else E[s.dataset.fs] = s.value; drawScheda(); });
@@ -5605,7 +5665,9 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
     q("[data-x]").forEach(b => b.onclick = chiudi);
     q("[data-save]").forEach(b => b.onclick = salva);
     q("[data-arch]").forEach(b => b.onclick = () => { const r = byId(E.id); if (r) r.arch = true; persist(); chiudi(); render(); });
-    q("[data-del]").forEach(b => b.onclick = () => { if (!E.sure) { E.sure = true; drawScheda(); return; } R.splice(R.findIndex(x => x.id === E.id), 1); persist(); chiudi(); render(); });
+    q("[data-del]").forEach(b => b.onclick = () => { if (!E.sure) { E.sure = true; drawScheda(); return; }
+      const i = R.findIndex(x => x.id === E.id); if (i >= 0) { R.splice(i, 1); persist(); }   // 13 dicembre 2026: se la voce non c'è più (tolta da un altro dispositivo) non si tocca niente: prima spariva l'ultima della lista
+      chiudi(); render(); });
     v.onclick = e => { if (e.target === v) chiudi(); };
     if (first && E.id == null) v.querySelector("[data-f=t]").focus();
   }
@@ -5613,9 +5675,13 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
   function salva() {
     const t = String(E.t).trim(); if (!t) { const n = document.querySelector("#fveil [data-f=t]"); n.focus(); n.placeholder = "Serve un nome"; return; }
     const r = E.id == null ? {id: nid("s")} : byId(E.id);
-    Object.assign(r, {t, dom: E.dom, cat: String(E.cat).trim() || "Altro", c: parseFloat(String(E.c).replace(",", ".")) || 0, ogni: +E.ogni,
+    if (!r) { chiudi(); render(); return; }   // 13 dicembre 2026: la spesa è stata tolta da un altro dispositivo mentre la scheda era aperta
+    // 13 dicembre 2026: senza una cifra vera (vuota, zero, negativa, «abc») la spesa non si salva e la scheda resta aperta
+    const usd = E.val === "usd", c = num(usd ? E.usd : E.c);
+    if (!(c > 0)) { serveCifra(document.querySelector(`#fveil [data-f=${usd ? "usd" : "c"}]`)); return; }
+    Object.assign(r, {t, dom: E.dom, cat: String(E.cat).trim() || "Altro", c: usd ? daUsd(c) : c, ogni: +E.ogni,
       avviso: E.avviso, con: E.con, link: E.link, nota: E.nota});
-    const u = E.val === "usd" ? parseFloat(String(E.usd).replace(",", ".")) || 0 : 0; if (u) { r.usd = u; r.c = daUsd(u); } else delete r.usd;
+    if (usd) r.usd = c; else delete r.usd;
     if (E.varia) r.tipo = "budget";
     else { r.tipo = r.ogni === 1 ? "fisso" : "rinnovo";
       // il giorno si salva solo se l'hai scelto: una spesa che aveva solo il mese non prende il primo del mese per sbaglio
@@ -5631,7 +5697,7 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
     EE = e ? {...e, at: e.at || "it", sure: false} : {id: null, dom: "B", d: iso(TODAY), cl: "", t: "", c: "", at: S.attDef, sure: false};
     drawEnt(true);
   }
-  function calcEnt() { const c = parseFloat(String(EE.c).replace(",", ".")) || 0; return c ? `≈ ${eur(c * fisco(100, EE.at).tot / 100, 0)} da mettere da parte` : ""; }
+  function calcEnt() { const c = num(EE.c); return c > 0 ? `≈ ${eur(c * fisco(100, EE.at).tot / 100, 0)} da mettere da parte` : ""; }
   function drawEnt(first) {
     const v = veil(), nuova = EE.id == null, clienti = [...new Set(ENT.map(e => e.cl))].sort();
     v.innerHTML = `<div class="sheet" role="dialog" aria-label="${nuova ? "Nuova entrata" : esc(EE.cl)}">
@@ -5649,11 +5715,15 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
     q("[data-g]").forEach(i => i.oninput = () => { EE[i.dataset.g] = i.value; if (i.dataset.g === "c") v.querySelector("#calc2").textContent = calcEnt(); });
     q("[data-x]").forEach(b => b.onclick = chiudi);
     q("[data-gat]").forEach(b => b.onclick = () => { EE.at = b.dataset.gat; drawEnt(); });
-    q("[data-edel]").forEach(b => b.onclick = () => { if (!EE.sure) { EE.sure = true; drawEnt(); return; } ENT.splice(ENT.findIndex(x => x.id === EE.id), 1); persist(); chiudi(); render(); });
+    q("[data-edel]").forEach(b => b.onclick = () => { if (!EE.sure) { EE.sure = true; drawEnt(); return; }
+      const i = ENT.findIndex(x => x.id === EE.id); if (i >= 0) { ENT.splice(i, 1); persist(); }   // come per le spese: mai l'ultima della lista al posto di una che non c'è più
+      chiudi(); render(); });
     q("[data-esave]").forEach(b => b.onclick = () => {
       const cl = String(EE.cl).trim(); if (!cl) { const n = v.querySelector("[data-g=cl]"); n.focus(); n.placeholder = "Serve il cliente"; return; }
       const r = nuova ? {id: nid("e")} : ENT.find(x => x.id === EE.id);
-      Object.assign(r, {cl, t: String(EE.t).trim(), dom: "B", at: EE.at || "it", c: parseFloat(String(EE.c).replace(/\.(?=\d{3})/g, "").replace(",", ".")) || 0, d: EE.d || iso(TODAY)});
+      if (!r) { chiudi(); render(); return; }   // 13 dicembre 2026: l'incasso è stato tolto da un altro dispositivo mentre la scheda era aperta
+      const c = num(EE.c); if (!(c > 0)) { serveCifra(v.querySelector("[data-g=c]")); return; }   // 13 dicembre 2026: senza una cifra vera non si salva
+      Object.assign(r, {cl, t: String(EE.t).trim(), dom: "B", at: EE.at || "it", c, d: EE.d || iso(TODAY)});
       if (nuova) ENT.push(r); persist(); chiudi(); render(); });
     v.onclick = e => { if (e.target === v) chiudi(); };
     if (first && nuova) v.querySelector("[data-g=cl]").focus();
@@ -5673,11 +5743,13 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
     paint,
     load,
     // dal server: un'altra copia (il telefono, il Mac) ha cambiato qualcosa
-    remote(d) { load(d); if (H && !E && !EE) render(); },
+    // 13 dicembre 2026: se la voce aperta nella scheda non c'è più (l'hanno tolta altrove) la scheda si chiude: «Elimina» e «Salva» non hanno più su cosa lavorare
+    remote(d) { load(d); if ((E && E.id != null && !byId(E.id)) || (EE && EE.id != null && !ENT.some(x => x.id === EE.id))) chiudi(); if (H && !E && !EE) render(); },
     get open() { return !!(E || EE); },
     close: chiudi,
     get loaded() { return loaded; },
     avvisi,
+    num,   // per la prova: node app/dev/prova-finanza.mjs
   };
 })();
 </script>
@@ -5740,12 +5812,14 @@ addEventListener("error", e => { if (KBOOT.ok) return; KBOOT.err = e.message || 
   const onStale = () => { const t = Date.now(); try { if (t - (+sessionStorage.getItem("kr-stale") || 0) < 10 * 60e3) return false; sessionStorage.setItem("kr-stale", String(t)); } catch (e) { return false; }
     const go = () => { const a = document.activeElement; if (a && a.closest && a.closest("input, textarea, select, [contenteditable]")) { setTimeout(go, 3000); return; } location.reload(); };
     setTimeout(go, 0); return true; };
-  const dati = await KS.init(cfg, {onRemote: d => window.KAIROS_REMOTE ? window.KAIROS_REMOTE(d) : (window.KAIROS_PENDING = d), onState: say, step: kStep, onStale});
+  const dati = await KS.init(cfg, {onRemote: d => window.KAIROS_REMOTE ? window.KAIROS_REMOTE(d) : (window.KAIROS_PENDING = d), onState: say, step: kStep, onStale,
+    onFlush: () => { if (window.KAIROS_FLUSH) window.KAIROS_FLUSH(); }});   // 13 dicembre 2026: l'app consegna lo stato di adesso prima di un'unione (store.js)
   // 7 dicembre 2026: Kairos Finance ha il suo file privato (finanza.json) e non fa aspettare l'apertura di Kairos
   KSF.init(cfg, {onRemote: d => { KF.remote(d); if (window.KAIROS_FIN_CHANGED) window.KAIROS_FIN_CHANGED(); }, onStale}).then(d => { KF.load(d); if (window.KAIROS_FIN_READY) window.KAIROS_FIN_READY(); if (window.KAIROS_FIN_CHANGED) window.KAIROS_FIN_CHANGED(); }).catch(e => console.error(e));
   KG.init(cfg);
   window.KAIROS_DATI = dati;
   kStep("gcal"); window.KAIROS_GCAL = (await KS.get("gcal")) || {cals: [], eventi: []};
+  window.KAIROS_GCODA = (await KS.get("gcoda")) || null;   // 13 dicembre 2026: quello che non era ancora arrivato a Google all'ultima chiusura
   kStep("risorse"); await Promise.race([KP.load(), new Promise(r => setTimeout(r, 2500))]);
   kStep("personali"); await KP.personali();   // 8 dicembre 2026: i calendari, privati (risorse/personali.json)
   if (window.KAIROS_PENDING) { window.KAIROS_DATI = window.KAIROS_PENDING; window.KAIROS_PENDING = null; }
@@ -5846,6 +5920,9 @@ const evSt = e => pendEv(e) ? "inv" : decEv(e) ? "dec" : "";
 const titMine = e => !!e && !!(e.guest || e.oth) && TIT.has(titKey(e));
 const tfold = e => titMine(e) ? `<i class="tfold"></i>` : "";
 let gevents = GEV.map(e => withTit({...e, d: dOff(fromIso(e.date))}));
+/* 13 dicembre 2026: il posto di un evento in gevents, cercato al momento (prima l'oggetto, poi il suo id): ogni rilettura da Google
+   rifà la lista in un altro ordine, e un indice tenuto da parte (la domanda dopo uno spostamento) finiva su un altro evento. -1: non c'è più */
+const gFind = ev => { if (!ev) return -1; let i = gevents.indexOf(ev); if (i < 0 && ev.id) i = gevents.findIndex(e => e.id === ev.id); return i; };
 /* ore fatte questo mese sui progetti di un cliente */
 const clientMonth = c => allBlocks().reduce((sum, b) => { const a = A(b.a), d = fromKey(b.date), m = a && a.ms && M(a.ms); return sum + (m && m.cliente === c.id && a.stato === "fatta" && d.getMonth() === TD.getMonth() && d.getFullYear() === TD.getFullYear() ? b.dur : 0); }, 0) / 60;
 const allBlocks = () => [...blocks.map(b => ({...b, date: key(addD(WEEK0, b.d))})), ...FUT];
@@ -6341,6 +6418,32 @@ function promoteMs(){
     const next = ms.find(m => m.futuro && !["raggiunto","abbandonato"].includes(m.stato)); if (next) next.futuro = false; });
 }
 lightMQ.addEventListener("change", () => { if (TEMA.v !== "sistema") return; state.light = temaLight(); renderBar(); render(true); });
+/* 13 dicembre 2026 · un ridisegno che arriva da solo (un avviso in basso, i dati di un altro dispositivo, Google) non butta più quello che
+   stai scrivendo. render() riscrive tutta la pagina: se non parte da un tuo gesto, i campi in cui hai scritto ritrovano il loro testo, e
+   quello in cui sei anche il fuoco e il cursore. Prima sopravviveva solo «Nuova azione» del + (#aat): il nome di un'azione nel Piano, di
+   una fase o di un traguardo si svuotava allo scatto del minuto. Dopo un tuo gesto (Invio che aggiunge, un clic) no: lì il campo deve
+   potersi svuotare o cambiare. Lo scatto del minuto e la lettura da Google, in più, aspettano che tu abbia finito (in fondo al file) */
+const kEdited = new WeakSet();   // i campi in cui hai scritto da quando sono in pagina
+document.addEventListener("input", e => { const t = e.target; if (t && t.id && t.matches && t.matches("input, textarea, select")) kEdited.add(t); }, true);
+const KGESTO = /^(key|pointer|mouse|touch|click|dblclick|contextmenu|input|beforeinput|change|submit|drag|drop|paste|cut|composition|blur|focus)/;
+function keepFields(){
+  const ev = window.event; if (ev && KGESTO.test(ev.type)) return null;   // il ridisegno viene da un tuo gesto
+  const act = document.activeElement, on = act && act.id && act.matches("input, textarea, select") && act.closest("#root") ? act : null;
+  const list = [...$$("#root input[id], #root textarea[id], #root select[id]")].filter(el => kEdited.has(el)).map(el => ({id: el.id, tag: el.tagName, v: el.value}));
+  if (!on && !list.length) return null;
+  let sel = null; if (on) try { sel = [on.selectionStart, on.selectionEnd, on.selectionDirection]; } catch (e) {}
+  return {list, on: on ? on.id : null, tag: on ? on.tagName : "", sel, top: on ? on.scrollTop : 0};
+}
+function backFields(k){
+  k.list.forEach(f => { const el = document.getElementById(f.id); if (!el || el.tagName !== f.tag || !el.closest("#root") || el.value === f.v) return;
+    el.value = f.v; kEdited.add(el);
+    // il testo rimesso non è ancora nello stato dell'app: se esci dal campo senza toccarlo più vale come una modifica (il browser, da solo, non lo direbbe)
+    let typed = false; el.addEventListener("input", () => { typed = true; }, {once: true});
+    el.addEventListener("blur", () => { if (!typed && el.isConnected) el.dispatchEvent(new Event("change", {bubbles: true})); }, {once: true}); });
+  const el = k.on && document.getElementById(k.on); if (!el || el.tagName !== k.tag || !el.closest("#root")) return;
+  if (document.activeElement !== el) el.focus({preventScroll: true});
+  el.scrollTop = k.top; if (k.sel && k.sel[0] != null) try { el.setSelectionRange(k.sel[0], k.sel[1], k.sel[2] || "none"); } catch (e) {}
+}
 function render(rebuild){
   promoteMs();
   const exOld = state.evDraft ? null : document.getElementById("evx"), exOldR = exOld && exOld.getBoundingClientRect(), exOldRef = render.exRef;   // 7 dicembre 2026: per l'uscita della scheda
@@ -6349,6 +6452,7 @@ function render(rebuild){
   { const inSet = state.calScreen === "impostazioni" || state.screen === "impostazioni"; if (inSet && !render.inSet) state.setTab = "gen"; render.inSet = inSet; }   // 6 dicembre 2026: le Impostazioni si aprono sempre su Generale
   const root = $("#root");
   const _av = $("#aat") ? [$("#aat").value, $("#aad") && $("#aad").value] : null;   // il testo che stai scrivendo sopravvive al render
+  const _kp = keepFields();   // 13 dicembre 2026: e così ogni altro campo, quando il ridisegno arriva da solo
   if (!EMBED && state.view === "phone") {
     root.innerHTML = `<div class="stage"><iframe src="?embed=1&pair=${PAIR.v}${new URLSearchParams(location.search).get("font") ? "&font=" + new URLSearchParams(location.search).get("font") : ""}&fst=${FSTYLE.v}&face=${state.face}&screen=${state.screen}&pv=${state.pv}&cbar=${state.cbar}${state.tint?"":"&notint=1"}${state.oldc?"&oldc=1":""}${state.light?"&light=1":""}"></iframe></div>`; return;
   }
@@ -6367,6 +6471,7 @@ function render(rebuild){
   saveSoon();
   histSync();
   if (_av && $("#aat")) { $("#aat").value = _av[0]; if (_av[1] && $("#aad")) $("#aad").value = _av[1]; }
+  if (_kp) backFields(_kp);
   if (exOld && !exOld.isConnected) exLeave(exOld, exOldR, exOldRef);
 }
 /* il selettore "Bruco" (kit-micro.js): il bordo davanti parte subito, quello dietro lo segue 40 ms dopo
@@ -6414,8 +6519,8 @@ const sndApply = () => { K.suoni(SND.on); K.volume(SND.vol); ["clic", "fatto", "
 const sndSave = () => { sndApply(); try { localStorage.setItem("kairos-suoni", JSON.stringify(SND)); } catch (e) {} };
 sndApply();
 const clamp01 = v => Math.max(0, Math.min(1, v)), lerp = (a, b, t) => a + (b - a) * t;
-/* dati del mockup: il lungo e le ripetute sono già serie settimanali */
-actions.filter(a => /^(Lungo|Ripetute)/.test(a.t)).forEach(a => { const b = blocks.find(x => x.a === a.id); a.rip = {unit:"settimana", n:1, days:[b ? b.d : 1], fino:"stagione"}; });
+/* 13 dicembre 2026: tolta la riga dei dati del mockup che, a ogni apertura, faceva diventare serie settimanali fino a fine
+   stagione tutte le azioni che cominciano con «Lungo» o «Ripetute», anche quelle vere */
 const FX = { volo:null, posa:null, bars:null, festa:null, panel:null, barra:null };
 /* un'azione fatta; se era l'ultima del suo traguardo, il traguardo è raggiunto e il sorriso ride (una volta sola) */
 function fattaAzione(a){
@@ -7276,9 +7381,9 @@ const newDraft = (d, s, dur) => ({d, s, dur, t:"", emoji:undefined, allDay:false
    nella scheda: quali eventi, avvisare o no); Continua a modificare apre la scheda all'orario nuovo. Lo sfondo si scurisce come per le altre domande
    e bisogna scegliere: un clic fuori o Esc fanno tremare la finestrella (sul telefono vibra) */
 function mvDone(how){ const m = state.mvAsk; if (!m) return; state.mvAsk = null; const o = $("#mvask"); if (o) o.remove();
-  const x = gevents[m.i]; if (!x) { render(); return; }
+  const i = gFind(m.ev), x = gevents[i]; if (!x) { render(); return; }   // 13 dicembre 2026: l'evento della domanda, non il posto dove stava (cambia a ogni rilettura da Google)
   if (how === "edit" || (x.rep === "serie" && x.series) || (x.guests || []).length) {
-    const dr = {...newDraft(x.d, x.s, x.dur), ...JSON.parse(JSON.stringify(x)), cal: calOfEvent(x), ref: m.i}; dr._o = evDsig(dr);
+    const dr = {...newDraft(x.d, x.s, x.dur), ...JSON.parse(JSON.stringify(x)), cal: calOfEvent(x), ref: i}; dr._o = evDsig(dr);
     Object.assign(dr, {d: m.d, s: m.s, mv: true}); if (how !== "edit") Object.assign(dr, {ask: "save", scope: "uno"});
     state.evDraft = dr; state.exScroll = 0; state.evFocus = false; state.evAnim = true; render(); return; }
   x.d = m.d; x.s = m.s; render(); }
@@ -7299,7 +7404,7 @@ addEventListener("pointerdown", e => { if (!state.mvAsk || e.target.closest("#mv
 addEventListener("keydown", e => { if (state.mvAsk && e.key === "Escape") { e.preventDefault(); e.stopPropagation(); mvShake(); } }, true);
 function bindCreate(){
   { const o = $("#mvask"); if (o) o.remove(); }
-  if (state.mvAsk) { const m = state.mvAsk, x = gevents[m.i];
+  if (state.mvAsk) { const m = state.mvAsk, x = gevents[m.i = gFind(m.ev)];
     if (!x || !$(`.capp .tl:not(.ro) [data-gi="${m.i}"]`)) setTimeout(() => mvDone("save"));
     else { document.body.insertAdjacentHTML("beforeend", `<div class="mvask" id="mvask" role="alertdialog" aria-labelledby="mvaskt"><div class="exconfb cdel"><b id="mvaskt">${T("Stai ancora modificando?", "Still editing?")}</b>
       <p class="exn"><span>${T("Hai spostato «", "You moved “")}</span><span class="nt">${esc(x.t)}</span><span>${T("»", "”")}</span><span class="rest">${T(" a ", " to ")}${mvWhenB(m.d, m.s, x.dur)}.</span></p>
@@ -7377,7 +7482,8 @@ function bindCreate(){
       end(cancel) { cancelAnimationFrame(raf); document.body.classList.remove("kmove"); el.classList.remove("kdrag"); setTimeout(() => evDrag.on = false, 0);
         const k = ev2 => { ev2.stopPropagation(); ev2.preventDefault(); }; addEventListener("click", k, {capture: true, once: true}); setTimeout(() => removeEventListener("click", k, true), 0);   // col dito il clic non arriva (touchend fermato): niente attesa, se no si perdeva un tocco veloce su Salva
         if (cancel || (d === d0 && s1 === s0)) { render(); return; }
-        state.sel = null; state.mvAsk = {i, d, s: s1}; K.suono.posato(); render(); } }; };
+        const j = gFind(x); if (j < 0) { render(); return; }   // 13 dicembre 2026: l'evento non c'è più (tolto su Google mentre lo trascinavi)
+        state.sel = null; state.mvAsk = {i: j, ev: gevents[j], d, s: s1}; K.suono.posato(); render(); } }; };
   $$(".capp .tl:not(.ro) .ev.g[data-gi]:not(.ghost)").forEach(el => {
     el.addEventListener("pointerdown", e => {
       if (e.button !== 0 || e.pointerType === "touch" || state.evDraft || state.mvAsk) return;
@@ -7778,11 +7884,11 @@ function renderEvEditor(){
       K.suono.volo(320, 1.3);   // 7 dicembre 2026: eliminare si sente (il soffio di quando un blocco vola via)
       if (!x) { state.evDraft = null; render(); return; }
       let msg;   // 7 dicembre 2026: prima si chiude la scheda, poi l'avviso (che ridisegna); prima l'avviso ridisegnava con la finestra Elimina ancora aperta e andava premuto due volte
-      if (sc === "tutti") { GDEL.push([x.calId || calIdOf(x.cal), x.series]); gevents = gevents.filter(e => e.series !== x.series); msg = T("Serie eliminata", "Series deleted"); }
+      if (sc === "tutti") { GDEL.push([x.calId || calIdOf(x.cal), x.series, x.t]); gevents = gevents.filter(e => e.series !== x.series); msg = T("Serie eliminata", "Series deleted"); }
       else if (sc === "seguenti") { GSER.push({op: "tronca", calId: x.calId || calIdOf(x.cal), series: x.series, ost: ostOf(x), notify: "all"});
         const from = x.d, gone = e => e.series === x.series && (e.d != null ? e.d : dOff(fromIso(e.date))) >= from;
         gevents = gevents.filter(e => !gone(e)); for (let i = GEV.length - 1; i >= 0; i--) if (gone(GEV[i])) GEV.splice(i, 1); msg = T("Eliminati questo e i successivi", "This and following events deleted"); }
-      else { if (x.id) GDEL.push([x.calId || calIdOf(x.cal), x.id]); gevents.splice(dr.ref, 1); msg = RRULE(dr.rep, day) && x.id && !SER ? T("Serie eliminata", "Series deleted") : T("Evento eliminato", "Event deleted"); }
+      else { if (x.id) GDEL.push([x.calId || calIdOf(x.cal), x.id, x.t]); gevents.splice(dr.ref, 1); msg = RRULE(dr.rep, day) && x.id && !SER ? T("Serie eliminata", "Series deleted") : T("Evento eliminato", "Event deleted"); }
       state.evDraft = null; state.emoFor = null; state.exMenu = null; state.exScroll = 0; toast(msg); }
     else if (k === "emoji") { state.emoFor = state.emoFor === "draft" ? null : "draft"; EMOQ.a = null; render(); }
     else if (k === "meet") { dr.meet = MEETNEW; render(); }
@@ -7883,17 +7989,49 @@ function planAdd(key, t, dur){
   actions.push(a); return a;
 }
 
+/* 12 dicembre 2026, versione B di mockup/piano-colonne.html: una colonna senza blocchi propone invece di segnalare (principio 1).
+   L'azione con la scadenza più vicina sale in cima con il primo spazio libero; un clic sul momento la mette in calendario,
+   la freccia accanto mostra altri momenti, quella sul titolo propone un'altra azione. Il triangolo resta. Solo sul desktop */
+const PGIU = `<svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex:none;opacity:.7"><path d="M2 3.5l3 3 3-3"/></svg>`;
+const propCands = gr => gr.open.filter(a => a.stato !== "in_attesa").sort((x, y) => (x.due ? dueDate(x.due) : 9e15) - (y.due ? dueDate(y.due) : 9e15));
+function planProp(gr){
+  if (gr.off || !gr.warn) return null;
+  const c = propCands(gr); if (!c.length) return null;
+  const a = c[Math.min((state.propSel || {})["plan:" + gr.key] || 0, c.length - 1)], sl = slotsFor(a)[0];
+  return sl ? {a, sl, c} : null;
+}
+const planPropRow = (gr, p) => `<div class="act pprop" draggable="true" data-a="${p.a.id}"><span class="ring ${ringCls(p.a)}" data-done="${p.a.id}" role="checkbox" aria-checked="false" aria-label="${T("Segna come fatta", "Mark as done")}"></span><span class="t">${p.c.length > 1 ? `<button class="ppick" data-ppick="${gr.key}" aria-label="${T("Un'altra azione", "Another action")}: ${esc(p.a.t)}">${esc(p.a.t)}${PGIU}</button>` : esc(p.a.t)}<span class="pwhen"><span class="pchip"><button data-pgo="${p.a.id}" data-at="${p.sl.d}:${p.sl.s}">${I.calIn}${whenTxt(p.sl.d, p.sl.s)}</button><button data-pmore="${p.a.id}" aria-label="${T("Altri momenti", "Other times")}">${PGIU}</button></span>${p.a.due ? `<span>${dueTxt(p.a, p.sl.d)}</span>` : ""}</span></span><span class="d">${dur(p.a.dur)}</span></div>`;
+const planBody = gr => { const p = planProp(gr); return p ? planPropRow(gr, p) + actList(gr.key, gr.open.filter(a => a !== p.a), 3) : actList(gr.key, gr.open, 4); };
+function bindPlanProp(){
+  $$("#main [data-pgo]").forEach(b => b.onclick = e => { e.stopPropagation(); const a = A(b.dataset.pgo), [d, s] = b.dataset.at.split(":").map(Number);
+    const row = b.closest(".act"); if (row) FX.volo = {id: a.id, rect: row.getBoundingClientRect(), copia: row.cloneNode(true)};
+    schedule(a, d, s); K.suono.posato(); toast(`${a.t} · ${whenTxt(d, s)}`); });
+  $$("#main [data-pmore]").forEach(el => el.onclick = e => { e.stopPropagation(); const a = A(el.dataset.pmore);
+    if (MENU.key === "pslot:" + a.id) return menuClose();
+    const sl = slotsFor(a);
+    menuOpen(el, "pslot:" + a.id, `<div class="ph">${esc(a.t)} · ${dur(a.dur)}${T(", quando?", ", when?")}</div>${sl.map(x => `<span data-slotgo="${x.d}:${x.s}"><span style="width:76px;white-space:nowrap">${whenTxt(x.d, x.s)}</span><small class="b">${x.band ? x.band.n : T("fuori dalle fasce", "outside time blocks")}</small></span>`).join("") || `<span>${T("Nessuno spazio libero questa settimana", "No free time this week")}</span>`}`,
+      m => m.querySelectorAll("[data-slotgo]").forEach(it => it.onclick = ev => { ev.stopPropagation(); const [d, s] = it.dataset.slotgo.split(":").map(Number);
+        menuClose(() => { schedule(a, d, s); K.suono.posato(); toast(`${a.t} · ${whenTxt(d, s)}`); }); }));
+  });
+  $$("#main [data-ppick]").forEach(el => el.onclick = e => { e.stopPropagation(); const k = "plan:" + el.dataset.ppick, gr = planGroups().find(g => g.key === el.dataset.ppick);
+    if (!gr || MENU.key === "ppick:" + k) return menuClose();
+    const c = propCands(gr), sel = Math.min(state.propSel[k] || 0, c.length - 1);
+    menuOpen(el, "ppick:" + k, `<div class="ph">${T("In ordine di scadenza", "By deadline")}</div>${c.map((a, j) => `<span class="${j===sel?"on":""}" data-pi="${j}"><span class="ring"></span>${esc(a.t)}<small>${dueIn(a)}</small></span>`).join("")}`,
+      m => m.querySelectorAll("[data-pi]").forEach(it => it.onclick = ev => { ev.stopPropagation(); state.propSel[k] = +it.dataset.pi; menuClose(); render(); }));
+  });
+}
+
 /* --- Piano --- */
 function planGroups(){
   const out = [];
   const byArea = arr => ["L", "P"].flatMap(ar => arr.filter(x => x.area === ar));
   byArea(goals.filter(g => g.stato !== "abbandonato" && okArea(g.area))).forEach(g => {
     const [d,t,u] = goalProgress(g), mins = minsOf(a => goalOf(a) === g);
-    out.push({key:g.id, go:g.id, area:g.area, titolo:g.breve, meta:`${d}/${t} ${u} · ${ore(mins/60)}${T(" h in settimana", " h this week")}`, warn:!mins, pct:t?d/t:0, n:t, f:d, sc:stCol(g.stato), open:actions.filter(a => goalOf(a) === g && OPEN.includes(a.stato))});
+    out.push({key:g.id, go:g.id, area:g.area, titolo:g.breve, meta:`${d}/${t} ${u} · ${ore(mins/60)}${T(" h in settimana", " h this week")}`, warn:!mins && g.stato !== "raggiunto", pct:t?d/t:0, n:t, f:d, sc:stCol(g.stato), open:actions.filter(a => goalOf(a) === g && OPEN.includes(a.stato))});
   });
   byArea(milestones.filter(m => !m.goal && okArea(m.area))).forEach(m => { const [d,t] = msProgress(m);
     const mins = minsOf(a => a.ms === m.id);
-    out.push({key:m.id, go:m.id, area:m.area, titolo:m.breve, meta:`${m.cliente ? esc(C(m.cliente).nome) : T("Progetto", "Project")}${T(" · entro ", " · by ")}${showD(m.a)}`, warn:!mins, pct:t?d/t:0, n:t, f:d, sc:stCol(m.stato), open:actions.filter(a => a.ms === m.id && OPEN.includes(a.stato))}); });
+    out.push({key:m.id, go:m.id, area:m.area, titolo:m.breve, meta:`${m.cliente ? esc(C(m.cliente).nome) : T("Progetto", "Project")}${T(" · entro ", " · by ")}${showD(m.a)}`, warn:!mins && m.stato !== "raggiunto", pct:t?d/t:0, n:t, f:d, sc:stCol(m.stato), open:actions.filter(a => a.ms === m.id && OPEN.includes(a.stato))}); });
   // le azioni senza obiettivo: "il resto" di ogni area, in fondo alla sua area
   const res = [];
   ["L", "P"].filter(okArea).forEach(ar => {
@@ -7904,6 +8042,7 @@ function planGroups(){
   return ["L", "P"].flatMap(ar => [...out.filter(g => g.area === ar), ...res.filter(g => g.area === ar)]);
 }
 function renderPlan(){
+  state.propSel = state.propSel || {};
   const [tg, tr] = weekSplit();
   const rip = actions.filter(a => a.stato === "da_ripianificare" && okArea(areaOf(a)));
   const groups = planGroups(), ph = phoneMQ.matches;
@@ -7917,13 +8056,14 @@ function renderPlan(){
     ? `<div class="board pfoto">${["L","P"].map(ar => { const gs = groups.filter(g => !g.off && g.area === ar); if (!gs.length) return "";
         return `<div class="pgrp"><div class="ph" style="${fotoBg(ar, "linear-gradient(180deg,rgba(14,14,18,.10),rgba(14,14,18,.35) 40%,rgba(14,14,18,.80))")}"></div><div class="pgl"><b>${AREA[ar]}</b><span class="cn">${gs.length}</span></div><div class="pgc">${gs.map(gr => `<section class="pc hov"><div class="pch">${head(gr)}</div><div class="pcb">${actList(gr.key, gr.open, 4)}</div></section>`).join("")}</div></div>`; }).join("")}
         ${groups.filter(g => g.off).map(gr => `<div class="pgrp off"><div class="pgc"><section class="pc hov off"><div class="pch">${head(gr)}</div><div class="pcb">${actList(gr.key, gr.open, 4)}</div></section></div></div>`).join("")}</div>`
-    : `<div class="board nocol">${groups.map(gr => `<section class="pc hov ${gr.off?"off":""}" data-ar="${gr.area}"><div class="pch">${head(gr)}</div><div class="pcb">${actList(gr.key, gr.open, 4)}</div>${gr.off ? "" : `<div class="pcico" title="${AREA[gr.area]}">${AICON(gr.area, 220)}</div>`}</section>`).join("")}</div>`;
+    : `<div class="board nocol">${groups.map(gr => `<section class="pc hov ${gr.off?"off":""}" data-ar="${gr.area}"><div class="pch">${head(gr)}</div><div class="pcb">${planBody(gr)}</div>${gr.off ? "" : `<div class="pcico" title="${AREA[gr.area]}">${AICON(gr.area, 220)}</div>`}</section>`).join("")}</div>`;
   $("#main").innerHTML = `
     <header class="top"><h1>${T("Questa settimana", "This week")}</h1>${hmeta(EN ? `${MS3[WEEK0.getMonth()]} ${DAYS[0][1]} – ${WEEK0.getMonth() !== addD(WEEK0, 6).getMonth() ? MS3[addD(WEEK0, 6).getMonth()] + " " : ""}${DAYS[6][1]}` : `${DAYS[0][1]}${WEEK0.getMonth() !== addD(WEEK0, 6).getMonth() ? " " + MS3[WEEK0.getMonth()] : ""} – ${DAYS[6][1]} ${MS3[addD(WEEK0, 6).getMonth()]}`, SEASON.settimana ? T(`Settimana ${SEASON.settimana} di ${SN}`, `Week ${SEASON.settimana} of ${SN}`) : T(`${SEASON.nome} dal ${SEASON.da}`, `${SEASON.nome} from ${showD(SEASON.da)}`))}<span class="sp"></span>
       <span class="hrs desk"><b>${ore(tg/60)} h</b> ${T("obiettivi", "goals")} · <b>${ore(tr/60)} h</b> ${T("altro", "other")}</span>${phoneMQ.matches ? ordBtn("piano") : ""}${pills()}${state.right ? "" : dayBtn()}</header>
     ${rip.length && phoneMQ.matches ? `<button class="ripban" data-s="ripianifica"><span class="ri">${I.calIn}</span><b>${T("Da ripianificare", "To reschedule")}</b><i class="n">${rip.length}</i><span class="sp"></span>${ICO("chev", 16, 2)}</button>` : rip.length ? `<div class="ripbar"><b>${T("Da ripianificare", "To reschedule")}</b>${rip.map(a => actRow(a).replace('</span><span class="d">', `${a.rip && a.rip.unit ? `<small class="once">↻ ${T("solo questa volta", "just this once")}</small>` : ""}</span><span class="d">`).replace(/<\/div>$/, altBtn(a) + "</div>")).join("")}</div>` : ""}
     ${state.altFor && A(state.altFor) && A(state.altFor).stato === "da_ripianificare" ? `<div class="altpop"><span>${esc(A(state.altFor).t)}${T(", quando?", ", when?")}</span>${slotsFor(A(state.altFor)).map(x => `<button data-altgo="${x.d}:${x.s}">${whenTxt(x.d, x.s)}${x.band ? `<small>${x.band.n}</small>` : ""}</button>`).join("")}<button data-altx style="background:transparent;color:var(--faint)">${T("Annulla", "Cancel")}</button></div>` : ""}
     ${body}`;
+  bindPlanProp();
   if (ph) {   // la stagione sta sopra il bordo: compare solo tirando giù dalla cima
     const sc = $("#pscroll"), ps = $("#pseason");
     if (sc && ps) { sc.scrollTop = state.planScroll ?? (ps.offsetHeight + 10); sc.onscroll = () => { state.planScroll = sc.scrollTop; };
@@ -9494,8 +9634,8 @@ function collect(){
     blocchi: allBlocks().map(b => { const {d, date, ...r} = b; return {...r, date: iso(fromKey(date))}; }), eventi: [...TIT.values()]};
 }
 let saveT = null;
-function saveSoon(){ clearTimeout(saveT); saveT = setTimeout(() => { try { KS.save(collect()); } catch (e) { console.error(e); } gsync(); pushStato(); }, 350); }
-addEventListener("pagehide", () => { try { KS.save(collect()); KS.flush(); } catch (e) {} });
+function saveSoon(){ clearTimeout(saveT); saveT = setTimeout(() => { try { KS.save(collect()); } catch (e) { console.error(e); } try { gQueue(); } catch (e) { console.error(e); } gsync(); pushStato(); }, 350); }
+addEventListener("pagehide", () => { try { KS.save(collect()); KS.flush(); } catch (e) {} try { gQueue(); } catch (e) {} });
 
 /* --- scrittura su Google --- */
 let gBusy = false, gAgain = false;
@@ -9559,32 +9699,62 @@ async function serOp(o){
 const gKnown = new Map(gevents.map(e => [e.id, e.calId]));   // gli impegni di questa settimana
 const GDEL = [];
 const GSER = [];   // 6 dicembre 2026: modifiche a una serie intera o da una volta in poi, da fare sull'evento principale di Google   // gli impegni cancellati in Kairos: su Google si cancella solo questo, mai quello che manca e basta
-const bKnown = new Map();   // blocco -> [gid, calId], per accorgersi dei blocchi tolti
-allBlocks().forEach(b => { if (b.gid) bKnown.set(b.id, [b.gid, b.gcal]); });
-async function gsync(){
-  if (!KG.on || !(KGC.cals || []).length) return;
-  if (gBusy) { gAgain = true; return; }
-  gBusy = true; let changed = false, reread = false;
+const bKnown = new Map();   // blocco -> [gid, calId, titolo], per accorgersi dei blocchi tolti
+const bkSet = b => bKnown.set(b.id, [b.gid, b.gcal, (A(b.a) || {}).t || ""]);
+allBlocks().forEach(b => { if (b.gid) bkSet(b); });
+/* 13 dicembre 2026 · quello che Google non ha ancora ricevuto non vive più solo in memoria. Prima un evento creato o cambiato senza rete
+   (o con l'accesso a Google scaduto) spariva alla prima rilettura o alla prima ricarica della pagina, e le cancellazioni in attesa si
+   dimenticavano. Ora la coda (eventi nuovi o cambiati, cancellazioni, serie) sta anche sul dispositivo («gcoda», come «gcal»): si
+   ricarica all'apertura e ogni rilettura la rimette sopra quello che arriva da Google (applyGoogle).
+   gDirty: l'evento non è ancora su Google com'è qui (nuovo, o con la firma diversa da quella che Google ha accettato) */
+const gDirty = e => !e.id || e.gsig !== evSig(e, addD(WEEK0, e.d));
+let gqLast = null;
+function gQueue(){
+  const q = JSON.stringify({w0: iso(WEEK0), ev: gevents.filter(gDirty).map(e => { const {d, ...r} = e; return {...r, date: iso(addD(WEEK0, d))}; }), del: GDEL, ser: GSER});
+  if (q === gqLast) return Promise.resolve();
+  gqLast = q; return KS.set("gcoda", JSON.parse(q));
+}
+/* un rifiuto vero di Google: la richiesta è arrivata e non l'ha voluta (400, 403, 404…), riprovarla uguale non serve. La rete caduta,
+   l'accesso scaduto, il Worker o Google in errore (5xx, 429) non sono rifiuti: il giro si ferma lì e tutto resta in coda */
+const gRefused = er => !!er && er.code === "google" && er.status >= 400 && er.status < 500 && er.status !== 401 && er.status !== 429;
+const gRej = new WeakMap(), bRej = new Map();   // l'evento o il blocco rifiutato -> la firma rifiutata: si riprova quando cambia, o alla prossima apertura
+let gSeq = 0;   // cresce a ogni scrittura su Google: una lettura cominciata prima è già vecchia (gread)
+let gRun = null;
+function gsync(){
+  if (!KG.on || !(KGC.cals || []).length) return Promise.resolve();
+  if (gBusy) { gAgain = true; return gRun || Promise.resolve(); }
+  return gRun = gsyncRun();
+}
+/* 13 dicembre 2026: ogni scrittura ha il suo try. Prima il primo rifiuto di Google fermava tutte le scritture dopo, a ogni giro, senza
+   dirlo; ora quella cosa resta com'è qui, l'avviso in basso lo dice, e il giro va avanti */
+async function gsyncRun(){
+  gBusy = true; let changed = false, reread = false, no = "";
   try {
     // blocchi di Kairos
     const now = allBlocks();
+    // i blocchi tolti qui: il loro evento va in coda con le cancellazioni (prima, senza rete, restava su Google per sempre)
+    { const ids = new Set(now.map(b => b.id));
+      for (const [id, [gid, cal, t]] of [...bKnown]) if (!ids.has(id)) { if (gid && cal) GDEL.push([cal, gid, t || "", 1]); bKnown.delete(id); bRej.delete(id); } }
     for (const b of now) {
       const a = A(b.a); if (!a) continue;
       const date = fromKey(b.date), sig = blockSig(b, date), calId = calIdOf(calOfAction(a));
       const live = b.d != null ? blocks.find(x => x.id === b.id) : FUT.find(x => x.id === b.id); if (!live || !calId) continue;
-      if (!live.gid) {
-        if (live.dev && live.dev !== DEV) continue;   // lo crea su Google il dispositivo che l'ha messo in calendario
-        const ev = await KG.insert(calId, {summary: (a.emoji ? a.emoji + " " : "") + a.t, ...gTime(date, b.s, b.dur), extendedProperties: blockProps(a, b)});
-        live.gid = ev.id; live.gcal = calId; live.gsig = sig; changed = true;
-      } else if (live.gsig !== sig) {
-        if (live.gcal && live.gcal !== calId) { await KG.move(live.gcal, live.gid, calId).catch(() => {}); live.gcal = calId; }
-        await KG.patch(calId, live.gid, {summary: (a.emoji ? a.emoji + " " : "") + a.t, ...gTime(date, b.s, b.dur), extendedProperties: blockProps(a, live)});
-        live.gsig = sig; changed = true;
-      }
-      bKnown.set(b.id, [live.gid, live.gcal]);
+      if (bRej.get(b.id) === sig) continue;
+      try {
+        if (!live.gid) {
+          if (live.dev && live.dev !== DEV) continue;   // lo crea su Google il dispositivo che l'ha messo in calendario
+          gSeq++; const ev = await KG.insert(calId, {summary: (a.emoji ? a.emoji + " " : "") + a.t, ...gTime(date, b.s, b.dur), extendedProperties: blockProps(a, b)});
+          live.gid = ev.id; live.gcal = calId; live.gsig = sig; changed = true;
+        } else if (live.gsig !== sig) {
+          if (live.gcal && live.gcal !== calId) { gSeq++; await KG.move(live.gcal, live.gid, calId); live.gcal = calId; changed = true; }   // gcal cambia solo se lo spostamento è riuscito
+          gSeq++; await KG.patch(calId, live.gid, {summary: (a.emoji ? a.emoji + " " : "") + a.t, ...gTime(date, b.s, b.dur), extendedProperties: blockProps(a, live)});
+          live.gsig = sig; changed = true;
+        }
+        bkSet(live);
+      } catch (er) { if (!gRefused(er)) throw er; console.warn("Google, blocco", er); bRej.set(b.id, sig);
+        if (er.status === 404) reread = true;   // su Google non c'è più: la rilettura lo toglie dal calendario e l'azione torna da fare
+        else no = T(`Google non ha accettato «${a.t}»: resta solo qui`, `Google didn't accept “${a.t}”: it stays only here`); }
     }
-    const ids = new Set(now.map(b => b.id));
-    for (const [id, [gid, cal]] of [...bKnown]) if (!ids.has(id)) { await KG.remove(cal, gid).catch(() => {}); bKnown.delete(id); }
     // impegni di Google creati, cambiati o cancellati qui
     for (const e of gevents) {
       const date = addD(WEEK0, e.d), sig = evSig(e, date), calId = calIdOf(e.cal) || e.calId; if (!calId) continue;
@@ -9592,41 +9762,54 @@ async function gsync(){
         if (e.id && e.gsig !== sig) { const b = {};
           if (e.busy !== e.gbusy) b.transparency = e.busy === "libero" ? "transparent" : "opaque";
           if (e.ans && e.ans !== e.gans && e.selfMail) { b.attendeesOmitted = true; b.attendees = [{email: e.selfMail, responseStatus: e.ans}]; }
-          try { if (Object.keys(b).length) await KG.patch(e.calId || calId, e.id, b, b.attendees ? "all" : "none");   // la risposta arriva a chi organizza, come da Google
+          try { if (Object.keys(b).length) { gSeq++; await KG.patch(e.calId || calId, e.id, b, b.attendees ? "all" : "none"); }   // la risposta arriva a chi organizza, come da Google
             e.gbusy = e.busy; e.gans = e.ans; }
-          catch (er) { if (er.code === "offline" || er.code === "login") throw er; console.warn("Google, risposta", er);   // rifiutata: torna quella che ha Google
+          catch (er) { if (!gRefused(er)) throw er; console.warn("Google, risposta", er);   // rifiutata: torna quella che ha Google
             e.busy = e.gbusy; e.ans = e.gans; toast(T("Google non ha accettato la tua risposta", "Google didn't accept your answer")); }
           e.gsig = evSig(e, date); changed = true; }
         continue; }
+      const needNew = !e.id, rr = e.rep !== "serie" ? RRULE(e.rep, date) : null, needRep = !!rr && !e.repSent;   // la ripetizione parte una volta sola (repSent), fuori dalla firma: così gli eventi già salvati non sembrano cambiati
+      if (!needNew && e.gsig === sig && !needRep) continue;
+      if (gRej.get(e) === sig) continue;   // Google l'ha già rifiutato così com'è
       const body = {...gBody(e), ...gTime(date, e.s, e.dur, e.allDay, e.days)};
       if (e.meet && !e.hangout) body.conferenceData = {createRequest: {requestId: newId("m"), conferenceSolutionKey: {type: "hangoutsMeet"}}};
-      // la ripetizione parte una volta sola (repSent), fuori dalla firma: così gli eventi già salvati non sembrano cambiati
-      const rr = e.rep !== "serie" ? RRULE(e.rep, date) : null, needRep = !!rr && !e.repSent;
       if (needRep) body.recurrence = [rr];
-      if (!e.id) {
-        const ev = await KG.insert(calId, body); e.id = ev.id; e.calId = calId; e.gsig = sig; e.hangout = ev.hangoutLink || ""; if (e.hangout) e.meet = e.hangout; gKnown.set(e.id, calId); changed = true;
-        if (needRep) { e.repSent = true; reread = true; }
-      } else if (e.gsig !== sig || needRep) {
-        if (e.calId && e.calId !== calId) { await KG.move(e.calId, e.id, calId); e.calId = calId; }
-        const ev = await KG.patch(calId, e.id, body, e.notify); e.gsig = sig; delete e.notify; if (ev && ev.hangoutLink) e.meet = e.hangout = ev.hangoutLink; gKnown.set(e.id, calId); changed = true;
-        if (needRep) { e.repSent = true; reread = true; }
-      }
+      try {
+        if (needNew) {
+          gSeq++; const ev = await KG.insert(calId, body); e.id = ev.id; e.calId = calId; e.gsig = sig; e.hangout = ev.hangoutLink || ""; if (e.hangout) e.meet = e.hangout; gKnown.set(e.id, calId); changed = true;
+          if (needRep) { e.repSent = true; reread = true; }
+        } else {
+          if (e.calId && e.calId !== calId) { gSeq++; await KG.move(e.calId, e.id, calId); e.calId = calId; }
+          gSeq++; const ev = await KG.patch(calId, e.id, body, e.notify); e.gsig = sig; delete e.notify; if (ev && ev.hangoutLink) e.meet = e.hangout = ev.hangoutLink; gKnown.set(e.id, calId); changed = true;
+          if (needRep) { e.repSent = true; reread = true; }
+        }
+      } catch (er) { if (!gRefused(er)) throw er; console.warn("Google, evento", er); gRej.set(e, sig);
+        const t = e.oth ? e.gt || e.t : e.t;   // l'evento resta com'è qui e resta in coda: riparte quando lo cambi o alla prossima apertura
+        if (!needNew && er.status === 404) { reread = true; no = T(`«${t}» su Google non c'è più`, `“${t}” is no longer on Google`); }
+        else no = T(`Google non ha accettato «${t}»: resta solo qui`, `Google didn't accept “${t}”: it stays only here`); }
     }
     // le serie: tutte le volte, o da una in poi (6 dicembre 2026)
     while (GSER.length) { const o = GSER[0];
-      try { await serOp(o); } catch (er) { if (er.code === "offline" || er.code === "login") throw er; console.warn("Google, serie", er); toast(T("Google non ha accettato la modifica della serie", "Google didn't accept the change to the series")); }
+      try { gSeq++; await serOp(o); } catch (er) { if (!gRefused(er)) throw er; console.warn("Google, serie", er); toast(T("Google non ha accettato la modifica della serie", "Google didn't accept the change to the series")); }
       GSER.shift(); changed = true; reread = true; }
-    while (GDEL.length) { const [cal, id] = GDEL[0]; if (cal) await KG.remove(cal, id).catch(e => { if (e.code === "offline" || e.code === "login") throw e; });
+    while (GDEL.length) { const [cal, id, t, blk] = GDEL[0];
+      if (cal) try { gSeq++; await KG.remove(cal, id); }
+        catch (er) { if (!gRefused(er)) throw er;   // 404: non c'era già più, va bene così
+          if (er.status !== 404) { console.warn("Google, eliminazione", er); const q = t ? `«${t}»` : T("l'evento", "the event");
+            if (blk) no = T(`Google non ha tolto ${q} dal suo calendario`, `Google didn't remove ${q} from its calendar`);
+            else { no = T(`Google non ha eliminato ${q}: torna in calendario`, `Google didn't delete ${q}: it comes back to the calendar`); reread = true; } } }
       GDEL.shift(); gKnown.delete(id); for (let i = GEV.length - 1; i >= 0; i--) if (GEV[i].id === id || GEV[i].series === id) GEV.splice(i, 1); }
-    { const at = new Map(GEV.map((x, i) => [x.id, i]));
-      gevents.filter(e => e.id).forEach(e => { const i = at.get(e.id), x = {...e, date: iso(addD(WEEK0, e.d))}; delete x.d; if (e.guest || e.oth) { x.t = e.gt; x.emoji = e.gemoji; }   /* nella copia di Google il titolo di Google */ if (i != null) GEV[i] = x; else { at.set(e.id, GEV.length); GEV.push(x); } }); }
+    { const at = new Map(GEV.map((x, i) => [x.id, i]));   // nella copia di Google va solo quello che Google ha davvero: non le modifiche ancora in attesa (13 dicembre 2026)
+      gevents.filter(e => e.id && !gDirty(e)).forEach(e => { const i = at.get(e.id), x = {...e, date: iso(addD(WEEK0, e.d))}; delete x.d; if (e.guest || e.oth) { x.t = e.gt; x.emoji = e.gemoji; }   /* nella copia di Google il titolo di Google */ if (i != null) GEV[i] = x; else { at.set(e.id, GEV.length); GEV.push(x); } }); }
     KS.set("gcal", {...KGC, eventi: GEV});
   } catch (e) {
     if (e.code === "login") state.gLogin = true;
     else if (e.code !== "offline") console.warn("Google", e);
   } finally {
     gBusy = false;
+    gQueue();   // la coda com'è dopo questo giro: quello che è arrivato esce, quello che non è partito resta
     if (changed) KS.save(collect());
+    if (no) toast(no);
     if (gAgain) { gAgain = false; setTimeout(gsync, 50); }
     if (reread) { const rr = () => { if (state.evDraft) setTimeout(rr, 1000); else gread(); }; setTimeout(rr, 400); }   // 7 dicembre 2026: a scheda aperta riprova finché si chiude   // una serie nuova: le sue volte (con lo stesso link) arrivano subito, non fra 5 minuti
   }
@@ -9659,9 +9842,17 @@ function fromG(ev, cal, W){   // W: i calendari dove puoi scrivere (un evento or
   else if (org.email && !org.self && !(W && W.has(org.email))) Object.assign(x, {oth: true, gt: t, gemoji: emoji});   // 8 dicembre 2026: di altri, ma puoi modificare: il titolo resta solo tuo
   return x;
 }
+/* 13 dicembre 2026: una lettura alla volta, e mai sopra una scrittura. Prima parte quello che è in attesa (così la lettura lo trova già
+   su Google); se mentre si leggeva qualcosa è stato scritto, la lettura è già vecchia: si butta e se ne fa un'altra. Prima una lettura
+   cominciata un attimo prima di un salvataggio faceva sparire l'evento appena salvato fino alla lettura dopo */
+let gReading = false, gReadMore = false, gReadTry = 0;
 async function gread(){
   if (!KG.on) return;
+  if (gReading) { gReadMore = true; return; }
+  gReading = true; let again = false;
   try {
+    await Promise.race([gsync(), new Promise(r => setTimeout(r, 8000))]);   // al massimo 8 secondi: una scrittura lenta non ferma la lettura (si riprova sotto)
+    const seq = gSeq, had = new Set(allBlocks().filter(b => b.gid).map(b => b.gid));   // had: i blocchi che Google conosceva già prima di questa lettura
     const cals = await KG.calendars();
     const mine = cals.filter(c => kOfG(c, cals) || c.primario);
     const from = addD(WEEK0, -42), to = addD(WEEK0, 190), out = [], kb = [], W = new Set(cals.filter(c => c.ruolo === "owner" || c.ruolo === "writer").map(c => c.id));
@@ -9670,15 +9861,25 @@ async function gread(){
       const evs = await KG.events(c.id, from, to);
       evs.forEach(ev => { const pk = ev.extendedProperties && ev.extendedProperties.private; if (pk && pk.kairos) { kb.push({ev, calId: c.id}); return; } const x = fromG(ev, kcalOf(ev, name, c.id, cals), W); x.calId = c.id; out.push(x); });
     }
+    // 13 dicembre 2026: non mentre scrivi. Quello che è arrivato da Google si applica (e ridisegna la pagina) quando hai finito; dopo un minuto si lascia perdere, ci pensa la lettura dopo
+    for (const t0 = Date.now(); typingNow();) { if (Date.now() - t0 > 60e3) return; await new Promise(r => setTimeout(r, 700)); }
+    if (gBusy || seq !== gSeq) { again = true; return; }   // nel frattempo qualcosa è stato scritto su Google: questa lettura non lo contiene
     KGC.cals = cals; KGC.eventi = out; KGC.letto = Date.now();
     try { if (localStorage.getItem("kr-dove") !== JSON.stringify(calDove())) pushPrefs(true); } catch (e) {}   // il Worker sa dove scrive ogni calendario
     KS.set("gcal", {cals, eventi: out, letto: KGC.letto});
     // i blocchi spostati o cancellati da Google (se qui non sono cambiati nel frattempo)
     const byG = new Map(kb.map(k => [k.ev.id, k]));
+    /* 13 dicembre 2026: «manca dalla lettura» non vuol dire «cancellato su Google». Un blocco si toglie solo se il suo calendario è stato
+       letto davvero in questo giro (un errore su un calendario ferma tutta la lettura, più sopra) e se Google lo conosceva già prima che la
+       lettura cominciasse. Senza l'elenco dei calendari (i dati personali non caricati: si legge solo il principale) non si giudica niente:
+       prima sparivano tutti i blocchi degli altri calendari, e da lì su GitHub e sugli altri dispositivi */
+    const letti = new Set(mine.map(c => c.id)), giudica = GCALS.length > 0;
     let moved = false;
     const recs = allBlocks().map(b => { if (!b.gid) return b;
       const k = byG.get(b.gid), date = fromKey(b.date);
-      if (!k) { if (date >= from && date <= to) { const a = A(b.a); if (a && a.stato === "pianificata") a.stato = "da_fare"; moved = true; return null; } return b; }
+      if (!k) { const a = A(b.a), gc = b.gcal || (a ? calIdOf(calOfAction(a)) : null);
+        if (giudica && had.has(b.gid) && gc && letti.has(gc) && date >= from && date <= to) { if (a && a.stato === "pianificata") a.stato = "da_fare"; moved = true; return null; }
+        return b; }
       if (b.gsig !== blockSig(b, date)) return b;
       const g = fromG(k.ev, ""), gd = fromIso(g.date);
       if (iso(gd) === iso(date) && g.s === b.s && g.dur === b.dur) return b;
@@ -9686,18 +9887,35 @@ async function gread(){
     if (moved) {
       blocks = []; FUT.length = 0;
       recs.forEach(b => { const d = fromKey(b.date), i = baseIdx(d), {date, d: _d, ...r} = b; if (i >= 0) blocks.push({...r, d: i}); else FUT.push({...r, date}); });
-      bKnown.clear(); allBlocks().forEach(b => { if (b.gid) bKnown.set(b.id, [b.gid, b.gcal]); });
+      bKnown.clear(); allBlocks().forEach(b => { if (b.gid) bkSet(b); });
     }
     applyGoogle();
     state.gLogin = false;
   } catch (e) { if (e.code === "login") { state.gLogin = true; render(); } else if (e.code !== "offline") console.warn("Google", e); }
+  finally { gReading = false;
+    if (again && gReadTry < 3) { gReadTry++; setTimeout(gread, 300); }   // al massimo tre volte di fila, poi alla prossima lettura
+    else { gReadTry = 0; if (gReadMore && !again) setTimeout(gread, 300); }
+    gReadMore = false; }
 }
+/* 13 dicembre 2026: la lettura da Google non butta più quello che Google non ha ancora. Gli eventi nuovi o cambiati qui e non ancora
+   scritti (gDirty) restano come sono, sopra la lettura; quelli eliminati qui e non ancora su Google (GDEL) non ricompaiono. La scheda
+   aperta e la domanda dopo uno spostamento seguono il loro evento nel posto nuovo (prima la scheda si chiudeva e la domanda finiva
+   su un altro evento); si chiudono solo se quell'evento su Google non c'è più */
 function applyGoogle(){
+  const dr = state.evDraft, drEv = dr && dr.ref != null ? gevents[dr.ref] : null, mv = state.mvAsk, mvEv = mv ? mv.ev || gevents[mv.i] : null;
+  const pend = gevents.filter(gDirty);
   GEV.length = 0; GEV.push(...KGC.eventi);
-  const open = state.evDraft;
   gevents = GEV.map(e => withTit({...e, d: dOff(fromIso(e.date)), gsig: evSig(e, fromIso(e.date))}));
-  gKnown.clear(); gevents.forEach(e => gKnown.set(e.id, e.calId));
-  if (open && open.ref != null) state.evDraft = null;
+  { const at = new Map(gevents.map((e, i) => [e.id, i]));
+    pend.forEach(p => { if (!p.id) { gevents.push(p); return; }
+      const i = at.get(p.id); if (i == null) return;   // su Google non c'è più: la modifica non ha più dove andare
+      const f = gevents[i]; p.calId = f.calId; p.gsig = f.gsig; if (p.guest) { p.gbusy = f.gbusy; p.gans = f.gans; }   // resta com'è qui; da Google solo dove sta e la firma di quello che ha
+      gevents[i] = p; }); }
+  if (GDEL.length) { const via = new Set(GDEL.map(x => x[1])); gevents = gevents.filter(e => !via.has(e.id) && !(e.series && via.has(e.series))); }
+  gKnown.clear(); gevents.forEach(e => { if (e.id) gKnown.set(e.id, e.calId); });
+  if (drEv) { const i = gFind(drEv); if (i < 0) state.evDraft = null; else dr.ref = i; }
+  if (mv) { const i = gFind(mvEv); if (i < 0) { state.mvAsk = null; const o = $("#mvask"); if (o) o.remove(); } else { mv.i = i; mv.ev = gevents[i]; } }
+  gQueue();
   render();
 }
 /* --- dati cambiati da un altro dispositivo --- */
@@ -9708,17 +9926,37 @@ window.KAIROS_REMOTE = D => {
   Object.assign(KD, {impostazioni: D.impostazioni, revisioni: D.revisioni, stagione: D.stagione});
   applySets(D.impostazioni);
   if (D.impostazioni && D.impostazioni.notifiche) Object.assign(NOT, D.impostazioni.notifiche);
-  if (D.stagione && (D.stagione.da !== STG.da || (D.stagione.durata || 12) !== SN)) { location.reload(); return; }   // la stagione è cambiata su un altro dispositivo
   blocks = []; FUT.length = 0;
   D.blocchi.forEach(b => { const d = fromIso(b.date), i = baseIdx(d), {date, ...r} = b; if (i >= 0) blocks.push({...r, d: i}); else FUT.push({...r, date: key(d)}); });
+  /* la stagione è cambiata su un altro dispositivo: si riparte. 13 dicembre 2026: solo dopo aver preso anche i blocchi. Prima la pagina si
+     ricaricava coi blocchi vecchi ancora in mano e, chiudendosi, li salvava: quelli arrivati da fuori risultavano tolti */
+  if (D.stagione && (D.stagione.da !== STG.da || (D.stagione.durata || 12) !== SN)) { location.reload(); return; }
   render();
 };
+/* 13 dicembre 2026: store.js chiede lo stato di adesso un attimo prima di unirlo con quello che arriva da un altro dispositivo (onFlush).
+   Senza, la modifica fatta negli ultimi 350 ms (saveSoon non era ancora partito) non entrava nell'unione e KAIROS_REMOTE la cancellava */
+window.KAIROS_FLUSH = () => { try { KS.save(collect()); } catch (e) { console.error(e); } };
 gevents.forEach(e => { e.gsig = evSig(e, addD(WEEK0, e.d)); });
+/* 13 dicembre 2026: la coda rimasta dall'ultima volta (gQueue) torna sopra la copia di Google: gli eventi nuovi ricompaiono, quelli cambiati
+   restano cambiati e segnati da scrivere, quelli eliminati non si vedono; cancellazioni e serie ripartono al primo giro (gread chiama gsync) */
+{ const q = window.KAIROS_GCODA;
+  if (q) try {
+    const sh = q.w0 ? dOff(fromIso(q.w0)) : 0;   // la coda è di un'altra settimana: i giorni contati da quel lunedì si spostano
+    (q.del || []).forEach(x => GDEL.push(x));
+    (q.ser || []).forEach(o => { if (sh && o.x && o.old) { o.x.d += sh; o.old.d += sh; } GSER.push(o); });
+    const at = new Map(gevents.map((e, i) => [e.id, i]));
+    (q.ev || []).forEach(x => { const {date, ...r} = x, e = {...r, d: dOff(fromIso(date))};
+      if (!e.id) { delete e.gsig; gevents.push(e); return; }
+      const i = at.get(e.id); if (i == null) return;
+      e.calId = gevents[i].calId; e.gsig = "in attesa"; gevents[i] = e; });
+    if (GDEL.length) { const via = new Set(GDEL.map(x => x[1])); gevents = gevents.filter(e => !via.has(e.id) && !(e.series && via.has(e.series))); }
+  } catch (e) { console.warn("coda di Google", e); } }
+addEventListener("online", () => { gsync(); });   // torna la rete: parte subito quello che aspettava
 setTimeout(gread, 200);
 setTimeout(pushStato, 4000);   // 7 dicembre 2026: al Worker anche all'apertura (manda solo se è cambiato)
 setInterval(() => { if (document.visibilityState === "visible" && !state.evDraft) gread(); pushStato(); pushFin(); }, 5 * 60e3);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible") return;
-  const n = new Date(); if (!sameD(n, TD)) { KS.save(collect()); KS.flush().finally(() => location.reload()); return; }   // un giorno nuovo: si riparte da oggi
+  const n = new Date(); if (!sameD(n, TD)) { KS.save(collect()); Promise.all([KS.flush(), gQueue()]).catch(() => {}).finally(() => location.reload()); return; }   // un giorno nuovo: si riparte da oggi
   NOW_MIN = n.getHours() * 60 + n.getMinutes(); if (!state.evDraft) gread(); });
 /* 7 dicembre 2026: quando esce una versione nuova, l'app aperta si ricarica da sola (appena non stai scrivendo né hai una scheda aperta).
    Prima una copia aperta da ore (l'app del Mac non si ricarica mai) restava al codice vecchio e, salvando, cancellava quello che il
@@ -9732,10 +9970,10 @@ const verCheck = async () => {
   const busy = () => state.evDraft || state.qadd || MENU.el || (document.activeElement && document.activeElement.closest("input, textarea, select, [contenteditable]"));
   if (busy()) { setTimeout(verCheck, 30e3); return; }
   try { sessionStorage.setItem("kr-ver", v); } catch (e) {}
-  Promise.all([KS.flush(), window.KSF ? KSF.flush() : 0]).catch(() => {}).then(() => location.reload()); };
+  Promise.all([KS.flush(), window.KSF ? KSF.flush() : 0, gQueue()]).catch(() => {}).then(() => location.reload()); };
 setInterval(verCheck, 2 * 60e3); setTimeout(verCheck, 20e3);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") setTimeout(verCheck, 1500); });
-setInterval(() => { const n = new Date(); if (!sameD(n, TD)) return; NOW_MIN = n.getHours() * 60 + n.getMinutes(); const nw = $(".now"); if (nw && document.visibilityState === "visible" && !state.evDraft && !state.qadd && !MENU.el) render(); }, 60e3);
+setInterval(() => { const n = new Date(); if (!sameD(n, TD)) return; NOW_MIN = n.getHours() * 60 + n.getMinutes(); const nw = $(".now"); if (nw && document.visibilityState === "visible" && !state.evDraft && !state.qadd && !MENU.el && !typingNow()) render(); }, 60e3);   // 13 dicembre 2026: non mentre scrivi (la linea dell'ora si sposta al minuto dopo)
 
 document.addEventListener("keydown", e => {
   if ((e.key === "n" || e.key === "N") && !e.metaKey && !e.ctrlKey && !e.altKey && state.face === "kai" && !state.qadd && !e.target.closest("input, textarea, select, [contenteditable]")) {
