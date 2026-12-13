@@ -11,7 +11,7 @@
 <link rel="icon" href="/favicon.png?v=13" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=13">
 <script>window.KAIROS_APP = "kai"; window.KAIROS_OTHER = "https://calendar.francescogrisoni.com/";</script>
-<script>window.KAIROS_VER = "58ec20f6c2df";</script>
+<script>window.KAIROS_VER = "ea2bfc73c0ca";</script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9021,6 +9021,7 @@ const REMS_T = [["", T("Nessun promemoria", "No reminder")], ["0", T("All'ora de
 const REMS_D = [["", T("Nessun promemoria", "No reminder")], ["d0", T("Il giorno stesso alle 9:00", `On the day at ${hhmm(540)}`)], ["d1", T("Il giorno prima alle 9:00", `The day before at ${hhmm(540)}`)], ["d2", T("2 giorni prima alle 9:00", `2 days before at ${hhmm(540)}`)]];
 const repFromKey = (k, d) => ({g: {unit:"giorno", n:1, days:[]}, f: {unit:"settimana", n:1, days:[0,1,2,3,4]}, s: {unit:"settimana", n:1, days:[(d.getDay()+6)%7]}, s2: {unit:"settimana", n:2, days:[(d.getDay()+6)%7]}, m: {unit:"mese", n:1, days:[]}, a: {unit:"anno", n:1, days:[]}}[k]);
 const dueKey = d => `${d.getDate()} ${MS3_IT[d.getMonth()]}`;
+const promKey = d => sameD(pDay(dueKey(d)), d) ? dueKey(d) : iso(d);   // con l'anno quando «24 ott» si leggerebbe come un altro giorno (13 dicembre 2026)
 const nextMonday = () => { const d = new Date(TD); d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7)); return d; };
 const dayName = d => { const n = Math.round((d - TD) / 864e5); return n === 0 ? T("Oggi", "Today") : n === 1 ? T("Domani", "Tomorrow") : `${GIORNI[(d.getDay()+6)%7]} ${dM(d.getDate(), MS3[d.getMonth()])}`; };
 const dueSummary = q => !q.due ? T("Nessuna data", "No date") : [dayName(dueDate(q.due)), q.time != null ? hhmm(q.time) : "", q.rep ? REPS.find(r => r[0] === q.rep)[1].replace(/ \(.*\)/, "").toLowerCase() : "", q.rem ? T("avviso", "alert") : ""].filter(Boolean).join(" · ");   // 9 dicembre 2026: "avviso", la parola promemoria è del tipo nuovo
@@ -9034,11 +9035,15 @@ function renderDatePick(q){
   /* settimane una sotto l'altra, da 6 settimane fa a circa 6 mesi avanti; si apre sulla settimana di oggi.
      Il nome del mese compare dove il mese comincia. */
   const w0 = monday(TD), sel = q.due ? dueDate(q.due) : null, MM = d => MESI[d.getMonth()][0].toUpperCase() + MESI[d.getMonth()].slice(1);
-  const weeks = Array.from({length: 34}, (_, k) => addD(w0, (k - 6) * 7));
-  const cal = weeks.map((ws, k) => { const days = Array.from({length: 7}, (_, i) => addD(ws, i)), first = days.find(d => d.getDate() === 1);
+  /* 13 dicembre 2026: i promemoria vanno avanti senza fine (scorrendo in fondo arrivano altri sei mesi). Il giorno senza anno
+     («24 ott») vale solo fino a sei mesi da oggi, poi si legge come quello passato: più in là la chiave porta l'anno (promKey) */
+  const dk = prom ? promKey : dueKey;
+  const week = (ws, k) => { const days = Array.from({length: 7}, (_, i) => addD(ws, i)), first = days.find(d => d.getDate() === 1);
     const lab = first ? first : (k === 0 && ws.getMonth() !== w0.getMonth()) || sameD(ws, w0) ? (sameD(ws, w0) ? TD : ws) : null;
     return `${lab ? `<div class="dpmon">${MM(lab)} ${lab.getFullYear()}</div>` : ""}<div class="dpw ${sameD(ws, w0) ? "cur" : ""}">${days.map(d => { const past = d < TD && !sameD(d, TD);
-      return `<button data-dpd="${dueKey(d)}" ${past ? "disabled" : ""} class="${sameD(d, TD) ? "td" : ""} ${sel && sameD(d, sel) ? "on" : ""} ${d.getDate() === 1 ? "d1" : ""}"><span>${d.getDate()}</span></button>`; }).join("")}</div>`; }).join("");
+      return `<button data-dpd="${dk(d)}" ${past ? "disabled" : ""} class="${sameD(d, TD) ? "td" : ""} ${sel && sameD(d, sel) ? "on" : ""} ${d.getDate() === 1 ? "d1" : ""}"><span>${d.getDate()}</span></button>`; }).join("")}</div>`; };
+  const nW = prom ? Math.max(34, q.dpWeeks || 0, sel ? Math.ceil((sel - w0) / 6048e5) + 10 : 0) : 34;   // un promemoria lontano: fino al suo giorno
+  const cal = Array.from({length: nW}, (_, k) => week(addD(w0, (k - 6) * 7), k)).join("");
   // ore ogni 15 minuti, a partire da adesso (l'ora del dispositivo), poi avanti nel giorno e di nuovo dal mattino
   const now15 = Math.ceil(NOW_MIN / 15) * 15 % 1440, times = Array.from({length: 96}, (_, i) => (now15 + i * 15) % 1440);
   const html = `<div class="dp">
@@ -9056,12 +9061,17 @@ function renderDatePick(q){
   const sc = $("#dps2");
   if (q.dpScroll != null) sc.scrollTop = q.dpScroll;   // dopo un tocco resta dov'eri
   else { const c = sc.querySelector(".dpw.cur"), m = c && c.previousElementSibling && c.previousElementSibling.classList.contains("dpmon") ? c.previousElementSibling : c; if (m) sc.scrollTop = m.offsetTop - sc.offsetTop; }
-  sc.onscroll = () => { q.dpScroll = sc.scrollTop; };
+  let nAll = nW;
+  sc.onscroll = () => { q.dpScroll = sc.scrollTop;
+    if (prom && sc.scrollTop + sc.clientHeight > sc.scrollHeight - 300) {   // in fondo: altre 26 settimane
+      const add = Array.from({length: 26}, (_, i) => week(addD(w0, (nAll + i - 6) * 7), nAll + i)).join("");
+      nAll += 26; q.dpWeeks = nAll; sc.insertAdjacentHTML("beforeend", add); pickDays(); } };
   // uscire senza "Fatto" lascia la scadenza com'era prima di aprire
   const back = () => { Object.assign(q, q.prev || {}); q.prev = null; q.pick = false; q.dpScroll = null; render(); };
   $("#qback").onclick = back; $("[data-dpx]").onclick = back;
   $("[data-dpok]").onclick = () => { K.suono.premi(); q.prev = null; q.pick = false; q.dpScroll = null; render(); };
-  $$("[data-dpd]").forEach(b => b.onclick = () => { q.due = b.dataset.dpd; K.suono.scelta(1, 1.3); render(); });
+  const pickDays = () => $$("[data-dpd]").forEach(b => b.onclick = () => { q.due = b.dataset.dpd; K.suono.scelta(1, 1.3); render(); });
+  pickDays();
   const t = $("#dpt"); if (t) t.onchange = e => { q.time = e.target.value === "" ? null : +e.target.value; if (q.rem && (q.time == null) !== q.rem.startsWith("d")) q.rem = ""; render(); };
   const r = $("#dpr"); if (r) r.onchange = e => { q.rep = e.target.value; render(); };
   const n = $("#dpn"); if (n) n.onchange = e => { q.rem = e.target.value; render(); };
@@ -9163,7 +9173,7 @@ function renderQuickAdd(){
   // cambiando tipo resta quello che hai scritto
   $$("#qsheet [data-qtype]").forEach(b => b.onclick = () => { if (b.dataset.qtype === q.type) return; Object.assign(q, qDefaults(b.dataset.qtype), {t: q.t, area: q.area}); state.qfocus = true; K.suono.scelta(1, 1.3); render(); });
   $$("#qsheet [data-qk]").forEach(b => b.onclick = () => { q[b.dataset.qk] = b.dataset.qv; K.suono.scelta(1, 1.3); render(); if (b.dataset.qk === "mis" && q.mis === "numero") $("#qnum")?.focus(); });
-  $$("#qsheet [data-qpick]").forEach(b => b.onclick = () => { q.prev = {due: q.due, time: q.time, rep: q.rep, rem: q.rem}; q.pick = true; q.dpScroll = null; K.suono.premi(); render(); });
+  $$("#qsheet [data-qpick]").forEach(b => b.onclick = () => { q.prev = {due: q.due, time: q.time, rep: q.rep, rem: q.rem}; q.pick = true; q.dpScroll = null; q.dpWeeks = 0; K.suono.premi(); render(); });
   const ql = $("#qlink"); if (ql) ql.onchange = e => { q.link = e.target.value; };
   const qu0 = sh.querySelector("[data-qunplan]"); if (qu0) qu0.onclick = () => { q.unplan = !q.unplan; K.suono.scelta(1, 1.3); render(); };
   const qg = $("#qgoal"); if (qg) qg.onchange = e => { q.goal = e.target.value; };
@@ -9301,7 +9311,7 @@ function copyText(s){
 }
 function openPromEdit(id){
   const p = PR(id); if (!p) return; clearPops();
-  const d = promDay(p), rep = repKeyOf(p.rip), due = d ? dueKey(d) : "";
+  const d = promDay(p), rep = repKeyOf(p.rip), due = d ? promKey(d) : "";
   state.qadd = {...qDefaults("promemoria"), edit: p.id, t: p.t, desc: p.desc || "", due, due0: due, time: promMin(p), rep, rep0: rep, area: p.area || "P"};
   state.qanim = true; K.suono.premi(); render();
 }
