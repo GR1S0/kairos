@@ -11,7 +11,7 @@
 <link rel="icon" href="/favicon.png?v=13" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=13">
 <script>window.KAIROS_APP = "kai"; window.KAIROS_OTHER = "https://calendar.francescogrisoni.com/";</script>
-<script>window.KAIROS_VER = "ea2bfc73c0ca";</script>
+<script>window.KAIROS_VER = "9cdd72c43bdb";</script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -5800,7 +5800,8 @@ const baseIdx = d => { const n = Math.round((new Date(d.getFullYear(), d.getMont
 const pDay = s => { if (!s) return null; if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(s)) return fromKey(s);
   const [d, mon] = String(s).split(" "); const mi = MS3_IT.findIndex(x => (mon || "").toLowerCase().startsWith(x)); if (mi < 0 || !+d) return null;
   const y = TD.getFullYear(); return [y - 1, y, y + 1].map(yy => new Date(yy, mi, +d)).sort((p, q) => Math.abs(p - TD) - Math.abs(q - TD))[0]; };
-const showD = s => { if (!EN || !s) return s; const d = pDay(s); return d ? `${MS3[d.getMonth()]} ${d.getDate()}` : s; };
+const showD = s => { if (!s) return s; const y = /^\d{4}-/.test(s);   // 13 dicembre 2026: una data lontana è scritta con l'anno, e lo mostra
+  if (!EN && !y) return s; const d = pDay(s); if (!d) return s; return EN ? `${MS3[d.getMonth()]} ${d.getDate()}${y ? `, ${d.getFullYear()}` : ""}` : `${d.getDate()} ${MS3_IT[d.getMonth()]} ${d.getFullYear()}`; };
 /* la stagione: 12 settimane da lunedì; si imposta in Impostazioni */
 const STG = KD.stagione || {nome: T("Stagione 1", "Season 1"), da: iso(TD.getDay() === 1 || TD.getDay() === 2 ? WEEK0 : addD(WEEK0, 7))};
 const SN = STG.durata || 12, S0 = fromIso(STG.da), S1 = addD(S0, SN * 7 - 1);
@@ -9023,7 +9024,7 @@ const repFromKey = (k, d) => ({g: {unit:"giorno", n:1, days:[]}, f: {unit:"setti
 const dueKey = d => `${d.getDate()} ${MS3_IT[d.getMonth()]}`;
 const promKey = d => sameD(pDay(dueKey(d)), d) ? dueKey(d) : iso(d);   // con l'anno quando «24 ott» si leggerebbe come un altro giorno (13 dicembre 2026)
 const nextMonday = () => { const d = new Date(TD); d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7)); return d; };
-const dayName = d => { const n = Math.round((d - TD) / 864e5); return n === 0 ? T("Oggi", "Today") : n === 1 ? T("Domani", "Tomorrow") : `${GIORNI[(d.getDay()+6)%7]} ${dM(d.getDate(), MS3[d.getMonth()])}`; };
+const dayName = d => { const n = Math.round((d - TD) / 864e5); return n === 0 ? T("Oggi", "Today") : n === 1 ? T("Domani", "Tomorrow") : `${GIORNI[(d.getDay()+6)%7]} ${dM(d.getDate(), MS3[d.getMonth()])}${Math.abs(n) > 180 ? ` ${d.getFullYear()}` : ""}`; };   // lontano: con l'anno (13 dicembre 2026)
 const dueSummary = q => !q.due ? T("Nessuna data", "No date") : [dayName(dueDate(q.due)), q.time != null ? hhmm(q.time) : "", q.rep ? REPS.find(r => r[0] === q.rep)[1].replace(/ \(.*\)/, "").toLowerCase() : "", q.rem ? T("avviso", "alert") : ""].filter(Boolean).join(" · ");   // 9 dicembre 2026: "avviso", la parola promemoria è del tipo nuovo
 function renderDatePick(q){
   const prom = q.type === "promemoria", full = q.type === "azione" || prom;
@@ -9035,14 +9036,14 @@ function renderDatePick(q){
   /* settimane una sotto l'altra, da 6 settimane fa a circa 6 mesi avanti; si apre sulla settimana di oggi.
      Il nome del mese compare dove il mese comincia. */
   const w0 = monday(TD), sel = q.due ? dueDate(q.due) : null, MM = d => MESI[d.getMonth()][0].toUpperCase() + MESI[d.getMonth()].slice(1);
-  /* 13 dicembre 2026: i promemoria vanno avanti senza fine (scorrendo in fondo arrivano altri sei mesi). Il giorno senza anno
-     («24 ott») vale solo fino a sei mesi da oggi, poi si legge come quello passato: più in là la chiave porta l'anno (promKey) */
-  const dk = prom ? promKey : dueKey;
+  /* 13 dicembre 2026: il calendario va avanti senza fine, per ogni tipo (scorrendo in fondo arrivano altri sei mesi). Il giorno
+     senza anno («24 ott») vale solo fino a sei mesi da oggi, poi si legge come quello passato: più in là la chiave porta l'anno (promKey) */
+  const dk = promKey;
   const week = (ws, k) => { const days = Array.from({length: 7}, (_, i) => addD(ws, i)), first = days.find(d => d.getDate() === 1);
     const lab = first ? first : (k === 0 && ws.getMonth() !== w0.getMonth()) || sameD(ws, w0) ? (sameD(ws, w0) ? TD : ws) : null;
     return `${lab ? `<div class="dpmon">${MM(lab)} ${lab.getFullYear()}</div>` : ""}<div class="dpw ${sameD(ws, w0) ? "cur" : ""}">${days.map(d => { const past = d < TD && !sameD(d, TD);
       return `<button data-dpd="${dk(d)}" ${past ? "disabled" : ""} class="${sameD(d, TD) ? "td" : ""} ${sel && sameD(d, sel) ? "on" : ""} ${d.getDate() === 1 ? "d1" : ""}"><span>${d.getDate()}</span></button>`; }).join("")}</div>`; };
-  const nW = prom ? Math.max(34, q.dpWeeks || 0, sel ? Math.ceil((sel - w0) / 6048e5) + 10 : 0) : 34;   // un promemoria lontano: fino al suo giorno
+  const nW = Math.max(34, q.dpWeeks || 0, sel ? Math.ceil((sel - w0) / 6048e5) + 10 : 0);   // un promemoria lontano: fino al suo giorno
   const cal = Array.from({length: nW}, (_, k) => week(addD(w0, (k - 6) * 7), k)).join("");
   // ore ogni 15 minuti, a partire da adesso (l'ora del dispositivo), poi avanti nel giorno e di nuovo dal mattino
   const now15 = Math.ceil(NOW_MIN / 15) * 15 % 1440, times = Array.from({length: 96}, (_, i) => (now15 + i * 15) % 1440);
@@ -9063,7 +9064,7 @@ function renderDatePick(q){
   else { const c = sc.querySelector(".dpw.cur"), m = c && c.previousElementSibling && c.previousElementSibling.classList.contains("dpmon") ? c.previousElementSibling : c; if (m) sc.scrollTop = m.offsetTop - sc.offsetTop; }
   let nAll = nW;
   sc.onscroll = () => { q.dpScroll = sc.scrollTop;
-    if (prom && sc.scrollTop + sc.clientHeight > sc.scrollHeight - 300) {   // in fondo: altre 26 settimane
+    if (sc.scrollTop + sc.clientHeight > sc.scrollHeight - 300) {   // in fondo: altre 26 settimane
       const add = Array.from({length: 26}, (_, i) => week(addD(w0, (nAll + i - 6) * 7), nAll + i)).join("");
       nAll += 26; q.dpWeeks = nAll; sc.insertAdjacentHTML("beforeend", add); pickDays(); } };
   // uscire senza "Fatto" lascia la scadenza com'era prima di aprire
@@ -9090,7 +9091,7 @@ const repKeyOf = r => !r || !r.unit ? "" : r.unit === "giorno" ? "g" : r.unit ==
   : r.unit === "settimana" ? (r.n === 2 ? "s2" : (r.days || []).length === 5 ? "f" : "s") : "";
 function openEdit(id){
   const a = A(id); if (!a) return; clearPops();
-  const d = a.due ? dueDate(a.due) : null, rep = repKeyOf(a.rip), due = d ? dueKey(d) : "";
+  const d = a.due ? dueDate(a.due) : null, rep = repKeyOf(a.rip), due = d ? promKey(d) : "";
   state.qadd = {...qDefaults("azione"), edit: a.id, t: a.t, due, due0: due, time: a.time != null ? a.time : null, rep, rep0: rep,
     rem: a.rem || "", link: linkKey(a), dur: a.dur, stato: a.stato, stato0: a.stato, nota: a.nota || ""};
   state.qanim = true; K.suono.premi(); render();
