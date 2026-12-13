@@ -1,8 +1,9 @@
 // Kairos Goals: il guscio resta disponibile offline; i dati li tiene store.js (IndexedDB).
 const C = 'kairos-13-kai', ME = 'kai', OTHER = "https://calendar.francescogrisoni.com/";   // OTHER: l'indirizzo dell'altra app
 const SHELL = ['/', '/index.html', '/icon-192.png'];
+const PUSH = 'kairos-push';   // 13 dicembre 2026: quello che serve a rinnovare l'iscrizione alle notifiche (più sotto): resta anche quando cambia la versione
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).catch(() => {})); });
-self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C && x !== PUSH).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.endsWith('accesso.json')) return;
@@ -41,3 +42,20 @@ self.addEventListener('notificationclick', e => {
     return w ? w.focus() : clients.openWindow(to.href);
   }));
 });
+// 13 dicembre 2026: il browser ogni tanto cambia da solo l'iscrizione alle notifiche, anche ad app chiusa, e quella di prima smette di
+// ricevere. Quando succede lo dice qui: la nuova va al Worker al posto della vecchia (POST /push/rinnova, che non vuole la chiave
+// dell'app: vale l'indirizzo dell'iscrizione di prima). L'indirizzo del Worker, la chiave pubblica delle notifiche e l'iscrizione attiva
+// li lascia l'app quando attivi le notifiche (google.js, pushAcceso), nella cache PUSH: se non ci sono, le notifiche qui non sono
+// attive e non si fa niente. Se il Worker non risponde, ci pensa l'app alla prossima apertura (pushCura)
+const unb64u = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length & 3) s += '='; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
+self.addEventListener('pushsubscriptionchange', e => e.waitUntil((async () => {
+  const c = await caches.open(PUSH), r = await c.match('/push-info'), info = r ? await r.json().catch(() => null) : null;
+  if (!info || !info.worker) return;
+  const vecchio = (e.oldSubscription && e.oldSubscription.endpoint) || info.endpoint;
+  if (!vecchio) return;
+  let sub = e.newSubscription || await self.registration.pushManager.getSubscription();
+  if (!sub && info.key) sub = await self.registration.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: unb64u(info.key)});
+  if (!sub || sub.endpoint === vecchio) return;
+  const a = await fetch(info.worker + '/push/rinnova', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({vecchio, sub: sub.toJSON()})});
+  if (a.ok) await c.put('/push-info', new Response(JSON.stringify({...info, endpoint: sub.endpoint})));
+})().catch(() => {})));

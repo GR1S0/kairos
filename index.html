@@ -11,7 +11,7 @@
 <link rel="icon" href="/favicon.png?v=13" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=13">
 <script>window.KAIROS_APP = "kai"; window.KAIROS_OTHER = "https://calendar.francescogrisoni.com/";</script>
-<script>window.KAIROS_VER = "77368e36a82a";</script>
+<script>window.KAIROS_VER = "8d0727834246";</script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -4203,6 +4203,55 @@ window.KG = (() => {
   }
   async function pushKey() { const r = await fetch(base() + '/push/key'); return (await r.json()).key; }
 
+  /* ---------- l'iscrizione di questo dispositivo, tenuta viva (13 dicembre 2026) ----------
+     Prima si ricontrollava solo aprendo le Impostazioni: se il browser la cambiava o il Worker la dava per morta, le notifiche
+     smettevano di arrivare senza che niente lo dicesse.
+     - pushAcceso / pushSpento: il segno, su questo dispositivo, che qui le notifiche sono attive (kr-push: l'indirizzo dell'iscrizione)
+       e, per il service worker, quello che gli serve per rinnovarla da solo ad app chiusa (cache kairos-push: l'indirizzo del Worker,
+       la chiave pubblica delle notifiche, l'iscrizione). Niente chiavi segrete: il rinnovo non ne vuole (/push/rinnova).
+     - pushCura: all'apertura dell'app. Non chiede mai il permesso: lavora solo se il permesso c'è già e le notifiche qui erano attive.
+       Rifà l'iscrizione se il browser l'ha lasciata cadere, e la rimanda al Worker (che toglie la vecchia) se è cambiata o se il
+       Worker non la conosce più. Torna lo stato per le Impostazioni ({iscritto, kinds}), o null se non c'era niente da fare */
+  const PUSHK = 'kr-push', PUSHC = 'kairos-push';
+  const unb64u = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
+  const pushInfo = async () => { try { const r = await (await caches.open(PUSHC)).match('/push-info'); return r ? await r.json() : null; } catch (e) { return null; } };
+  async function pushAcceso(sub, key) {
+    try { localStorage.setItem(PUSHK, sub.endpoint); } catch (e) {}
+    try {
+      key = key || ((await pushInfo()) || {}).key || await pushKey().catch(() => '');
+      await (await caches.open(PUSHC)).put('/push-info', new Response(JSON.stringify({worker: base(), key: key || '', endpoint: sub.endpoint})));
+    } catch (e) {}
+  }
+  async function pushSpento() {
+    try { localStorage.removeItem(PUSHK); } catch (e) {}
+    try { await (await caches.open(PUSHC)).delete('/push-info'); } catch (e) {}
+  }
+  async function pushCura(app, nome) {
+    if (!cfg || !cfg.worker || !('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return null;
+    if (Notification.permission !== 'granted') return null;
+    const reg = await Promise.race([navigator.serviceWorker.ready, new Promise(r => setTimeout(() => r(null), 4000))]);
+    if (!reg) return null;
+    let sub = await reg.pushManager.getSubscription(), era = null;
+    try { era = localStorage.getItem(PUSHK); } catch (e) {}
+    if (!era) {   // nessun segno: attivate prima del 13 dicembre, o mai. Se browser e Worker dicono che sono attive, si prende nota e basta
+      if (!sub) return null;
+      const me = await wk('/push/me', {endpoint: sub.endpoint});
+      if (me.iscritto) await pushAcceso(sub);
+      return me;
+    }
+    let key = '';
+    if (!sub) { key = await pushKey(); sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: unb64u(key)}); }   // caduta: si rifà, il permesso c'è già
+    if (sub.endpoint === era) {
+      const me = await wk('/push/me', {endpoint: era}); if (me.iscritto) { await pushAcceso(sub); return me; }
+      // il Worker non la conosce più: l'ha tolta perché il servizio push la dava per morta. La stessa non servirebbe: se ne fa una nuova
+      key = key || await pushKey(); await sub.unsubscribe().catch(() => {});
+      sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: unb64u(key)});
+    }
+    const r = await wk('/push/subscribe', {sub: sub.toJSON(), app, nome, vecchio: era});
+    await pushAcceso(sub, key);
+    return {iscritto: true, kinds: r.kinds, rifatta: true};
+  }
+
   function login() {
     const u = new URL(cfg.worker.replace(/\/$/, '') + '/auth/start');
     u.searchParams.set('k', cfg.appKey); u.searchParams.set('back', location.href);
@@ -4212,7 +4261,7 @@ window.KG = (() => {
   return {
     init(c, handlers = {}) { cfg = c; onState = handlers.onState; },
     get on() { return !!(cfg && cfg.worker); },
-    token, calendars, events, insert, patch, remove, move, get, count, login, wk, pushKey, driveFind, people,
+    token, calendars, events, insert, patch, remove, move, get, count, login, wk, pushKey, pushAcceso, pushSpento, pushCura, driveFind, people,
   };
 })();
 </script>
@@ -8847,8 +8896,8 @@ async function pushOn(){
     const reg = await pushReg();
     const sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: unb64u(await KG.pushKey())});
     // 10 dicembre 2026 (mockup/notifiche-app.html, B): ogni app ha la sua iscrizione e riceve solo le sue notifiche (il Worker decide quali)
-    const nome = `${/Android/.test(navigator.userAgent) ? "Android" : PUSH.ios ? "iPhone" : "Mac"} · ${APPNOME[KAIROS_APP] || "Kairos Goals"}`;
-    PUSH.st = await KG.wk("/push/subscribe", {sub: sub.toJSON(), app: KAIROS_APP, nome}).then(r => ({iscritto: true, kinds: r.kinds}));
+    PUSH.st = await KG.wk("/push/subscribe", {sub: sub.toJSON(), app: KAIROS_APP, nome: pushNome()}).then(r => ({iscritto: true, kinds: r.kinds}));
+    await KG.pushAcceso(sub);   // 13 dicembre 2026: il segno che qui sono attive, per tenerle vive (pushCura, e il service worker)
     pushPrefs(true); if (KAIROS_APP === "fin") pushFin(true);
     toast(T("Notifiche attive su questo dispositivo", "Notifications are on for this device"));
   } catch (e) { console.warn("notifiche", e); toast(e.code === "offline" ? T("Serve la rete per attivarle", "You need a connection to turn them on") : T("Non sono riuscito ad attivarle", "Couldn't turn them on")); }
@@ -8857,9 +8906,24 @@ async function pushOn(){
 async function pushOff(){
   const sub = await pushReg().then(r => r.pushManager.getSubscription()).catch(() => null);
   if (sub) { await KG.wk("/push/unsubscribe", {endpoint: sub.endpoint}).catch(() => {}); await sub.unsubscribe().catch(() => {}); }
+  await KG.pushSpento();
   PUSH.st = {iscritto: false}; render();
 }
 const APPNOME = {kai: "Kairos Goals", cal: "Kairos Calendar", fin: "Kairos Finance"};
+const pushNome = () => `${/Android/.test(navigator.userAgent) ? "Android" : PUSH.ios ? "iPhone" : "Mac"} · ${APPNOME[KAIROS_APP] || "Kairos Goals"}`;
+/* 13 dicembre 2026: l'iscrizione si ricontrolla da sola all'apertura dell'app e quando torni sull'app dopo almeno un'ora, non solo dalle
+   Impostazioni. Non chiede mai il permesso: lavora solo dove le notifiche erano già attive (KG.pushCura in google.js). Se il browser ha
+   cambiato o lasciato cadere l'iscrizione, o il Worker non la conosce più, la rifà e la rimanda, e il Worker toglie la vecchia */
+let pushCuraAt = 0;
+async function pushCura(){
+  if (!PUSH.ok || !KG.on || window.KAIROS_MAC || Date.now() - pushCuraAt < 3600e3) return;
+  pushCuraAt = Date.now();
+  try {
+    const st = await KG.pushCura(KAIROS_APP, pushNome()); if (!st) return;
+    PUSH.st = st;
+    if (state.screen === "impostazioni" || state.calScreen === "impostazioni" || state.face === "fin") render();
+  } catch (e) { pushCuraAt = 0; if (e.code !== "offline") console.warn("notifiche", e.code || e.name || "errore"); }   // si riprova alla prossima apertura
+}
 /* cosa arriva da questa app e cosa dalle altre (10 dicembre 2026): lo dicono le Impostazioni di ognuna */
 const PUSHCOSA = () => ({cal: T("eventi e call, con l'avviso prima e, per le call, quello con Partecipa", "events and calls, with the heads-up before and, for calls, the one with Join"),
   kai: T("blocchi con la campanella, promemoria, buongiorno, da ripianificare, revisione", "blocks with the bell, reminders, good morning, to reschedule, review"),
@@ -9954,10 +10018,11 @@ gevents.forEach(e => { e.gsig = evSig(e, addD(WEEK0, e.d)); });
 addEventListener("online", () => { gsync(); });   // torna la rete: parte subito quello che aspettava
 setTimeout(gread, 200);
 setTimeout(pushStato, 4000);   // 7 dicembre 2026: al Worker anche all'apertura (manda solo se è cambiato)
+setTimeout(pushCura, 6000);   // 13 dicembre 2026: l'iscrizione alle notifiche di questo dispositivo, tenuta viva
 setInterval(() => { if (document.visibilityState === "visible" && !state.evDraft) gread(); pushStato(); pushFin(); }, 5 * 60e3);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible") return;
   const n = new Date(); if (!sameD(n, TD)) { KS.save(collect()); Promise.all([KS.flush(), gQueue()]).catch(() => {}).finally(() => location.reload()); return; }   // un giorno nuovo: si riparte da oggi
-  NOW_MIN = n.getHours() * 60 + n.getMinutes(); if (!state.evDraft) gread(); });
+  NOW_MIN = n.getHours() * 60 + n.getMinutes(); if (!state.evDraft) gread(); pushCura(); });
 /* 7 dicembre 2026: quando esce una versione nuova, l'app aperta si ricarica da sola (appena non stai scrivendo né hai una scheda aperta).
    Prima una copia aperta da ore (l'app del Mac non si ricarica mai) restava al codice vecchio e, salvando, cancellava quello che il
    codice nuovo aveva scritto: i titoli solo tuoi sparivano dopo un minuto e mezzo. build.py scrive versione.txt e KAIROS_VER.
