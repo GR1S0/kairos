@@ -35,7 +35,7 @@ self.addEventListener('push', e => {
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   const {url = '/', join = ''} = e.notification.data || {};
-  if (join && e.action !== 'open') { e.waitUntil(clients.openWindow(join)); return; }
+  if (join && /^https:\/\//i.test(join) && e.action !== 'open') { e.waitUntil(clients.openWindow(join)); return; }   // 14 dicembre 2026: il link della call si apre solo se è https
   const to = new URL(url, location.origin);
   e.waitUntil(clients.matchAll({type: 'window', includeUncontrolled: true}).then(ws => {
     const w = ws.find(x => new URL(x.url).origin === to.origin);
