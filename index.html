@@ -11,7 +11,7 @@
 <link rel="icon" href="/favicon.png?v=13" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=13">
 <script>window.KAIROS_APP = "kai"; window.KAIROS_OTHER = "https://calendar.francescogrisoni.com/";</script>
-<script>window.KAIROS_VER = "1d63104f85ae";</script>
+<script>window.KAIROS_VER = "a8de58ba455d";</script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -4351,9 +4351,28 @@ window.KR_LOCK = (() => {
     try { localStorage.clear(); tieni.forEach(([k, v]) => localStorage.setItem(k, v)); } catch (e) {}
   }
 
+  /* 14 dicembre 2026 · con codice o impronta l'app si apre anche senza rete. Prima accesso.json si chiedeva ogni volta al sito (il service
+     worker non lo tiene): senza rete non arrivava, e al posto della schermata del codice compariva «Kairos non è configurato».
+     Ora l'ultimo accesso.json con cui questo dispositivo si è sbloccato resta qui («kr-accesso») e si usa solo quando il sito non lo
+     manda. Non cambia niente di quello che protegge le chiavi: è lo stesso file che sta sul sito, pubblico perché è cifrato, e senza
+     il codice (o l'impronta, che apre una chiave tenuta qui) non si apre; chi cambia codice senza cambiare le chiavi non era protetto
+     nemmeno prima, perché il file vecchio poteva averlo scaricato chiunque. «Dimentica questo dispositivo» lo toglie con il resto
+     (pulisci svuota localStorage), e dopo non torna finché non si rimette il codice. I dati li dà la copia sul dispositivo (store.js) */
+  const ACC = 'kr-accesso';
+  // Solo la forma che scrive app/cifra.mjs, e solo quei campi: testi in base64 e numeri. Quello che si tiene sul dispositivo e quello che
+  // si rilegge da lì passano da qui, così nella schermata del codice (che usa «length» per disegnare il campo) non entra altro
+  const B64 = s => typeof s === 'string' && s.length > 0 && s.length < 100000 && /^[A-Za-z0-9+/]+={0,2}$/.test(s);
+  const forma = j => { if (!j || !j.payload || !j.pin) return null; const p = j.payload, q = j.pin, len = Math.floor(+j.length) || 16, iter = Math.floor(+q.iter);
+    if (![p.iv, p.ct, q.salt, q.iv, q.ct].every(B64) || !(iter > 0 && iter <= 1e8) || !(len >= 4 && len <= 64)) return null;
+    return {v: 1, length: len, payload: {iv: p.iv, ct: p.ct}, pin: {salt: q.salt, iv: q.iv, ct: q.ct, iter}}; };
+  async function accesso() {
+    try { const r = await fetch('/accesso.json', {cache: 'no-store'}); if (r.ok) { const j = forma(await r.json()); if (j) return j; } } catch (e) {}
+    try { const j = forma(JSON.parse(localStorage.getItem(ACC))); if (j) return j; } catch (e) {}   // il sito non l'ha mandato: quello dell'ultimo sblocco
+    return null;
+  }
+
   async function lockScreen() {
-    let lock = null;
-    try { const r = await fetch('/accesso.json', {cache: 'no-store'}); if (r.ok) lock = await r.json(); } catch (e) {}
+    const lock = await accesso();
     if (!lock) return null; // nessun codice impostato: resta la schermata per incollare la chiave (BT_SETUP)
     const n = lock.length || 16;
     const enc = new TextEncoder(), PRF_INPUT = enc.encode('Kairos sblocco v1');
@@ -4456,7 +4475,8 @@ window.KR_LOCK = (() => {
     }
 
     return new Promise(resolve => {
-      const done = async k => { const c = await configFrom(k); el.remove(); resolve(c); };
+      const tieni = () => { try { localStorage.setItem(ACC, JSON.stringify(lock)); } catch (e) {} };   // sbloccato: questo accesso.json resta qui per aprire senza rete
+      const done = async k => { const c = await configFrom(k); tieni(); el.remove(); resolve(c); };
       let pending = null;
       $('form').addEventListener('submit', async e => {
         e.preventDefault(); err();
@@ -4498,7 +4518,7 @@ window.KR_LOCK = (() => {
         // 14 dicembre 2026: le chiavi restano qui cifrate con la chiave del dispositivo, mai in chiaro. Se il dispositivo non la sa tenere, «Senza codice» qui non c'è
         try { await DEV.chiudi(c); }
         catch (x) { $('[data-a=remember]').hidden = true; return err(T('Qui «Senza codice» non si può usare: questo dispositivo non sa tenere le chiavi cifrate. Scegli un altro modo.', '"Without a code" can\'t be used here: this device can\'t keep the keys encrypted. Choose another way.')); }
-        el.remove(); resolve(c);
+        tieni(); el.remove(); resolve(c);
       });
       $('[data-a=always]').addEventListener('click', () => { ls.set('kr-ask', true); ls.del('kr-bio-wait'); done(pending); });
       $('[data-a=bio]').addEventListener('click', async () => { err(); try { done(await bioKey()); } catch (x) { err(T('Impronta non riconosciuta. Riprova o usa il codice.', 'Fingerprint not recognised. Try again or use the code.')); } });
@@ -5085,7 +5105,12 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
   }
   // il giorno: dal foglio arriva solo il mese. Finché non lo scegli, la spesa conta il primo del mese e lo dice
   const inMese = (y, mo, rows) => rows.filter(r => cade(r, mo, y)).map(r => ({r, d: Math.min(r.d || 1, dim(y, mo)), nod: !r.d})).sort((a, b) => a.d - b.d);
-  const pesoMese = (mo, rows) => sum(rows.filter(r => r.ogni === 1 && r.tipo !== "rinnovo").map(r => r.c)) + sum(rows.filter(r => r.tipo === "rinnovo" && cade(r, mo)).map(r => r.c));
+  /* 14 dicembre 2026 · un rinnovo ogni 2 o 3 anni conta solo nell'anno in cui cade. Prima il peso di un mese non guardava l'anno: un
+     dominio triennale del 2028 entrava nelle spese del 2026, del 2027 e del 2028 (Resoconti, «Il 2027, mese per mese», «Questo mese»).
+     Ora chi chiede il peso di un mese dice di quale anno; annoDi dà l'anno della prossima volta di quel mese, da questo mese in avanti,
+     per le viste che guardano i dodici mesi che vengono. Una spesa pluriennale senza anno («anno da confermare») conta ancora ogni anno */
+  const pesoMese = (mo, rows, y) => sum(rows.filter(r => r.ogni === 1 && r.tipo !== "rinnovo").map(r => r.c)) + sum(rows.filter(r => r.tipo === "rinnovo" && cade(r, mo, y)).map(r => r.c));
+  const annoDi = mo => TODAY.getFullYear() + (mo < TODAY.getMonth() ? 1 : 0);
   const baseMese = rows => sum(rows.filter(r => r.ogni === 1 && r.tipo !== "rinnovo").map(r => r.c));
   function prossima(r) {
     if (r.arch || r.tipo === "budget") return null;
@@ -5115,7 +5140,7 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
   function scad(y) {
     const t1 = fiscoY(y - 1), t2 = fiscoY(y - 2), L = [];
     const add = (mo, d, t, det, c) => L.push({dt: new Date(y, mo, d), t, det, c: Math.max(0, c)});
-    const bol = (yy, q, per) => add(...per, "Bollo sulle fatture", `${["gen – mar", "apr – giu", "lug – set", "ott – dic"][q]} ${yy} · ${nFatt(yy, q)} fatture × 2 €`, nFatt(yy, q) * 2);
+    const bol = (yy, q, per) => add(...per, "Bollo sulle fatture", `${["gen – mar", "apr – giu", "lug – set", "ott – dic"][q]} ${yy} · ${nFatt(yy, q)} ${nFatt(yy, q) === 1 ? "fattura" : "fatture"} × 2 €`, nFatt(yy, q) * 2);
     bol(y - 1, 3, [1, 28]); bol(y, 0, [4, 31]);
     add(5, 30, "Imposta sostitutiva", `saldo ${y - 1} e 1° acconto ${y}`, (t1.imp - t2.imp) + .4 * t1.imp);
     add(5, 30, "Contributi INPS", `saldo ${y - 1} e 1° acconto ${y}`, (t1.inps - .8 * t2.inps) + .4 * t1.inps);
@@ -5126,9 +5151,9 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
     bol(y, 2, [10, 30]);
     return L;
   }
-  const prossTasse = () => { const y = TODAY.getFullYear(); return [...scad(y), ...scad(y + 1)].filter(x => x.dt >= TODAY && (x.dt - TODAY) / 864e5 <= 366).sort((a, b) => a.dt - b.dt); };
+  const prossTasse = () => { const y = TODAY.getFullYear(); return [...scad(y), ...scad(y + 1)].filter(x => x.dt >= TODAY && x.dt < new Date(y + 1, TODAY.getMonth(), TODAY.getDate())).sort((a, b) => a.dt - b.dt); };   // 14 dicembre 2026: fino al giorno prima di oggi tra un anno. Con «entro 366 giorni», il giorno di una scadenza contava anche quella dell'anno dopo
   const fD = d => `${d.getDate()} ${MES3[d.getMonth()]}${d.getFullYear() !== TODAY.getFullYear() ? " " + d.getFullYear() : ""}`;
-  const traTxt = d => { const n = Math.round((d - TODAY) / 864e5); return n === 0 ? "oggi" : n === 1 ? "domani" : n < 32 ? `tra ${n} giorni` : `tra ${Math.round(n / 30)} mesi`; };
+  const traTxt = d => { const n = Math.round((d - TODAY) / 864e5); return n === 0 ? "oggi" : n === 1 ? "domani" : n < 32 ? `tra ${n} giorni` : Math.round(n / 30) === 1 ? "tra 1 mese" : `tra ${Math.round(n / 30)} mesi`; };
   const senzaTasse = () => !ENT.length && !Object.values(FISCO.R).some(v => +v > 0);
 
   const attive = () => R.filter(r => !r.arch);
@@ -5203,10 +5228,17 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
   /* ---------- pezzi ---------- */
   const filName = () => FIL().find(f => f[0] === S.dom)[1];
   const mseg = () => `<div class="seg mseg">${FIL().map(([k, n]) => `<button data-dom="${k}" class="${S.dom === k ? "on" : ""}">${k !== "tutto" ? `<i class="dot" style="--c:${DOM[k].c}"></i>` : ""}${esc(n)}</button>`).join("")}</div>`;
+  /* 14 dicembre 2026 · i prossimi giorni, tre correzioni. (1) Sono «days» giorni da oggi compreso, non uno in più: con 30, dal 13 aprile al
+     12 maggio, come dice la colonna; prima una spesa del 13 compariva due volte (13 aprile e 13 maggio). (2) Una spesa senza giorno conta
+     nel mese in corso anche se il suo «primo del mese» è passato, ma solo se è un rinnovo: una spesa di ogni mese senza giorno contava
+     due volte, questo mese e il primo del prossimo. (3) Dove il filtro non si vede (Panoramica, Entrate, Scadenze fiscali, Resoconti,
+     Impostazioni) non vale: prima, scelto «Lavoro» in Spese ricorrenti, la Panoramica contava solo quelle senza dirlo */
+  const SENZA_FILTRO = ["pan", "ent", "tasse", "anni", "set", "prof"];
+  const viste = () => SENZA_FILTRO.includes(S.sez) ? attive() : rows();
   function prossimi(days = 30) {
     const out = [], end = new Date(TODAY); end.setDate(end.getDate() + days);
-    for (let y = TODAY.getFullYear(), mo = TODAY.getMonth(); new Date(y, mo, 1) <= end; mo++, mo > 11 && (mo = 0, y++))
-      for (const x of inMese(y, mo, rows())) { const dt = new Date(y, mo, x.d); if ((dt >= TODAY || (x.nod && mo === TODAY.getMonth() && y === TODAY.getFullYear())) && dt <= end) out.push({...x, dt}); }
+    for (let y = TODAY.getFullYear(), mo = TODAY.getMonth(); new Date(y, mo, 1) < end; mo++, mo > 11 && (mo = 0, y++))
+      for (const x of inMese(y, mo, viste())) { const dt = new Date(y, mo, x.d); if ((dt >= TODAY || (x.nod && x.r.ogni > 1 && mo === TODAY.getMonth() && y === TODAY.getFullYear())) && dt < end) out.push({...x, dt}); }
     return out.sort((a, b) => a.dt - b.dt);
   }
   const quando = x => x.nod ? `${MES3[x.dt.getMonth()]}, giorno da definire` : fD(x.dt);
@@ -5236,10 +5268,10 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
     return `<section class="hero e"><div class="kpi tot${tin(d)}"><span class="lbl">Ogni mese</span><b class="num">${eur(m, 0)}</b><span class="yr"><b class="num">${eur(m * 12, 0)}</b>l'anno</span>${d ? obj(d, 96) : ""}</div><div class="cards">${parts.map(fc).join("")}</div></section>`;
   }
   function boxMese(lbl, mo, rs) {
-    const rin = rs.filter(r => r.tipo === "rinnovo" && cade(r, mo)).sort((a, b) => b.c - a.c), base = baseMese(rs);
-    return `<div class="box"><span class="lbl">${lbl}</span><div class="big2">${Cap(MESI[mo])} <small class="num">${eur(pesoMese(mo, rs), 0)}</small></div>
+    const y = annoDi(mo), rin = rs.filter(r => r.tipo === "rinnovo" && cade(r, mo, y)).sort((a, b) => b.c - a.c), base = baseMese(rs);
+    return `<div class="box"><span class="lbl">${lbl}</span><div class="big2">${Cap(MESI[mo])} <small class="num">${eur(pesoMese(mo, rs, y), 0)}</small></div>
       <div class="nxt">${rin.slice(0, 3).map(r => `<div class="two" data-id="${r.id}"><span><i class="dot" style="--c:${DOM[r.dom].c}"></i><b>${esc(r.t)}${usdT(r)}</b></span><span class="num">${eurS(r)}</span></div>`).join("")}
-        ${rin.length > 3 ? `<div class="two base"><span>e altri ${rin.length - 3}</span><span class="num">${eur(sum(rin.slice(3).map(r => r.c)))}</span></div>` : ""}
+        ${rin.length > 3 ? `<div class="two base"><span>${rin.length === 4 ? "e un altro" : `e altri ${rin.length - 3}`}</span><span class="num">${eur(sum(rin.slice(3).map(r => r.c)))}</span></div>` : ""}
         <div class="two base"><span>Le spese di ogni mese</span><span class="num">${eur(base)}</span></div></div></div>`;
   }
   function boxProssimo() {
@@ -5249,13 +5281,13 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
         ${ps.slice(1, 3).map(y => `<div class="two base" data-id="${y.r.id}"><span>${quando(y)} · ${esc(y.r.t)}${usdT(y.r)}</span><span class="num">${eurS(y.r)}</span></div>`).join("")}</div></div>`;
   }
   function pesanti(rs) {
-    const pesi = MESI.map((_, i) => pesoMese(i, rs));
+    const pesi = MESI.map((_, i) => pesoMese(i, rs, annoDi(i)));
     const heavy = pesi.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).slice(0, 3).map(x => x[1]);
     const order = [...Array(11)].map((_, k) => (TODAY.getMonth() + 1 + k) % 12);
     return {pesi, heavy, nextH: order.find(i => heavy.includes(i)) ?? order[0]};
   }
   function annoBlk(rs) {
-    const pesi = MESI.map((_, i) => pesoMese(i, rs)), max = Math.max(1, ...pesi);
+    const pesi = MESI.map((_, i) => pesoMese(i, rs, annoDi(i))), max = Math.max(1, ...pesi);
     const heavy = pesi.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).slice(0, 3).map(x => x[1]);
     const fissi = rs.filter(r => r.ogni === 1), nod = rs.filter(r => (r.tipo === "rinnovo" && !r.m) || (r.tipo === "budget" && r.ogni > 1));
     return `<section class="blk" id="fanno">
@@ -5263,7 +5295,7 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
       <div class="months" style="height:220px">${pesi.map((v, i) => `<div class="b ${i === TODAY.getMonth() ? "cur" : ""} ${heavy.includes(i) ? "heavy" : ""}" data-mese="${i}"><em class="num">${eur(v, 0)}</em><i style="height:${Math.max(4, v / max * 180)}px"></i></div>`).join("")}</div>
       <div class="mlab">${MES3.map((x, i) => `<span class="${i === TODAY.getMonth() ? "cur" : ""}">${x}</span>`).join("")}</div>
       <p class="note">Ogni mese partono <b>${eur(sum(fissi.map(r => r.c)))}</b> (${nSp(fissi.length)}). Il resto sono i rinnovi, mese per mese qui sotto.</p>
-      <div class="ym">${MESI.map((n, i) => { const rin = rs.filter(r => r.tipo === "rinnovo" && cade(r, i)).sort((a, b) => b.c - a.c);
+      <div class="ym">${MESI.map((n, i) => { const rin = rs.filter(r => r.tipo === "rinnovo" && cade(r, i, annoDi(i))).sort((a, b) => b.c - a.c);
         return `<div class="ymc ${i === TODAY.getMonth() ? "cur" : ""}" data-ym="${i}"><h5>${Cap(n)}<span>${eur(pesi[i], 0)}</span></h5>
           ${rin.map(r => `<p data-id="${r.id}"><i class="dot" style="--c:${DOM[r.dom].c}"></i><i>${esc(r.t)}${usdT(r)}${pluri(r) ? ` <small>· ${ogniTxt(r.ogni).toLowerCase()}</small>` : ""}</i><span>${r.c ? eurS(r) : "—"}</span></p>`).join("") || `<p class="base"><i>Solo le spese di ogni mese</i></p>`}</div>`; }).join("")}</div>
       ${nod.length ? `<div class="h2" style="margin-top:36px"><h2>Senza un mese</h2></div>
@@ -5291,7 +5323,7 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
     const y = TODAY.getFullYear();
     const ent = MESI.map((_, i) => sum(entRows().filter(e => { const d = pD(e.d); return d.getFullYear() === y && d.getMonth() === i; }).map(e => e.c)));
     const tas = MESI.map((_, i) => sum(scad(y).filter(x => x.dt.getMonth() === i).map(x => x.c)));
-    const usc = MESI.map((_, i) => pesoMese(i, rs) + tas[i]), max = Math.max(1, ...ent, ...usc), H = 140;
+    const usc = MESI.map((_, i) => pesoMese(i, rs, y) + tas[i]), max = Math.max(1, ...ent, ...usc), H = 140;
     const te = sum(ent), tu = sum(usc);
     return `<section class="blk">
       <div class="h2"><h2>Il ${y}, mese per mese</h2><span class="leg"><span><i style="background:var(--fin)"></i>Entrate</span><span><i style="background:color-mix(in srgb,var(--ink) 22%,var(--bg))"></i>Spese e tasse</span></span><button class="lk" data-go="anni">Resoconti ›</button></div>
@@ -5338,7 +5370,7 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
     const cls = [...new Set(it.map(e => e.cl))].map(c => ({c, v: sum(it.filter(e => e.cl === c).map(e => e.c))})).sort((a, b) => b.v - a.v);
     return `<div class="box"><span class="lbl">I clienti del ${y}</span><div class="big2"><span class="num">${cls.length}</span> <small>${cls.length === 1 ? "cliente" : "clienti"}</small></div>
       <div class="nxt">${cls.slice(0, 3).map(x => `<div class="two"><span><b>${esc(x.c)}</b>&nbsp;· ${Math.round(x.v / tot * 100)}%</span><span class="num">${eur(x.v, 0)}</span></div>`).join("")}
-        ${cls.length > 3 ? `<div class="two base"><span>e altri ${cls.length - 3}</span><span class="num">${eur(sum(cls.slice(3).map(x => x.v)), 0)}</span></div>` : ""}</div></div>`;
+        ${cls.length > 3 ? `<div class="two base"><span>${cls.length === 4 ? "e un altro" : `e altri ${cls.length - 3}`}</span><span class="num">${eur(sum(cls.slice(3).map(x => x.v)), 0)}</span></div>` : ""}</div></div>`;
   }
   const VISTE_E = [["m", "Per mese"], ["c", "Per cliente"]];
   const evseg = () => `<div class="seg vseg">${VISTE_E.map(([k, l]) => `<button data-ev="${k}" class="${S.ev === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
@@ -5430,16 +5462,35 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
   function annoDati(y) {
     const es = entY(y), rs = attive(), tx = scad(y);
     const ent = MESI.map((_, i) => sum(es.filter(e => pD(e.d).getMonth() === i).map(e => e.c)));
-    const spe = MESI.map((_, i) => pesoMese(i, rs)), tas = MESI.map((_, i) => sum(tx.filter(x => x.dt.getMonth() === i).map(x => x.c)));
+    const spe = MESI.map((_, i) => pesoMese(i, rs, y)), tas = MESI.map((_, i) => sum(tx.filter(x => x.dt.getMonth() === i).map(x => x.c)));
     const E = es.length ? sum(ent) : (+FISCO.R[y] || 0), Sp = sum(spe), T = sum(tas);
     return {y, es, ent, spe, tas, E, Sp, T, R: E - Sp - T, tx};
   }
   const pct = (a, b) => b ? `${a >= b ? "+" : "−"}${Math.abs(Math.round((a / b - 1) * 100))}%` : "";
+  /* 14 dicembre 2026 · «ti resta nel 2027, finora» conta davvero finora. La scheda Resoconti della Panoramica toglieva dalle entrate già
+     incassate le spese e le tasse di tutto l'anno: il 10 gennaio, con 1.000 € incassati, diceva −23.672 €. finora(y, fino) conta quello
+     che è già successo nell'anno y fino al giorno «fino» compreso: gli incassi, le spese già cadute (i mesi passati interi; del mese in
+     corso quelle il cui giorno è arrivato: senza giorno vale il primo, come nel resto di Finance) e le scadenze fiscali già passate.
+     A fine anno coincide con il resoconto dell'anno. Il confronto è con lo stesso giorno dell'anno prima, non con l'anno intero, e
+     compare solo se l'anno prima ha incassi segnati e a quel giorno era rimasto qualcosa */
+  function finora(y, fino) {
+    const rs = attive(), mo = fino.getMonth(), gia = r => Math.min(r.d || 1, dim(y, mo)) <= fino.getDate();
+    const E = sum(entY(y).filter(e => pD(e.d) <= fino).map(e => e.c));
+    const Sp = sum([...Array(mo)].map((_, i) => pesoMese(i, rs, y))) + sum(rs.filter(r => (r.tipo === "rinnovo" ? cade(r, mo, y) : r.ogni === 1) && gia(r)).map(r => r.c));
+    const T = sum(scad(y).filter(x => x.dt <= fino).map(x => x.c));
+    return {E, Sp, T, R: E - Sp - T};
+  }
+  function restaOggi() {
+    const y = TODAY.getFullYear(), mo = TODAY.getMonth(), f = finora(y, TODAY);
+    const f1 = entY(y - 1).length ? finora(y - 1, new Date(y - 1, mo, Math.min(TODAY.getDate(), dim(y - 1, mo)))) : null;
+    return {R: f.R, cfr: f1 && f1.R > 0 ? pct(f.R, f1.R) : ""};
+  }
   function vAnni() {
     const AN = anni(); if (!AN.includes(S.anno)) S.anno = TODAY.getFullYear();
     const y = S.anno, d = annoDati(y), p = AN.includes(y - 1) ? annoDati(y - 1) : null, corso = y === TODAY.getFullYear();
     const cls = [...new Set(d.es.map(e => e.cl))].map(c => ({c, v: sum(d.es.filter(e => e.cl === c).map(e => e.c))})).sort((a, b) => b.v - a.v);
-    const spG = sum(attive().filter(r => r.dom === "G").map(mens)) * 12, spB = sum(attive().filter(r => r.dom === "B").map(mens)) * 12;
+    // 14 dicembre 2026: le due parti si contano come il totale sopra (i dodici mesi di quell'anno): con la media per 12 non facevano la somma
+    const parte = k => { const rs = attive().filter(r => r.dom === k); return sum(MESI.map((_, i) => pesoMese(i, rs, y))); }, spG = parte("G"), spB = parte("B");
     const caro = d.spe.indexOf(Math.max(...d.spe)), tImp = sum(d.tx.filter(x => x.t === "Imposta sostitutiva").map(x => x.c)), tInps = sum(d.tx.filter(x => x.t === "Contributi INPS").map(x => x.c)), tBol = sum(d.tx.filter(x => /Bollo/.test(x.t)).map(x => x.c));
     const usc = d.spe.map((v, i) => v + d.tas[i]), max = Math.max(1, ...d.ent, ...usc), H = 160;
     return `<div class="page">
@@ -5451,7 +5502,7 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
     <section class="blk mese m3">
       <div class="box"><span class="lbl">Entrate</span><div class="big2"><span class="num">${eur(d.E, 0)}</span> <small>${cls.length === 1 ? "1 cliente" : cls.length + " clienti"}</small></div>
         <div class="nxt">${cls.slice(0, 3).map(x => `<div class="two"><span><b>${esc(x.c)}</b>&nbsp;· ${Math.round(x.v / (d.E || 1) * 100)}%</span><span class="num">${eur(x.v, 0)}</span></div>`).join("") || `<div class="two base"><span>Nessun incasso segnato</span><span></span></div>`}
-          ${cls.length > 3 ? `<div class="two base"><span>e altri ${cls.length - 3}</span><span class="num">${eur(sum(cls.slice(3).map(x => x.v)), 0)}</span></div>` : ""}</div></div>
+          ${cls.length > 3 ? `<div class="two base"><span>${cls.length === 4 ? "e un altro" : `e altri ${cls.length - 3}`}</span><span class="num">${eur(sum(cls.slice(3).map(x => x.v)), 0)}</span></div>` : ""}</div></div>
       <div class="box"><span class="lbl">Spese ricorrenti</span><div class="big2"><span class="num">${eur(d.Sp, 0)}</span> <small>${eur(d.Sp / 12, 0)} al mese</small></div>
         <div class="nxt"><div class="two"><span><i class="dot" style="--c:${DOM.G.c}"></i><b>${esc(DOM.G.n)}</b></span><span class="num">${eur(spG, 0)}</span></div>
           <div class="two"><span><i class="dot" style="--c:${DOM.B.c}"></i><b>${esc(DOM.B.n)}</b></span><span class="num">${eur(spB, 0)}</span></div>
@@ -5478,7 +5529,7 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
 
   /* ---------- Panoramica ---------- */
   function vPan() {
-    const y = TODAY.getFullYear(), all = attive(), m = sum(all.map(mens)), d = annoDati(y), d1 = annoDati(y - 1);
+    const y = TODAY.getFullYear(), all = attive(), m = sum(all.map(mens)), d1 = annoDati(y - 1), resta = restaOggi();
     const inc = sum(ENT.filter(e => !isFut(e) && pD(e.d).getFullYear() === y).map(e => e.c));
     const nxE = ENT.filter(isFut).sort((a, b) => pD(a.d) - pD(b.d))[0];
     const nxR = prossimi(400).filter(x => x.r.ogni > 1)[0];
@@ -5491,16 +5542,16 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
         <div class="pn"><span>${nl}</span><span class="num">${nv}</span></div></div>`;
     const fine = new Date(TODAY); fine.setDate(fine.getDate() + 30);
     const ev = [...prossimi(30).map(x => ({dt: x.dt, nod: x.nod, k: "spese", t: x.r.t, v: -x.r.c, id: x.r.id})),
-      ...ENT.filter(e => isFut(e) && pD(e.d) <= fine).map(e => ({dt: pD(e.d), k: "ent", t: `${e.cl}${e.t ? " · " + e.t : ""}`, v: e.c, ent: e.id})),
-      ...tas.filter(x => x.dt <= fine && x.c > 0).map(x => ({dt: x.dt, k: "tasse", t: x.t, v: -x.c, st: true}))].sort((a, b) => a.dt - b.dt);
-    const entra = sum(ev.filter(x => x.v > 0).map(x => x.v)), esce = -sum(ev.filter(x => x.v < 0).map(x => x.v));
+      ...ENT.filter(e => isFut(e) && pD(e.d) < fine).map(e => ({dt: pD(e.d), k: "ent", t: `${e.cl}${e.t ? " · " + e.t : ""}`, v: e.c, ent: e.id})),
+      ...tas.filter(x => x.dt < fine && x.c > 0).map(x => ({dt: x.dt, k: "tasse", t: x.t, v: -x.c, st: true}))].sort((a, b) => a.dt - b.dt);
+    const entra = sum(ev.filter(x => x.v > 0).map(x => x.v)), esce = sum(ev.filter(x => x.v < 0).map(x => -x.v));   // 14 dicembre 2026: senza uscite era «-0 €»
     return `<div class="page">
     <div class="top"><h1>Panoramica</h1><span class="hmeta hm2"><b>${y}</b><b>${Cap(MESI[TODAY.getMonth()])}</b></span><button class="lk pho" data-go="anni" style="margin-left:auto;color:var(--muted);font-size:15px">Resoconti ›</button>${pset.replace("margin:0 0 0 auto", "margin:0 0 0 14px")}</div>
     <section class="pgrid">
       ${card("ent", "Entrate", eur(inc, 0), ENT.length ? `incassati nel ${y}${d1.E ? ` · nel ${y - 1} in tutto ${eur(d1.E, 0)}` : ""}` : "ancora nessuna entrata: aggiungila dal +", nxE ? `Il prossimo: ${fD(pD(nxE.d))}, ${esc(nxE.cl)}` : "Niente in arrivo", nxE ? "+" + eur(nxE.c) : "")}
       ${card("spese", "Spese ricorrenti", `${eur(m, 0)}<small>al mese</small>`, `${eur(m * 12, 0)} l'anno · ${nSp(all.length)}`, nxR ? `Il prossimo rinnovo: ${quando(nxR)}, ${esc(nxR.r.t)}` : "Nessun rinnovo", nxR ? eurS(nxR.r) : "")}
       ${card("tasse", "Scadenze fiscali", `≈ ${eur(tTot, 0)}`, tTot ? `nei prossimi 12 mesi · il mese più pesante è ${MESI[hm.mo]}, ≈ ${eur(hm.v, 0)}` : "nei prossimi 12 mesi · le stime partono dalle entrate", nxT ? `La prossima: ${fD(nxT.dt)}, ${esc(nxT.t.toLowerCase())}` : "Nessuna cifra da pagare", nxT ? "≈ " + eur(nxT.c, 0) : "")}
-      ${card("anni", "Resoconti", eur(d.R, 0), `ti resta nel ${y}, finora${d1.R && d1.E ? ` · ${pct(d.R, d1.R)} sul ${y - 1}` : ""}`, d1.E ? `Nel ${y - 1} ti era rimasto` : `Entrate meno spese e tasse`, d1.E ? eur(d1.R, 0) : "")}
+      ${card("anni", "Resoconti", eur(resta.R, 0), `ti resta nel ${y}, finora${resta.cfr ? ` · ${resta.cfr} sul ${y - 1}` : ""}`, d1.E ? `Nel ${y - 1} ti era rimasto` : `Entrate meno spese e tasse`, d1.E ? eur(d1.R, 0) : "")}
     </section>
     <section class="blk">
       <div class="h2"><h2>I prossimi 30 giorni</h2><span class="leg"><span>entrano <b class="num" style="color:var(--ink)">${eur(entra, 0)}</b></span><span>escono <b class="num" style="color:var(--ink)">${eur(esce, 0)}</b></span></span></div>
@@ -5665,7 +5716,7 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
     if (!S.sez) S.sez = SEZ.some(s => s[0] === S.home) ? S.home : "pan";
     if (S.anno == null) S.anno = TODAY.getFullYear();
     const old = face.querySelector(".fscroll"), keep = old && !S.top ? old.scrollTop : 0; S.top = false;
-    const fsel = `<div class="cvsel fsel" style="${["pan", "ent", "tasse", "anni", "set", "prof"].includes(S.sez) ? "visibility:hidden" : ""}"><button class="cvbtn" aria-haspopup="menu" aria-label="Filtro: ${esc(filName())}">${S.dom !== "tutto" ? `<span class="dot" style="background:${DOM[S.dom].c}"></span>` : ""}${esc(filName())}${H.FIC}</button><div class="pmenu cvmenu" role="menu">${FIL().map(([k, l]) => `<span role="menuitem" tabindex="0" data-dom="${k}" class="${S.dom === k ? "on" : ""}">${k === "tutto" ? `<span class="dot fall"></span>` : `<span class="dot" style="background:${DOM[k].c}"></span>`}${esc(l)}</span>`).join("")}</div></div>`;
+    const fsel = `<div class="cvsel fsel" style="${SENZA_FILTRO.includes(S.sez) ? "visibility:hidden" : ""}"><button class="cvbtn" aria-haspopup="menu" aria-label="Filtro: ${esc(filName())}">${S.dom !== "tutto" ? `<span class="dot" style="background:${DOM[S.dom].c}"></span>` : ""}${esc(filName())}${H.FIC}</button><div class="pmenu cvmenu" role="menu">${FIL().map(([k, l]) => `<span role="menuitem" tabindex="0" data-dom="${k}" class="${S.dom === k ? "on" : ""}">${k === "tutto" ? `<span class="dot fall"></span>` : `<span class="dot" style="background:${DOM[k].c}"></span>`}${esc(l)}</span>`).join("")}</div></div>`;
     const nav = (k, n, ic, cls = "") => `<button class="nav ${cls} ${onSez(k) ? "on" : ""}" data-s="${k}"><span class="nci">${ic}</span><span class="nl">${n}</span></button>`;
     const tb = (k, n) => `<button class="${onSez(k) ? "on" : ""}" data-s="${k}">${IC[k]}${n}</button>`;
     const ps = prossimi(), fine = new Date(TODAY); fine.setDate(fine.getDate() + 29);
@@ -5855,7 +5906,10 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
     if (E.varia) r.tipo = "budget";
     else { r.tipo = r.ogni === 1 ? "fisso" : "rinnovo";
       // il giorno si salva solo se l'hai scelto: una spesa che aveva solo il mese non prende il primo del mese per sbaglio
-      if (E.data && (E.ytouched || E.id == null || !E.nod)) { const [y, mo, d] = E.data.split("-").map(Number); r.d = d; if (r.ogni !== 1) { r.m = mo; if (r.ogni > 12) r.y = y; } } }
+      if (E.data && (E.ytouched || E.id == null || !E.nod)) { const [y, mo, d] = E.data.split("-").map(Number);
+        // 14 dicembre 2026: se la data non l'hai toccata il giorno resta quello che era. La scheda mostra la prossima volta, già accorciata alla
+        // fine del mese (il 31 a febbraio diventa 28): salvando un'altra cosa, il 31 diventava 28 per sempre
+        r.d = E.ytouched || E.id == null ? d : r.d || d; if (r.ogni !== 1) { r.m = mo; if (r.ogni > 12) r.y = y; } } }
     if (E.id == null) R.push(r);
     persist(); chiudi(); render();
   }
@@ -5920,6 +5974,10 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
     get loaded() { return loaded; },
     avvisi,
     num,   // per la prova: node app/dev/prova-finanza.mjs
+    conti: {anno: y => { const d = annoDati(y); return {E: d.E, Sp: d.Sp, T: d.T, R: d.R, spe: d.spe}; }, peso: (mo, y) => pesoMese(mo, attive(), y), prossimo: mo => annoDi(mo), finora: (y, fino) => finora(y, fino), restaOggi,
+      prossimi: (days, sez, dom) => { const era = [S.sez, S.dom]; S.sez = sez || "spese"; S.dom = dom || "tutto";   // come da quella pagina con quel filtro; poi tutto torna com'era
+        try { return prossimi(days).map(x => `${x.r.id} ${x.dt.getDate()}/${x.dt.getMonth() + 1}${x.nod ? " senza giorno" : ""}`); } finally { [S.sez, S.dom] = era; } },
+      tasse12: () => prossTasse().map(x => ({t: x.t, y: x.dt.getFullYear(), m: x.dt.getMonth() + 1, c: x.c})), tra: d => traTxt(d), scadenze: y => scad(y).map(x => x.det)},   // anche questi
   };
 })();
 </script>
@@ -5929,7 +5987,11 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
    che su Android a volte succede all'avvio, l'app si ricarica da sola (al massimo due volte di fila, come chiudere e riaprire). Se non
    parte comunque, o se all'avvio qualcosa va storto, compare un messaggio con "Riprova" invece del nero */
 const KBOOT = {step: "avvio", at: Date.now(), t0: Date.now(), ok: false, err: "", en: (() => { try { return localStorage.getItem("kairos-lingua") === "en"; } catch (e) { return false; } })()};
-const kStep = s => { KBOOT.step = s; KBOOT.at = Date.now(); };
+/* 14 dicembre 2026 · il tempo passato sulla schermata del codice non conta. I 30 secondi del controllo qui sotto partivano dall'apertura
+   della pagina: chi ci metteva più di 30 secondi a scrivere il codice (16 cifre) o a scegliere come aprire la prossima volta, appena
+   entrato veniva rimandato al codice, due volte di fila, e alla terza l'app si apriva sotto «ci sta mettendo troppo». Ora contano da
+   quando lo sblocco è finito (t0 riparte uscendo dal passo «codice»); senza codice non cambia niente (app/dev/prova-minori.mjs) */
+const kStep = s => { if (KBOOT.step === "codice" && s !== "codice") KBOOT.t0 = Date.now(); KBOOT.step = s; KBOOT.at = Date.now(); };
 /* 8 dicembre 2026 · se all'avvio qualcosa va storto (di solito una pagina arrivata a metà mentre si pubblica una versione nuova) l'app
    si ricarica da sola una volta; se non basta, una schermata gentile con l'icona dell'app in cui si è (Kairos Goals o Kairos Calendar),
    «Kairos Goals si è aggiornato» e Ricarica. L'errore vero resta piccolo e tenue in fondo */
@@ -6050,7 +6112,9 @@ const showD = s => { if (!s) return s; const y = /^\d{4}-/.test(s);   // 13 dice
 const STG = KD.stagione || {nome: T("Stagione 1", "Season 1"), da: iso(TD.getDay() === 1 || TD.getDay() === 2 ? WEEK0 : addD(WEEK0, 7))};
 const SN = STG.durata || 12, S0 = fromIso(STG.da), S1 = addD(S0, SN * 7 - 1);
 const inSeason = d => d >= S0 && d <= S1;
-const seasonWeek = d => { const n = Math.floor((monday(d) - S0) / (7 * 864e5)) + 1; return n >= 1 && n <= SN ? n : 0; };
+/* 14 dicembre 2026: Math.round, non Math.floor. Da un lunedì all'altro, a cavallo dell'ora legale, passa un'ora in meno di sette giorni
+   interi: floor scendeva di uno, e dal 29 marzo 2027 la settimana di stagione era indietro di uno (app/dev/prova-minori.mjs) */
+const seasonWeek = d => { const n = Math.round((monday(d) - S0) / (7 * 864e5)) + 1; return n >= 1 && n <= SN ? n : 0; };
 const SEASON = {nome: STG.nome, da: ddMon(S0), a: ddMon(S1), settimana: seasonWeek(TD)};
 const STATI_OB = EN ? {in_linea:"On track", da_correggere:"Needs adjusting", fuori_strada:"Off track", raggiunto:"Reached", abbandonato:"Dropped"} : {in_linea:"In linea", da_correggere:"Da correggere", fuori_strada:"Fuori strada", raggiunto:"Raggiunto", abbandonato:"Abbandonato"};
 
@@ -6066,7 +6130,13 @@ KD.blocchi.forEach(b => { const d = fromIso(b.date), i = baseIdx(d), {date, ...r
 /* gli impegni di Google (GEV: tutti quelli letti, per data; gevents: gli stessi, con d = giorni da lunedì di questa settimana).
    6 dicembre 2026: prima gevents teneva solo questa settimana, e gli eventi degli altri giorni (la settimana dopo, che di domenica
    si vede già) non si aprivano al clic. Ora d può essere negativo o oltre 6: le viste di questa settimana filtrano comunque per d 0..6 */
-const GEV = (KGC.eventi || []).map(e => ({...e}));
+/* 14 dicembre 2026 · «Privato» arriva a Google e torna. Prima la visibilità scelta nella scheda (predefinita, pubblica, privata) non
+   partiva mai (gBody non la mandava), e quella di Google si leggeva con le sue parole (default, public, private), che la scheda non
+   conosce: un evento privato su Google qui diceva «Visibilità predefinita». visK porta alle parole della scheda (confidential per Google
+   è lo stesso di private), visG a quelle di Google; anche gli eventi tenuti nella copia di prima passano da visK (app/dev/prova-minori.mjs) */
+const visK = v => v === "private" || v === "confidential" || v === "privata" ? "privata" : v === "public" || v === "pubblica" ? "pubblica" : "predefinita";
+const visG = v => ({privata: "private", pubblica: "public"})[visK(v)] || "default";
+const GEV = (KGC.eventi || []).map(e => ({...e, vis: visK(e.vis)}));
 const dOff = d => Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - WEEK0) / 864e5);
 /* 7 dicembre 2026: gli eventi in cui sei solo invitato (li organizza un altro e non ti ha dato "gli invitati possono modificare").
    Google non prende da te titolo, orario, partecipanti: Kairos gli manda solo la tua risposta e occupato/libero.
@@ -6236,8 +6306,11 @@ const evStart = e => e.d != null ? addD(WEEK0, e.d) : fromIso(e.date);
 const longEv = e => !!e.allDay || (e.days || 1) > 1;
 const spanN = e => (e.days || 1) > 1 ? e.days : 1;
 /* 6 dicembre 2026: un evento già finito prende la classe "past" (nel tema chiaro è velato) */
+/* 14 dicembre 2026: l'ora si conta sull'orologio (giorno + minuti), non aggiungendo millisecondi alla mezzanotte: nei due giorni del
+   cambio dell'ora la somma sbagliava di un'ora (il 31 ottobre 2027 un evento 10 – 11 risultava passato dalle 10). Lo stesso per
+   promAtD e remAt più sotto (app/dev/prova-minori.mjs) */
 const evPast = e => { const st = evStart(e); if (!st || isNaN(st)) return false;
-  const end = e.allDay ? addD(st, spanN(e)) : new Date(st.getTime() + ((e.s || 0) + (e.dur || 0)) * 6e4); return end <= new Date(); };
+  const end = e.allDay ? addD(st, spanN(e)) : new Date(st.getFullYear(), st.getMonth(), st.getDate(), 0, (e.s || 0) + (e.dur || 0)); return end <= new Date(); };
 const dayOf = (e, d) => Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - evStart(e)) / 864e5) + 1;
 const covers = (e, d) => { const n = dayOf(e, d); return n >= 1 && n <= spanN(e); };
 const partLab = (e, d) => spanN(e) > 1 && d ? `<em class="adn">${dayOf(e, d)}${T(" di ", " of ")}${spanN(e)}</em>` : "";
@@ -6246,10 +6319,11 @@ function genEvents(d){ const k = dOff(d); return gevents.filter(e => e.d === k |
 function itemsOn(d){
   const i = baseIdx(d);
   if (i < 0) return [...genEvents(d).filter(e => okArea(e.acc) && !calHidden(calOfEvent(e)) && (e.me !== false || state.board === "tutto")).map(e => ({...e, g:true, c:calCol(calOfEvent(e)), ad:longEv(e), ev:e, gi:gevents.indexOf(e), n:dayOf(e, d), of:spanN(e)})),
-    ...FUT.filter(f => f.date === key(d) && A(f.a) && okArea(areaOf(A(f.a)))).map(f => ({s:f.s, dur:f.dur, t:A(f.a).t, g:false, area:areaOf(A(f.a)), stato:A(f.a).stato, c:calCol(calOfAction(A(f.a)))}))].sort((x, y) => x.s - y.s);
-  return [...gevents.filter(e => e.d === i && !longEv(e) && okArea(e.acc)).map(e => ({s:e.s, dur:e.dur, t:e.t, g:true, acc:e.acc, c:calCol(calOfEvent(e)), ad:false, gi:gevents.indexOf(e)})),
+    ...FUT.filter(f => f.date === key(d) && A(f.a) && okArea(areaOf(A(f.a))) && !calHidden(calOfAction(A(f.a)))).map(f => ({s:f.s, dur:f.dur, t:A(f.a).t, g:false, area:areaOf(A(f.a)), stato:A(f.a).stato, c:calCol(calOfAction(A(f.a)))}))].sort((x, y) => x.s - y.s);
+  // 14 dicembre 2026: anche nei giorni di questa settimana un calendario nascosto è nascosto, e gli eventi «senza di te» si vedono solo con la bacheca su «tutto», come nelle altre settimane e nella griglia
+  return [...gevents.filter(e => e.d === i && !longEv(e) && okArea(e.acc) && !calHidden(calOfEvent(e)) && (e.me !== false || state.board === "tutto")).map(e => ({s:e.s, dur:e.dur, t:e.t, g:true, acc:e.acc, c:calCol(calOfEvent(e)), ad:false, gi:gevents.indexOf(e)})),
     ...adFor(d).map(e => ({s:0, dur:0, t:e.t, g:true, acc:e.acc, c:calCol(calOfEvent(e)), ad:true, ev:e, gi:gevents.indexOf(e), n:dayOf(e, d), of:spanN(e)})),
-    ...blocks.filter(b => b.d === i && A(b.a) && okArea(areaOf(A(b.a)))).map(b => ({s:b.s, dur:b.dur, t:A(b.a).t, g:false, area:areaOf(A(b.a)), stato:A(b.a).stato, c:calCol(calOfAction(A(b.a)))}))].sort((x, y) => x.s - y.s);
+    ...blocks.filter(b => b.d === i && A(b.a) && okArea(areaOf(A(b.a))) && !calHidden(calOfAction(A(b.a)))).map(b => ({s:b.s, dur:b.dur, t:A(b.a).t, g:false, area:areaOf(A(b.a)), stato:A(b.a).stato, c:calCol(calOfAction(A(b.a)))}))].sort((x, y) => x.s - y.s);
 }
 const syncDay = () => { const i = baseIdx(state.anchor); if (i >= 0) state.day = i; };
 
@@ -6405,7 +6479,9 @@ function whenPicker(a, el, row, dayI = 0){
     m.querySelectorAll("[data-wt]").forEach(b => b.onclick = ev => { ev.stopPropagation(); const s0 = +b.dataset.wt, d = days[dayI], i = baseIdx(d);
       menuClose(() => {
         if (row) FX.volo = {id: a.id, rect: row.getBoundingClientRect(), copia: row.cloneNode(true)};
-        if (i >= 0) schedule(a, i, s0); else { FUT.push({a: a.id, date: key(d), s: s0, dur: a.dur}); a.stato = "pianificata"; }
+        if (i >= 0) schedule(a, i, s0);
+        else { if (a.stato === "da_ripianificare") blocks = blocks.filter(b => b.a !== a.id);   // 14 dicembre 2026: il blocco saltato se ne va anche ripianificando in un'altra settimana (come in schedule): prima restava, e l'azione aveva due blocchi
+          FUT.push({a: a.id, date: key(d), s: s0, dur: a.dur}); a.stato = "pianificata"; }
         toast(`${a.t} · ${EN && dayI > 1 ? dl(d, dayI) : dl(d, dayI).toLowerCase()}${T(" alle ", " at ")}${hhmm(s0)}`); }); });
   };
   menuOpen(el, "when:" + a.id, html(), bind);
@@ -6929,14 +7005,14 @@ function timeline(d, H, opts={}){
   const pr = reminders.filter(p => promOpen(p) && okArea(p.area || "P") && promOn(p, dt)).map(p => kp(p, promMin(p), promAtD(p, dt) < Date.now() && sameD(dt, promDay(p)) ? "late" : "")).join("")
     + reminders.filter(p => okArea(p.area || "P")).flatMap(p => (p.fatti || []).filter(f => f.due === iso(dt)).map(f => kp(p, f.time, "fatto"))).join("");
   const hrs = opts.labels ? Array.from({length:END-START},(_,i) => `<div class="hr" style="top:${i*H}px"><span>${hhL((START+i)*60)}</span></div>`).join("") : "";
-  const fut = d >= 0 && d < 7 ? "" : FUT.filter(f => f.date === key(dt) && A(f.a)).map(f => { const a = A(f.a), c = calOfAction(a);
+  const fut = d >= 0 && d < 7 ? "" : FUT.filter(f => f.date === key(dt) && A(f.a) && !calHidden(calOfAction(A(f.a)))).map(f => { const a = A(f.a), c = calOfAction(a);
     return `<div class="ev k cc pianificata" data-fam="${calFam(c)}" style="top:${(f.s-START*60)/60*H + 1}px;height:${Math.max(EVMIN, f.dur/60*H-1)}px;--c:${calCol(c)}">${evIn(emo(a) + esc(a.t), f.s, f.dur, Math.max(EVMIN, f.dur/60*H-1))}</div>`; }).join("");
   const now = d === TODAY ? `<div class="now" style="top:${(NOW_MIN-START*60)/60*H}px"></div>${opts.labels && NOWL.v === "notion" ? `<span class="nowp nowpd" style="top:${(NOW_MIN-START*60)/60*H}px">${hhmm(NOW_MIN)}</span>` : ""}` : "";
   let hint = "";
   if (opts.hint && d === TODAY && ![...blocks, ...gevents].some(x => x.d === d && x.s < 18.5*60 && x.s + x.dur > 17*60))
     hint = `<div class="hint" style="top:${(17*60-START*60)/60*H}px;height:${1.5*H-2}px">${T("Libero 17:00 – 18:30 · trascina qui", `Free ${hhmm(17*60)} – ${hhmm(18.5*60)} · drag here`)}</div>`;
   const dr = state.evDraft, ghost = dr && dr.ref == null && dr.d === d && state.face === "cal"
-    ? `<div class="ev cc nev ${dr.allDay ? "" : "nmov"}" title="${dr.allDay ? "" : T("Trascina per spostarlo", "Drag to move it")}" data-fam="${calFam(dr.cal)}" style="top:${dr.allDay ? 0 : (dr.s-START*60)/60*H}px;height:${dr.allDay ? 18 : Math.min(dr.dur, TL1*60 - dr.s)/60*H-1}px;--c:${calCol(dr.cal)}"><div class="n">${emo(dr)}${esc(dr.t || T("Nuovo evento", "New event"))}</div>${dr.allDay ? "" : `<div class="tm">${hhmm(dr.s)} – ${hhmm(dr.s+dr.dur)}</div>`}</div>` : "";
+    ? `<div class="ev cc nev ${dr.allDay ? "" : "nmov"}" title="${dr.allDay ? "" : T("Trascina per spostarlo", "Drag to move it")}" data-fam="${calFam(dr.cal)}" style="top:${dr.allDay ? 0 : (dr.s-START*60)/60*H}px;height:${dr.allDay ? 18 : Math.min(dr.dur, TL1*60 - dr.s)/60*H-1}px;--c:${calCol(dr.cal)}"><div class="n">${emo(dr)}${esc(dr.t || T("Nuovo evento", "New event"))}</div>${dr.allDay ? "" : `<div class="tm">${hhmm(dr.s)} – ${hhmm((dr.s+dr.dur) % 1440)}</div>`}</div>` : "";
   return `<div class="tl ${opts.cls||""}" data-d="${d}" data-h="${H}" style="height:${(END-START)*H}px">${bandsFor(wdOf(d), H)}${hrs}${ev}${kb}${fut}${pr}${ghost}${now}${hint}</div>`;
 }
 /* 3 dicembre 2026: i giorni continuano di lato (una settimana prima, quattro dopo) e col trackpad scorrono liberi;
@@ -7019,7 +7095,7 @@ function schedOn(d){
     ? gevents.filter(e => e.d === i && !longEv(e) && okArea(e.acc) && !calHidden(calOfEvent(e)) && (e.me !== false || state.board === "tutto")).map(e => ({s:e.s, dur:e.dur, t:e.t, e, gi:gevents.indexOf(e), c:calOfEvent(e), ghost:e.me === false}))
     : genEvents(d).filter(e => !longEv(e) && okArea(e.acc) && !calHidden(calOfEvent(e))).map(e => ({s:e.s, dur:e.dur, t:e.t, e, c:calOfEvent(e)}));
   const kb = i >= 0 ? blocks.filter(b => b.d === i && okArea(areaOf(A(b.a))) && !calHidden(calOfAction(A(b.a)))).map(b => ({s:b.s, dur:b.dur, t:A(b.a).t, e:A(b.a), c:calOfAction(A(b.a)), k:true})) : [];
-  const fut = FUT.filter(f => f.date === key(d)).map(f => ({s:f.s, dur:f.dur, t:A(f.a).t, e:A(f.a), c:calOfAction(A(f.a)), k:true}));
+  const fut = FUT.filter(f => f.date === key(d) && A(f.a) && !calHidden(calOfAction(A(f.a)))).map(f => ({s:f.s, dur:f.dur, t:A(f.a).t, e:A(f.a), c:calOfAction(A(f.a)), k:true}));
   return {ad, list:[...ev, ...kb, ...fut].sort((x, y) => x.s - y.s)};
 }
 const schCard = x => `<div class="sev ${x.ad ? "ad" : ""} ${x.k ? "kb" : ""} ${x.ghost ? "ghost" : x.e ? evSt(x.e) : ""}" ${x.gi != null && x.gi >= 0 ? `data-gi="${x.gi}"` : ""} data-fam="${calFam(x.c)}" style="--c:${calCol(x.c)}"><b>${emo(x.e)}${esc(x.t)}${x.part || ""}</b>${x.ad ? "" : `<small>${hhmm(x.s)} – ${hhmm(x.s + x.dur)}</small>`}${tfold(x.e)}</div>`;
@@ -7135,7 +7211,7 @@ function calPhoneDay(){
     return `<button data-cd2="${key(d)}" class="${sameD(d,state.anchor)?"on":""} ${sameD(d,TD)?"today":""}">${GG[i][0]}<b>${d.getDate()}</b><i>${itemsOn(d).filter(x => !x.g).slice(0,3).map(x => `<span style="background:${x.stato==="da_ripianificare"?"var(--warn)":areaColor(x.area)}"></span>`).join("")}</i></button>`; }).join("")}</div>
     ${adRow([state.anchor], "1fr", false)}<div class="tlwrap" id="ptl">${timelineFor(state.anchor, PH_H, {labels:true})}</div></div>`;   // 5 dicembre 2026: senza "Libero … trascina qui"
 }
-const hhs = m => m % 60 ? hhmm(m).replace(/^0/, "") : String(Math.floor(m / 60));   // ora breve: "9", "10:30"
+const hhs = m => m % 60 ? hhmm(m).replace(/^0/, "") : ORE.v === "12" ? hhL(m) : String(Math.floor(m / 60));   // ora breve: "9", "10:30"
 function calMonth(){
   const a = state.anchor, y = a.getFullYear(), mo = a.getMonth();
   const start = monday(new Date(y, mo, 1)), lastMon = monday(new Date(y, mo+1, 0));
@@ -7393,12 +7469,12 @@ function renderCalFace(){
         jan = yg.querySelector(`[data-cm="${state.yrFor}-0"]`); yg.scrollTop = cur ? Math.max(0, topOf(cur) - 6) : jan ? Math.max(0, topOf(jan) - 6) : 0; } else yg.scrollTop = state.yrY;
     const h1 = $(".capp .top h1");
     const head = () => { const top = [...yg.querySelectorAll(".ym")].find(m => topOf(m) + m.offsetHeight > yg.scrollTop + 8); if (top && h1) h1.textContent = top.dataset.cm.split("-")[0]; };
-    const bindYm = () => yg.querySelectorAll("[data-cm]").forEach(b => b.onclick = () => { const [yy, mm] = b.dataset.cm.split("-").map(Number); state.anchor = new Date(yy, mm, 1); state.calView = "mese"; render(); });
+    const bindYm = () => yg.querySelectorAll("[data-cm]").forEach(b => b.onclick = () => { const [yy, mm] = b.dataset.cm.split("-").map(Number); state.anchor = new Date(yy, mm, 1); syncDay(); state.calView = "mese"; render(); });
     const more = () => { if (yg.scrollTop + yg.clientHeight > yg.scrollHeight - 700) { state.yrTo++; yg.insertAdjacentHTML("beforeend", yearBlock(state.yrTo, true)); bindYm(); }
       if (yg.scrollTop < 700) { const h0 = yg.scrollHeight, st = yg.scrollTop; state.yrFrom--;   // l'anno prima, sopra: la vista resta dov'era
         yg.insertAdjacentHTML("afterbegin", `${yearMonths(state.yrFrom)}<div class="yhd">${state.yrFrom + 1}</div>`); bindYm(); yg.scrollTop = st + (yg.scrollHeight - h0); state.yrY = yg.scrollTop; } };
     head(); more(); yg.onscroll = () => { state.yrY = yg.scrollTop; head(); more(); }; } }
-  $$("[data-cm]").forEach(b => b.onclick = () => { const [yy, mm] = b.dataset.cm.split("-").map(Number); state.anchor = new Date(yy, mm, 1); state.calView = "mese"; render(); });
+  $$("[data-cm]").forEach(b => b.onclick = () => { const [yy, mm] = b.dataset.cm.split("-").map(Number); state.anchor = new Date(yy, mm, 1); syncDay(); state.calView = "mese"; render(); });
   if (state.sel != null) renderSel();
   bindCreate();
   if (state.evDraft) renderEvEditor();
@@ -8331,7 +8407,7 @@ function freeSlot(a, d){
 const slotsFor = a => [0,1,2,3,4,5,6].filter(d => d >= TODAY).map(d => { const r = freeSlot(a, d); return r ? {d, ...r} : null; }).filter(Boolean);
 const dueIn = a => { if (!a.due) return T("senza scadenza", "no deadline"); const n = Math.round((dueDate(a.due) - TD) / 864e5); return n > 1 ? T(`scade tra ${n} giorni`, `due in ${n} days`) : n === 1 ? T("scade domani", "due tomorrow") : n === 0 ? T("scade oggi", "due today") : T("scaduta", "overdue"); };
 const whenTxt = (d, s) => `${d === TODAY ? T("oggi", "today") : EN ? DAYS[d][0] : DAYS[d][0].toLowerCase()} ${hhmm(s)}`;
-const dueTxt = (a, d) => { if (!a.due) return T("senza scadenza", "no deadline"); const n = Math.round((dueDate(a.due) - addD(WEEK0, d)) / 864e5); return n > 1 ? T(`${n} giorni prima della scadenza`, `${n} days before the deadline`) : n === 1 ? T("il giorno prima della scadenza", "the day before the deadline") : n === 0 ? T("il giorno della scadenza", "on the deadline") : T(`scadeva ${esc(a.due)}`, `was due ${showD(a.due)}`); };
+const dueTxt = (a, d) => { if (!a.due) return T("senza scadenza", "no deadline"); const n = Math.round((dueDate(a.due) - addD(WEEK0, d)) / 864e5); return n > 1 ? T(`${n} giorni prima della scadenza`, `${n} days before the deadline`) : n === 1 ? T("il giorno prima della scadenza", "the day before the deadline") : n === 0 ? T("il giorno della scadenza", "on the deadline") : T(`scadeva ${showD(a.due)}`, `was due ${showD(a.due)}`); };
 const propRow = (key, list) => { const i = Math.min(state.propSel[key] || 0, list.length - 1), p = list[i];
   return `<span class="gprop" data-prop="${key}"><span class="ring"></span><span class="x"><span class="pick" data-pick="${key}" data-acts="${list.map(q => q.a.id).join(",")}">${esc(p.a.t)}<svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="flex:none;opacity:.7"><path d="M2 3.5l3 3 3-3"/></svg></span><small>${dueIn(p.a)}</small></span>
     <span class="chipgo" data-slot="${key}" data-a="${p.a.id}" title="${T("Scegli quando", "Choose when")}">${I.calIn}${T("Metti in calendario", "Add to calendar")}</span></span>`; };
@@ -8387,7 +8463,10 @@ document.addEventListener("contextmenu", e => {
     const ed = m.querySelector("[data-stedit]"); if (ed) ed.onclick = ev => { ev.stopPropagation(); menuClose(() => openEdit(a.id)); };
     m.querySelectorAll("[data-stpick]").forEach(it => it.onclick = ev => { ev.stopPropagation(); const k = it.dataset.stpick;
       if (k === "in_attesa") { a.stato = k; state.stWait = a.id; m.innerHTML = html(); bind(m); m.querySelector("#stw")?.focus(); return; }
-      a.stato = k; if (k !== "in_attesa") delete a.nota; state.stWait = null; K.suono.scelta(1, 1.3); menuClose(() => render()); });
+      // 14 dicembre 2026: come «Modifica». «Fatta» segna anche il giorno (per l'Archivio di Scadenze) e chiude il traguardo se era l'ultima;
+      // «Scartata» toglie i blocchi dal calendario. Prima il menu cambiava solo la parola
+      if (k === "fatta") { if (a.stato !== "fatta") fattaAzione(a); } else if (k === "scartata") { unschedule(a); a.stato = k; } else a.stato = k;
+      if (k !== "in_attesa") delete a.nota; state.stWait = null; K.suono.scelta(1, 1.3); menuClose(() => render()); });
     const w = m.querySelector("#stw"), ok = m.querySelector("#stwok");
     const done = () => { a.nota = w.value.trim() || undefined; state.stWait = null; K.suono.premi(); menuClose(() => render()); };
     if (w) w.onkeydown = ev => { if (ev.key === "Enter") done(); };
@@ -8463,7 +8542,7 @@ function consegne(list){
   const rows = list.slice().sort((u, v) => pD(u.a) - pD(v.a)).map(m => {
     const a = pD(m.da), b = addD(pD(m.a), 1), l = x(a), r = x(b), clipped = a < t0, sq = a <= t0;
     const st = m.stato === "da_correggere" ? "w" : m.stato === "fuori_strada" ? "r" : "";
-    return `<div class="rr" data-g="${m.id}" data-ar="${m.area}"><span class="rn">${esc(m.breve || m.titolo)}</span><span class="rt">${sq ? "" : `<span class="rstart" style="left:${l}%"></span>`}<span class="rb ${sq ? "cl" : ""}" style="left:${l}%;width:${r - l}%">${clipped ? `<span class="rbl">${T(`dal ${esc(m.da)}`, `from ${showD(m.da)}`)}</span>` : ""}<span class="done" style="width:${Math.max(0, Math.min(100, (x(TD) - l) / Math.max(1, r - l) * 100))}%"></span></span><span class="rd ${st}" style="left:${r}%"></span><span class="rdl" style="left:${r}%">${showD(m.a)}</span></span></div>`;
+    return `<div class="rr" data-g="${m.id}" data-ar="${m.area}"><span class="rn">${esc(m.breve || m.titolo)}</span><span class="rt">${sq ? "" : `<span class="rstart" style="left:${l}%"></span>`}<span class="rb ${sq ? "cl" : ""}" style="left:${l}%;width:${r - l}%">${clipped ? `<span class="rbl">${T(`dal ${showD(m.da)}`, `from ${showD(m.da)}`)}</span>` : ""}<span class="done" style="width:${Math.max(0, Math.min(100, (x(TD) - l) / Math.max(1, r - l) * 100))}%"></span></span><span class="rd ${st}" style="left:${r}%"></span><span class="rdl" style="left:${r}%">${showD(m.a)}</span></span></div>`;
   }).join("");
   return `<div class="cons2w"><div class="cons2" style="--rows:${list.length}"><div class="ch"><span class="rn">${T("Consegne", "Due dates")}</span><span class="rt">${head}</span></div>${rows}<span class="tnow" style="left:calc(var(--nw) + (100% - var(--nw) - 56px) * ${x(TD) / 100})"></span></div></div>`;
 }
@@ -8497,7 +8576,7 @@ function renderGoals(){
   const tab = state.gtab, inArea = ar => sola.filter(m => m.area === ar);
   const projBody = ["L","P"].filter(okArea).map(ar => inArea(ar).length ? rowWrap(ar, inArea(ar).length, inArea(ar).length === 1 ? T("progetto", "project") : T("progetti", "projects"), inArea(ar).map(msCard).join("")) : "").join("");
   $("#main").innerHTML = `
-    <header class="top"><h1>${tab === "progetti" ? T("Progetti", "Projects") : T("Obiettivi", "Goals")}</h1>${tab === "progetti" ? hmeta(`${sola.length} ${T("in corso", "in progress")}`, `${clients.length} ${clients.length === 1 ? T("clienti", "client") : T("clienti", "clients")}`) : hmeta(`${active.filter(g => g.stato !== "raggiunto").length} ${T("in corso", "in progress")}`, `${ore(minsOf(a => { const g = goalOf(a); return !!g && okArea(g.area); }) / 60)} ${T("h in calendario questa settimana", "h on the calendar this week")}`)}
+    <header class="top"><h1>${tab === "progetti" ? T("Progetti", "Projects") : T("Obiettivi", "Goals")}</h1>${tab === "progetti" ? hmeta(`${sola.length} ${T("in corso", "in progress")}`, `${clients.length} ${clients.length === 1 ? T("cliente", "client") : T("clienti", "clients")}`) : hmeta(`${active.filter(g => g.stato !== "raggiunto").length} ${T("in corso", "in progress")}`, `${ore(minsOf(a => { const g = goalOf(a); return !!g && okArea(g.area); }) / 60)} ${T("h in calendario questa settimana", "h on the calendar this week")}`)}
       <span class="sp"></span>${pills()}</header>
     <div class="scroll"><div class="gwrap">
       ${tab === "obiettivi" ? `
@@ -8554,7 +8633,9 @@ function guardForm(fn){ if (formOpen() && formDirty()) { state.confirm = fn; ren
 const closePanel = () => panelOut(() => { state.gopen = false; state.addTo = null; render(); });
 const CALS = {L: [BASE.L], P: [BASE.P], ...(PERS.perArea || {})};   // i calendari che un obiettivo può scegliere, per area
 const newGoalDefaults = () => { const area = state.filter === "P" ? "P" : "L"; return {area, titolo:"", mis:"traguardi", num:"", unita:"", perche:"", cal:CALS[area][0], ms:[{t:"", a:""}]}; };
-const fmtD = v => { if (!v) return ""; const [y, m, d] = v.split("-").map(Number); return `${d} ${MS3_IT[m-1]}`; };
+// 14 dicembre 2026: una data lontana tiene l'anno (promKey), come nel «+» dal 13 dicembre. Prima la consegna di un progetto, la fine di una
+// fase o di un traguardo scelta a più di sei mesi si salvava «20 giu» e si rileggeva come il 20 giugno passato
+const fmtD = v => v ? promKey(fromIso(v)) : "";
 function renderNewGoal(){
   const n = state.newGoal;
   const seg = (key, opts) => `<div class="tabs seg">${opts.map(([k, l]) => `<button data-nk="${key}" data-nv="${k}" class="${n[key]===k?"on":""}">${l}</button>`).join("")}</div>`;
@@ -8573,7 +8654,7 @@ function renderNewGoal(){
     <div class="row al"><span class="lab">${T("Perché", "Why")}</span><textarea class="fi" id="np" rows="2" placeholder="${T("Perché conta, in una riga", "Why it matters, in one line")}">${esc(n.perche)}</textarea></div>
     <div class="row"><span class="lab">${T("Blocchi in", "Blocks in")}</span><select class="fi" id="nc">${CALS[n.area].map(c => `<option ${c===n.cal?"selected":""}>${esc(c)}</option>`).join("")}</select></div>
     <div class="sect" style="margin-top:24px">${T("Primi traguardi", "First milestones")}</div>
-    <p class="hint2" style="margin-top:-4px">${T(`Mancano ${12-SEASON.settimana} settimane alla fine della stagione: dividile in 2 – 4 traguardi da 1 – 4 settimane. Le azioni le aggiungi dopo, dal dettaglio o dal Piano.`, `${12-SEASON.settimana} week${12-SEASON.settimana === 1 ? "" : "s"} left until the end of the season: split them into 2 – 4 milestones of 1 – 4 weeks each. You add the actions later, from the details or from the Plan.`)}</p>
+    <p class="hint2" style="margin-top:-4px">${T(`${SN-SEASON.settimana === 1 ? "Manca 1 settimana" : `Mancano ${SN-SEASON.settimana} settimane`} alla fine della stagione: dividile in 2 – 4 traguardi da 1 – 4 settimane. Le azioni le aggiungi dopo, dal dettaglio o dal Piano.`, `${SN-SEASON.settimana} week${SN-SEASON.settimana === 1 ? "" : "s"} left until the end of the season: split them into 2 – 4 milestones of 1 – 4 weeks each. You add the actions later, from the details or from the Plan.`)}</p>
     <div>${n.ms.map((m, i) => `<div class="msr"><span class="node"></span><input class="fi" data-mt="${i}" placeholder="${T("Traguardo", "Milestone")} ${i+1}" value="${esc(m.t)}"><input class="fi dt" type="date" data-ma="${i}" min="${iso(TD)}" max="${iso(S1)}" value="${esc(m.a)}">${n.ms.length > 1 ? `<button class="ibtn" data-mx="${i}" title="${T("Togli", "Remove")}">${I.x}</button>` : ""}</div>`).join("")}</div>
     <div class="msr gh"><span class="node"></span><button class="gbtn" id="nadd">${T("Un altro traguardo", "Another milestone")}</button></div>
   </div>
@@ -8758,7 +8839,7 @@ function projDash(m, page){
     <div class="crumb"><button class="bk" data-pclose>‹ ${T("Progetti", "Projects")}</button><span class="sp"></span>${page ? state.projDay ? "" : `<button class="ibtn desk ${state.projDay?"on":""}" id="trp" title="${T("La giornata, per trascinare le azioni nel calendario", "The day, to drag actions into the calendar")}">${PANEL(false, state.projDay)}</button>` : `<button class="ibtn" data-pclose title="${T("Chiudi", "Close")}">${I.x}</button>`}</div>
     <div class="pdh"><div class="pdt"><h2>${esc(m.titolo)}</h2>${stPill(m.stato) || `<span class="st in_linea"><i></i>${T("In linea", "On track")}</span>`}</div>
       <div class="pdm">${cl ? `<button class="cl" data-cl="${cl.id}">${esc(cl.nome)}</button> ·` : `${AREA[m.area]} ·`} ${T("dal", "from")} ${showD(m.da)} · ${T("consegna", "due")} <b>${showD(m.a)}</b>${m.cal ? ` · ${T("blocchi in", "blocks in")} <b>${esc(m.cal)}</b>` : ""}</div></div>
-    <div class="kpis"><div><b>${done}/${as.length}</b><span>${T("azioni fatte", "actions done")}</span></div><div><b>${ore(doneH)} h</b><span>${T("fatte finora", "done so far")}</span></div><div><b>${ore(weekH)} h</b><span>${T("nel calendario questa settimana", "in the calendar this week")}</span></div><div class="${days != null && days <= 14 ? "warnk" : ""}"><b>${days == null ? "—" : days + T(" giorni", days === 1 ? " day" : " days")}</b><span>${T("alla consegna", "until due")}</span></div></div>
+    <div class="kpis"><div><b>${done}/${as.length}</b><span>${T("azioni fatte", "actions done")}</span></div><div><b>${ore(doneH)} h</b><span>${T("fatte finora", "done so far")}</span></div><div><b>${ore(weekH)} h</b><span>${T("nel calendario questa settimana", "in the calendar this week")}</span></div><div class="${days != null && days <= 14 ? "warnk" : ""}"><b>${days == null ? "—" : days + T(days === 1 ? " giorno" : " giorni", days === 1 ? " day" : " days")}</b><span>${T("alla consegna", "until due")}</span></div></div>
     <div class="pgrid">
       <section class="pcard"><div class="sect">Roadmap</div>${road}</section>
       <section class="pcard pside">${cl ? `<div class="ph">${T("Cliente", "Client")}</div><div class="cn">${esc(cl.nome)}</div><div class="cr">${T("Referente", "Contact")}: ${esc(cl.referente)}</div><button class="cl" data-cl="${cl.id}">${T("Apri il cliente", "Open client")}</button><hr>` : ""}<div class="ph">${T("Note", "Notes")}</div><textarea id="pnote" placeholder="${T("Accordi, materiali, cose da ricordare", "Agreements, materials, things to remember")}">${esc(m.note || "")}</textarea></section>
@@ -8817,7 +8898,7 @@ function addMs(g){
 }
 const msLabel = m => m.futuro ? `<span class="st" style="color:var(--faint)">${T("Prossimo", "Next")}</span>` : st(m.stato, STATI_OB);
 const pD = pDay;
-const SPAN = 84, hpos = d => Math.max(0, Math.min(100, (d - S0) / 864e5 / SPAN * 100));
+const SPAN = SN * 7, hpos = d => Math.max(0, Math.min(100, (d - S0) / 864e5 / SPAN * 100));
 function hTimeline(g, ms, curId, selId){
   const items = ms.map(m => ({m, s: pD(m.da) || S0, e: addD(pD(m.a) || S1, 1)})).sort((x, y) => x.s - y.s);
   const lanes = []; items.forEach(it => { let l = lanes.findIndex(end => end <= it.s); if (l < 0) { l = lanes.length; lanes.push(it.e); } else lanes[l] = it.e; it.l = l; });
@@ -9080,7 +9161,7 @@ function remAt(a){
   if (!a.rem || !a.due) return null; const d = dueDate(a.due); if (!d) return null;
   if (a.rem.startsWith("d")) { const x = addD(d, -(+a.rem.slice(1) || 0)); x.setHours(9, 0, 0, 0); return x.getTime(); }
   if (a.time == null) return null;
-  const x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime() + (a.time - (+a.rem || 0)) * 60e3;
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, a.time - (+a.rem || 0)).getTime();   // sull'orologio: vedi evPast (14 dicembre 2026)
 }
 /* al Worker vanno, solo quando cambiano: le azioni da ripianificare (avviso delle 17) e i promemoria dei prossimi 60 giorni */
 function pushStato(){
@@ -9318,9 +9399,9 @@ function renderHome(){
     <p class="hdate">${esc(SEASON.nome)} · ${T(`settimana ${seasonWeek(TD)} di ${SN}`, `week ${seasonWeek(TD)} of ${SN}`)}</p>
     ${rip ? `<button class="hrow alert" data-s="ripianifica"><span class="hic">${I.calIn}</span><span class="hl"><b>${T("Da ripianificare", "To reschedule")}</b><small>${rip} ${rip === 1 ? T("azione saltata", "missed action") : T("azioni saltate", "missed actions")}</small></span>${ICO("chev", 16, 2)}</button>` : ""}
     <div class="hgrp">
-      ${row("piano", I.board, T("Piano", "Plan"), T(`${wk} azioni questa settimana`, `${wk} ${wk === 1 ? "action" : "actions"} this week`))}
+      ${row("piano", I.board, T("Piano", "Plan"), T(`${wk} ${wk === 1 ? "azione" : "azioni"} questa settimana`, `${wk} ${wk === 1 ? "action" : "actions"} this week`))}
       ${row("obiettivi", I.target, T("Obiettivi", "Goals"), `${goals.filter(g => g.stato !== "abbandonato" && okArea(g.area)).length} ${T("in corso", "in progress")}`)}
-      ${row("progetti", I.folder, T("Progetti", "Projects"), `${milestones.filter(m => !m.goal && m.da && okArea(m.area)).length} ${T("in corso", "in progress")} · ${clients.length} ${T("clienti", clients.length === 1 ? "client" : "clients")}`)}
+      ${row("progetti", I.folder, T("Progetti", "Projects"), `${milestones.filter(m => !m.goal && m.da && okArea(m.area)).length} ${T("in corso", "in progress")} · ${clients.length} ${T(clients.length === 1 ? "cliente" : "clienti", clients.length === 1 ? "client" : "clients")}`)}
       ${row("azioni", I.list, T("Azioni", "Actions"), `${actions.filter(a => OPEN.includes(a.stato) && okArea(areaOf(a))).length} ${T("da mettere in calendario", "to schedule")}`)}
       ${row("revisione", I.review, T("Revisione", "Review"), T("la sera e la domenica", "evenings and Sundays"))}
     </div>
@@ -9334,7 +9415,7 @@ function renderDue(){
   // 9 dicembre 2026: anche i promemoria, mescolati alle azioni per ora; quelli passati e non spuntati stanno tra le scadute
   const PX = promList().map(p => ({late: promLate(p), day: promDay(p), at: promAt(p), html: promRow(p)}));
   PX.forEach(x => x.days = Math.round((x.day - TD) / 864e5));
-  const L = dueList(), grp = [[T("Scadute", "Overdue"), a => dueDays(a) < 0, x => x.late], [T("Oggi", "Today"), a => dueDays(a) === 0, x => !x.late && x.days === 0], [T("Domani", "Tomorrow"), a => dueDays(a) === 1, x => !x.late && x.days === 1], [T("Questa settimana", "This week"), a => dueDays(a) > 1 && dueDate(a.due) <= addD(WEEK0, 6), x => !x.late && x.days > 1 && x.day <= addD(WEEK0, 6)], [T("Più avanti", "Later"), a => dueDate(a.due) > addD(WEEK0, 6), x => !x.late && x.day > addD(WEEK0, 6)]];
+  const L = dueList(), grp = [[T("Scadute", "Overdue"), a => dueDays(a) < 0, x => x.late], [T("Oggi", "Today"), a => dueDays(a) === 0, x => !x.late && x.days === 0], [T("Domani", "Tomorrow"), a => dueDays(a) === 1, x => !x.late && x.days === 1], [T("Questa settimana", "This week"), a => dueDays(a) > 1 && dueDate(a.due) <= addD(WEEK0, 6), x => !x.late && x.days > 1 && x.day <= addD(WEEK0, 6)], [T("Più avanti", "Later"), a => dueDays(a) > 1 && dueDate(a.due) > addD(WEEK0, 6), x => !x.late && x.days > 1 && x.day > addD(WEEK0, 6)]];   // 14 dicembre 2026: di domenica quello che scade domani (lunedì) stava anche qui
   const inGrp = (fa, fp) => [...L.filter(fa).map(a => [dueDate(a.due).getTime() + (a.time || 0) * 60e3, row(a), 1]), ...PX.filter(fp).map(x => [x.at, x.html, x.fatto ? 0 : 1])].sort((x, y) => x[0] - y[0]);
   const lbl = a => { const n = dueDays(a), d = dueDate(a.due); return n < 0 ? (EN ? `${-n} ${-n === 1 ? "day" : "days"} overdue` : `scaduta ${-n === 1 ? "ieri" : `da ${-n} giorni`}`) : n === 0 ? T("oggi", "today") : n === 1 ? T("domani", "tomorrow") : `${GD3[d.getDay()]} ${d.getDate()}`; };
   const row = a => { const [ar, link] = linkOf(a);
@@ -9609,6 +9690,7 @@ function renderQuickAdd(){
         time: q.due && q.time != null ? q.time : undefined, rem: q.due && q.rem ? q.rem : undefined, rip: q.due && q.rep ? repFromKey(q.rep, dueDate(q.due)) : undefined});
       state.qadd = null; render(); sorrisoMini(T("Aggiunta", "Added"), q.t.trim()); return; }
     if (q.type === "traguardo") {
+      if (!goals.some(g => g.id === q.goal && g.stato !== "abbandonato")) return;   // 14 dicembre 2026: senza un obiettivo a cui legarlo non nasce niente (prima un traguardo fantasma, e un errore)
       milestones.push({id: "t" + (++uid), goal: q.goal, titolo: q.t.trim(), breve: q.t.trim(), da: todayStr(0), a: q.due, stato: "in_linea", futuro: true});
       state.qadd = null; render(); sorrisoMini(T("Traguardo aggiunto", "Milestone added"), G(q.goal).breve); return; }
     // obiettivo e progetto: lo stesso oggetto che crea il modulo completo
@@ -9641,7 +9723,7 @@ const dueDate = pDay;
 const PR = id => reminders.find(p => p.id === id);
 const promDay = p => p.due ? fromIso(p.due) : null;
 const promMin = p => p.time != null ? p.time : 540;
-const promAtD = (p, d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() + promMin(p) * 60e3;
+const promAtD = (p, d) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, promMin(p)).getTime();   // sull'orologio: vedi evPast (14 dicembre 2026)
 const promAt = p => { const d = promDay(p); return d ? promAtD(p, d) : null; };
 const promLate = p => promAt(p) < Date.now();
 const promDays = p => Math.round((promDay(p) - TD) / 864e5);
@@ -9886,10 +9968,12 @@ addEventListener("pagehide", () => { try { KS.save(collect()); KS.flush(); } cat
 let gBusy = false, gAgain = false;
 /* il corpo di un evento per Google, senza le date */
 function gBody(e){
-  const gt = e.oth ? e.gt || "" : e.t, ge = e.oth ? e.gemoji : e.emoji;   // 8 dicembre 2026: negli eventi di altri a Google va sempre il loro titolo
+  let gt = e.oth ? e.gt || "" : e.t; const ge = e.oth ? e.gemoji : e.emoji;   // 8 dicembre 2026: negli eventi di altri a Google va sempre il loro titolo
+  if (gt === "(senza titolo)") gt = "";   // 14 dicembre 2026: è il segnaposto che fromG mette a un evento senza titolo: su Google il titolo resta vuoto
   const em = (ge || "").trim();   // 8 dicembre 2026: su Google va solo l'emoji scelta, niente di indovinato
   const body = {summary: (em ? em + " " : "") + gt, location: e.loc || "", description: e.desc || "",
-    attendees: [...(e.guests || []).map(g => ({email: g[1]})), ...(e.meAtt ? [{email: e.meAtt[0], responseStatus: e.meAtt[1]}] : [])], transparency: e.busy === "libero" ? "transparent" : "opaque"};
+    attendees: [...(e.guests || []).map(g => ({email: g[1]})), ...(e.meAtt ? [{email: e.meAtt[0], responseStatus: e.meAtt[1]}] : [])], transparency: e.busy === "libero" ? "transparent" : "opaque",
+    visibility: visG(e.vis)};   // 14 dicembre 2026: prima «Privato» restava solo qui
   if (e.perm) Object.assign(body, {guestsCanModify: !!e.perm.mod, guestsCanInviteOthers: !!e.perm.inv, guestsCanSeeOtherGuests: !!e.perm.see});
   if (e.links) { const att = e.links.filter(l => l[2] || isDrive(l[1])), oth = e.links.filter(l => !(l[2] || isDrive(l[1])));
     body.attachments = att.map(l => ({fileUrl: l[1], title: l[0]}));
@@ -10064,7 +10148,9 @@ async function gsyncRun(){
 function fromG(ev, cal, W){   // W: i calendari dove puoi scrivere (un evento organizzato da uno di questi è tuo)
   const allDay = !!ev.start.date, st = allDay ? fromIso(ev.start.date) : new Date(ev.start.dateTime), en = allDay ? fromIso(ev.end.date) : new Date(ev.end.dateTime);
   const day = new Date(st.getFullYear(), st.getMonth(), st.getDate()), s = allDay ? 0 : st.getHours() * 60 + st.getMinutes();
-  const dur = allDay ? 0 : Math.max(15, Math.round((en - st) / 60e3));
+  // 14 dicembre 2026: la durata si conta sull'orologio (giorni di calendario e ora di fine), come la si scrive (gTime). Contata in minuti veri,
+  // un evento a cavallo della notte del cambio dell'ora tornava con la fine spostata di un'ora, e al primo salvataggio la portava su Google
+  const dur = allDay ? 0 : Math.max(15, Math.round((new Date(en.getFullYear(), en.getMonth(), en.getDate()) - day) / 864e5) * 1440 + en.getHours() * 60 + en.getMinutes() - s);
   const fam = (GCALS.find(c => c.id === cal) || {}).fam || "P";
   let t = ev.summary || "(senza titolo)", emoji = "";
   const gst = !!(ev.organizer && ev.organizer.email && !ev.organizer.self && !ev.guestsCanModify && !(W && W.has(ev.organizer.email)));   // solo invitato
@@ -10075,7 +10161,7 @@ function fromG(ev, cal, W){   // W: i calendari dove puoi scrivere (un evento or
   const x = {id: ev.id, calId: ev.organizer && ev.organizer.self ? undefined : undefined, cal, acc: fam, t, emoji, date: iso(day), s, dur, allDay, days: allDay ? Math.max(1, Math.round((en - st) / 864e5)) : Math.floor((s + dur - 1) / 1440) + 1, me,
     loc: ev.location || "", desc: ev.description || "", guests: (ev.attendees || []).filter(a => !a.self).map(a => [a.displayName || a.email, a.email, a.responseStatus || "needsAction"]),   // 7 dicembre 2026: anche la loro risposta
     perm: {mod: !!ev.guestsCanModify, inv: ev.guestsCanInviteOthers !== false, see: ev.guestsCanSeeOtherGuests !== false},   // i permessi come li ha Google (di base: invitare e vedere sì)
-    meet: ev.hangoutLink || "", hangout: ev.hangoutLink || "", busy: ev.transparency === "transparent" ? "libero" : "occupato", vis: ev.visibility || "default",
+    meet: ev.hangoutLink || "", hangout: ev.hangoutLink || "", busy: ev.transparency === "transparent" ? "libero" : "occupato", vis: visK(ev.visibility),
     rep: ev.recurringEventId ? "serie" : "", series: ev.recurringEventId || "", ost: ev.originalStartTime ? ev.originalStartTime.dateTime || ev.originalStartTime.date || "" : ""};
   let kl = []; try { kl = JSON.parse(((ev.extendedProperties || {}).private || {}).klinks || "[]"); } catch (er) {}
   x.links = [...(ev.attachments || []).map(a => [a.title || a.fileUrl, a.fileUrl, 1]), ...kl]; if (kl.length) x.kl = true;
