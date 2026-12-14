@@ -11,7 +11,7 @@
 <link rel="icon" href="/favicon.png?v=13" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=13">
 <script>window.KAIROS_APP = "kai"; window.KAIROS_OTHER = "https://calendar.francescogrisoni.com/";</script>
-<script>window.KAIROS_VER = "a8de58ba455d";</script>
+<script>window.KAIROS_VER = "b3c3461f72e3";</script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -420,7 +420,6 @@ body.light .pday .wstrip button.today b{color:#FFFFFF}
 .ev.k.sel{box-shadow:0 0 0 1.5px var(--ink)}
 .now{position:absolute;left:-4px;right:0;height:1.5px;background:var(--acc);z-index:100;pointer-events:none}
 .now::before{content:"";position:absolute;left:0;top:-3px;width:7px;height:7px;border-radius:50%;background:var(--acc)}
-.hint{position:absolute;left:0;right:0;border:1px dashed var(--faint);border-radius:6px;color:var(--faint);font-size:10.5px;display:grid;place-items:center;pointer-events:none;text-align:center}
 
 /* ===== Faccia CALENDARIO ===== */
 .capp{height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden}
@@ -1784,7 +1783,9 @@ body.light .wkad:not(.one) .adico{font-weight:600}
 .ev .tm,.az .du,.cons2 .rdl,.wkb .hcol div,.dayv .hr span,.pday .hr span,.wkn b,.etime input{font-family:var(--fn,var(--fui,"K Object")),system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .du,.hrs,.wpt button,.tm{font-variant-numeric:tabular-nums}
 /* scelta di giorno e ora */
-.pmenu .wp{width:392px;padding:4px 2px 2px}
+/* 14 dicembre 2026: largo 392 px dove ci sta, mai più dello schermo. Sul telefono (390 px) con i 5 px di bordo del riquadro
+   arrivava a 402 e, partendo da 10 px, usciva a destra con la durata e l'ultimo giorno di ogni riga; ora lascia 10 px per parte */
+.pmenu .wp{width:min(392px,calc(100vw - 30px));padding:4px 2px 2px}
 .wp .wph{display:flex;align-items:baseline;gap:8px;padding:2px 6px 10px} .wp .wph b{font-weight:600;font-size:13.5px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .wp .wph span{color:var(--faint);font-size:12px}
 .wp .wpd{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:0 4px 10px;border-bottom:1px solid var(--line)}
 .wp .wpd button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:40px;border-radius:9px;font-size:11.5px;color:var(--muted);background:var(--col);white-space:nowrap}
@@ -1902,6 +1903,13 @@ body[data-azi=bordo] .az .rw:hover .aico,body[data-azi=fuori] .az .rw:hover .aic
 .plist .goal{border:0 !important;border-radius:16px;padding:14px 14px 10px;margin-bottom:10px;background-color:var(--col)}
 .plist .goal[data-ar]{background-image:linear-gradient(145deg,color-mix(in srgb,var(--ac) 17%,transparent) 0%,color-mix(in srgb,var(--ac) 6%,transparent) 55%,transparent 100%)}
 .plist .goal .acts{margin:6px 0 0 0}
+/* 14 dicembre 2026, sera (Francesco, mockup/piano-titolo-azioni.html, «A · più grande»): nel Piano sul telefono il titolo di un'azione
+   è 15 px (era 13, più piccolo del nome dell'obiettivo), l'anello 18 (era 16), le righe 40 px (erano 31). Il Mac in elenco resta com'è */
+@media (max-width:720px){
+  .plist .goal .act{padding:9px 8px} .plist .goal .act .t{font-size:15px;line-height:1.45}
+  .plist .goal .act .ring{width:18px;height:18px}
+  .plist .goal .add{padding:9px 8px;font-size:14px}
+}
 /* il nome dell'area sopra i suoi riquadri, nel Piano sul telefono (5 dicembre 2026) */
 .pgh{display:flex;align-items:center;gap:7px;margin:16px 4px 8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
 .pgh i{width:8px;height:8px;border-radius:50%;background:var(--lav)} .pgh i[data-ar=P]{background:#FF8A2E}
@@ -1968,6 +1976,35 @@ header.top .ibtn.dbk{margin-left:-6px}
 .az .du .ico{vertical-align:-1px;margin-left:5px}
 .az .card .pmore{font-size:12px;color:var(--faint);padding:6px 14px 8px}
 .qchips button small{color:var(--faint);font-size:11.5px;margin-left:6px;font-variant-numeric:tabular-nums}
+/* 14 dicembre 2026, sera: l'azione e il promemoria a pagina intera sul telefono (renderQuickAdd, mockup/azione-a-tutto-schermo.html, A) */
+.qsheet.qfull{top:0;border-radius:0;padding:calc(10px + env(safe-area-inset-top)) 0 calc(28px + env(safe-area-inset-bottom));background:var(--bg);box-shadow:none;gap:0;overflow-y:auto;display:block;z-index:62}
+body.light .qsheet.qfull{background:var(--bg);box-shadow:none}
+.qsheet.qsotto{pointer-events:none;z-index:60}
+.qftop{display:flex;align-items:center;gap:10px;padding:0 16px 10px} .qftop .sp{flex:1}
+.qfback{width:40px;height:40px;border-radius:999px;background:var(--col);color:var(--muted);display:grid;place-items:center;flex:none}
+.qftop .btn.main{height:38px;padding:0 18px;font-size:14px}
+.qfull .qtypes{margin:0 0 12px;padding:0 16px}
+.qftit{display:flex;gap:12px;align-items:flex-start;padding:4px 20px 0}
+.qftit .qfring{width:24px;height:24px;border-width:2px;margin-top:5px;flex:none}
+.qftit textarea{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--ink);font:inherit;font-size:24px;font-weight:600;line-height:1.25;letter-spacing:-.015em;resize:none;padding:0;overflow:hidden}
+.qftit textarea::placeholder{color:var(--faint);font-weight:500}
+.qftit.fatta textarea{color:var(--faint);text-decoration:line-through}
+.qpills{display:flex;flex-wrap:wrap;gap:8px;padding:16px 20px 0}
+.qpill{position:relative;display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 13px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);font-size:13.5px;color:var(--ink);white-space:nowrap;max-width:100%;font-variant-numeric:tabular-nums}
+.qpill > span{overflow:hidden;text-overflow:ellipsis}
+.qpill .ico{color:var(--muted);flex:none} .qpill.data .ico{color:var(--acc)} .qpill .dot{flex:none}
+.qpill.vuota{box-shadow:none;border:1px dashed color-mix(in srgb,var(--faint) 60%,transparent);color:var(--faint)} .qpill.vuota .ico{color:var(--faint)}
+body.light .qpill.vuota{border-color:var(--faint)}
+.qpill.cal{color:var(--cal);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cal) 55%,transparent)} .qpill.cal .ico{color:var(--cal)}
+.qpill.cal.via > span{text-decoration:line-through;opacity:.6}
+.qpill select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}
+.qfnote{margin:10px 20px 0;font-size:12.5px;color:var(--faint);line-height:1.45}
+.qfst{padding:18px 20px 0} .qfst button{font-size:12.5px}
+.qfsep{height:1px;background:var(--line);margin:18px 0 0}
+.qfnota{display:block;width:100%;box-sizing:border-box;min-height:60px;border:0;outline:0;background:none;color:var(--ink);font:inherit;font-size:15px;line-height:1.45;resize:none;padding:16px 20px}
+.qfnota::placeholder{color:var(--faint)}
+.qfdel{padding:4px 12px} .qfdel .btn.ghost.danger{display:inline-flex;width:auto;border:0;background:transparent;color:var(--warn);padding:0 8px;font-weight:600;font-size:14px;height:36px}
+.qfdel .btn.ghost.danger:hover{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px} body.light .qfdel .btn.ghost.danger{color:#D72114}
 .qchips.qst button{display:inline-flex;align-items:center;gap:7px} .qchips.qst .ring{width:13px;height:13px;flex:none} .qlab > span{text-transform:none;letter-spacing:0;opacity:.8}
 .qfoot .btn.ghost.danger{color:var(--warn);padding:0 8px;font-weight:600} .qfoot .btn.ghost.danger:hover{background:transparent;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}
 body.light .qfoot .btn.ghost.danger{color:#D72114}
@@ -2115,6 +2152,39 @@ body.nowl :is(.dayv,.pday) .tl .now::before{left:0;top:-4px;width:2px;height:10p
 .az .aside .card .rw .aico{display:none}
 .az .card .rw > *:not(.aico){position:relative;z-index:1}
 @media (max-width:720px){ .az .card .rw{padding-right:44px} .az .card .rw .aico{right:-26px;width:70px;height:70px;transform:translateY(-38%)} }
+/* 14 dicembre 2026 · Azioni dove la pagina è stretta (tablet, o il Mac con la finestra piccola). La pagina sceglieva l'impaginazione
+   guardando lo schermo (sopra i 720 px: due colonne, quella di destra di 340 px fissi, e righe larghe che ne vogliono quasi 500),
+   ma lo spazio che ha è lo schermo meno la barra delle sezioni (188) e il pannello del giorno (280): a 820 px col pannello aperto
+   restano 352 px e alla colonna delle azioni ne toccavano 0; col pannello chiuso 208, e «oggi» e «Quando…» non si vedevano.
+   Ora guarda la sua larghezza, con due soglie.
+   · Sotto i 1120 px le righe delle azioni sono quelle compatte del telefono: il titolo prende tutta la riga, «oggi», «Quando…» e la
+     durata stanno sotto, sempre in vista, senza illustrazione. Le colonne restano due, con Promemoria a destra (deciso da Francesco
+     il 14 dicembre 2026 sul confronto mockup/azioni-mac-pannello.html, versione B): è il Mac a 1440 px col pannello aperto, dove
+     la pagina ha 972 px e al titolo ne restavano 52, una parola per riga.
+   · Sotto i 900 px anche la colonna è una sola, come sul telefono: Promemoria e «Questa settimana» scendono sotto le azioni.
+   Da 1120 px in su resta com'era (il Mac col pannello chiuso ne ha 1252). Il telefono non cambia. */
+@media (min-width:721px){ #main > .scroll.azs{container:azs / inline-size} }
+@media (min-width:721px){ @container azs (max-width:899.98px){
+  .az{grid-template-columns:minmax(0,1fr)}
+  .az .aside{position:static} .az .aside .gh:first-child{margin-top:34px}   /* sotto le azioni, staccata come le altre sezioni */
+} }
+@media (min-width:721px){ @container azs (max-width:1119.98px){
+  .az > div:not(.aside) .rw{grid-template-columns:50px 16px minmax(0,1fr) auto;gap:0 10px}
+  .az > div:not(.aside) .rw.nog{grid-template-columns:16px minmax(0,1fr) auto}
+  .az > div:not(.aside) .card .rw .aico{display:none}
+  .az > div:not(.aside) .rw:not(.nog) > .gut{grid-column:1;grid-row:1 / span 2;align-self:start}
+  .az > div:not(.aside) .rw:not(.nog) > .ring{grid-column:2;grid-row:1}
+  .az > div:not(.aside) .rw:not(.nog) > div:not(.en):not(.gut){grid-column:3 / -1;grid-row:1}
+  .az > div:not(.aside) .rw:not(.nog) > .en{grid-column:3;grid-row:2}
+  .az > div:not(.aside) .rw:not(.nog) > .du{grid-column:4;grid-row:2;align-self:center;margin-top:6px}
+  .az > div:not(.aside) .rw.nog > .ring{grid-column:1;grid-row:1}
+  .az > div:not(.aside) .rw.nog > div:not(.en):not(.gut){grid-column:2 / -1;grid-row:1}
+  .az > div:not(.aside) .rw.nog > .en{grid-column:2;grid-row:2}
+  .az > div:not(.aside) .rw.nog > .du{grid-column:3;grid-row:2;align-self:center;margin-top:6px}
+  .az > div:not(.aside) .rw .en{margin-top:6px;min-width:0;flex-wrap:wrap;gap:6px 8px}   /* a 352 px, accanto alla data, «Quando…» va sotto «oggi» invece di finire sopra la durata */
+  .az > div:not(.aside) .rw .go,.az > div:not(.aside) .rw .go2{opacity:1}
+  .az .gut .lo{display:none} .az .gut .sh{display:inline}
+} }
 /* puntatore: pallino */
 body:is([data-ptr=pallino],[data-ptr=anello]),body:is([data-ptr=pallino],[data-ptr=anello]) *{cursor:none !important}
 body:is([data-ptr=pallino],[data-ptr=anello]) :is(input,textarea,[contenteditable]){cursor:text !important}
@@ -4720,7 +4790,9 @@ window.KF = (() => {
 /* i mesi */
 .months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px;align-items:end;height:170px}
 .months .b{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;cursor:pointer}
-.months .b i{display:block;width:100%;border-radius:6px;background:color-mix(in srgb,var(--ink) 16%,var(--bg));transition:background .15s}
+/* 14 dicembre 2026: l'altezza di una colonna è la sua parte (--v, da 0 a 1) della colonna più alta (--mh). Prima era scritta in px nel markup,
+   fino a 180: sul telefono, dove il riquadro è alto 130, le colonne scendevano sotto i nomi dei mesi e sopra la riga di testo */
+.months .b i{display:block;width:100%;height:max(4px,calc(var(--v,0) * var(--mh,180px)));border-radius:6px;background:color-mix(in srgb,var(--ink) 16%,var(--bg));transition:background .15s}
 .months .b:hover i{background:color-mix(in srgb,var(--ink) 30%,var(--bg))}
 .months .b.cur i{background:var(--fin-gl)}
 .months .b.heavy i{background:color-mix(in srgb,var(--ink) 34%,var(--bg))}
@@ -4964,7 +5036,7 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
   .hero.e .fc{padding-right:110px;min-height:108px} .hero.e .fc .obj .aimg{width:96px;height:96px}
   .mese,.mese.m3{grid-template-columns:1fr} .mese{gap:12px}
   .blk{margin-bottom:38px}
-  .months{gap:4px;height:130px !important}
+  .months{gap:4px;height:130px !important;--mh:104px}   /* 130 meno la cifra sopra la colonna (16) e lo spazio (6) */
   .months .b em{font-size:10px;white-space:nowrap;overflow:visible}
   .months .b:not(.heavy) em{visibility:hidden}
   .mlab{gap:4px;font-size:10.5px}
@@ -5093,23 +5165,46 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
   const ogniTxt = n => (OGNI.find(o => o[0] === n) || [0, `Ogni ${n} mesi`])[1];
   const pluri = r => r.ogni > 12;
   const dim = (y, mo) => new Date(y, mo + 1, 0).getDate();
+  // il ritmo di una spesa che ha un mese (r.m): tocca al mese mo (0-11) dell'anno y? (senza y: in un anno qualsiasi)
+  const ritmo = (r, mo, y) => { if (r.ogni < 12) return ((mo + 1 - r.m) % r.ogni + r.ogni) % r.ogni === 0;
+    if (r.m !== mo + 1) return false;
+    if (pluri(r) && r.y && y != null) { const k = r.ogni / 12; return ((y - r.y) % k + k) % k === 0; }
+    return true; };
   // una spesa cade nel mese mo (0-11) dell'anno y? (senza y: in un anno qualsiasi)
   function cade(r, mo, y) {
     if (r.arch) return false;
     if (r.tipo === "fisso") return true;
     if (r.tipo !== "rinnovo" || !r.m) return false;
-    if (r.ogni < 12) return ((mo + 1 - r.m) % r.ogni + r.ogni) % r.ogni === 0;
-    if (r.m !== mo + 1) return false;
-    if (pluri(r) && r.y && y != null) { const k = r.ogni / 12; return ((y - r.y) % k + k) % k === 0; }
-    return true;
+    return ritmo(r, mo, y);
   }
+  /* 14 dicembre 2026 (deciso da Francesco) · un budget «ogni 3 mesi», «ogni 6 mesi», «ogni anno»… dice in che mese parte (r.m; l'anno r.y
+     se è ogni 2 o 3 anni) e da lì entra nei mesi, col ritmo dei rinnovi: prima non entrava mai in nessun mese e stava in «Senza un mese».
+     Resta un budget: non ha un giorno, non ha avvisi e non sta tra i pagamenti con una data (cade, per lui, resta falso). cadeB: quel
+     budget tocca al mese mo? aRate: nel mese mo entra questa spesa «ogni tanto», rinnovo o budget che sia? prossimoB: la sua prossima volta */
+  const cadeB = (r, mo, y) => !r.arch && r.tipo === "budget" && r.ogni > 1 && !!r.m && ritmo(r, mo, y);
+  const aRate = (r, mo, y) => (r.tipo === "rinnovo" && cade(r, mo, y)) || cadeB(r, mo, y);
+  const mesiDa = n => [...Array(n)].map((_, k) => { const m = TODAY.getMonth() + k; return {y: TODAY.getFullYear() + Math.floor(m / 12), mo: m % 12}; });
+  const prossimoB = r => mesiDa(Math.max(12, r.ogni)).find(x => cadeB(r, x.mo, x.y)) || null;
+  const ymB = x => `${x.y}-${String(x.mo + 1).padStart(2, "0")}`;
+  // il campo «Prossima volta» di un budget ogni N mesi, nella sua scheda: i mesi tra cui scegliere (i dodici che vengono; ventiquattro o
+  // trentasei se è ogni 2 o 3 anni), quello scelto (bm, "aaaa-mm"; se non è più tra quelli, lo stesso mese alla prima volta) e la riga sotto
+  function mesiBudget(ogni, bm) {
+    const opts = mesiDa(Math.max(12, ogni)).map(x => [ymB(x), `${Cap(MESI[x.mo])}${x.y !== TODAY.getFullYear() ? " " + x.y : ""}`]);
+    if (bm && !opts.some(o => o[0] === bm)) bm = (opts.find(o => o[0].slice(5) === bm.slice(5)) || [""])[0];
+    let hint = "Non ha un mese: scegline uno e il budget entra nei mesi.";
+    if (bm) { const [y, m] = bm.split("-").map(Number), nomi = MESI.filter((_, i) => ritmo({ogni, m}, i));
+      hint = ogni < 12 && nomi.length > 1 ? `Entra nei mesi di ${nomi.slice(0, -1).join(", ")} e ${nomi[nomi.length - 1]}.` : ogni <= 12 ? `Entra nel mese di ${MESI[m - 1]}, ogni anno.` : `Entra nel mese di ${MESI[m - 1]} ${y}, poi ogni ${ogni / 12} anni.`; }
+    return {opts, bm, hint};
+  }
+  const tieniMese = (r, bm) => { const [y, mo] = String(bm || "").split("-").map(Number);
+    if (mo >= 1 && mo <= 12) { r.m = mo; if (r.ogni > 12 && y) r.y = y; else delete r.y; } else { delete r.m; delete r.y; } };
   // il giorno: dal foglio arriva solo il mese. Finché non lo scegli, la spesa conta il primo del mese e lo dice
   const inMese = (y, mo, rows) => rows.filter(r => cade(r, mo, y)).map(r => ({r, d: Math.min(r.d || 1, dim(y, mo)), nod: !r.d})).sort((a, b) => a.d - b.d);
   /* 14 dicembre 2026 · un rinnovo ogni 2 o 3 anni conta solo nell'anno in cui cade. Prima il peso di un mese non guardava l'anno: un
      dominio triennale del 2028 entrava nelle spese del 2026, del 2027 e del 2028 (Resoconti, «Il 2027, mese per mese», «Questo mese»).
      Ora chi chiede il peso di un mese dice di quale anno; annoDi dà l'anno della prossima volta di quel mese, da questo mese in avanti,
      per le viste che guardano i dodici mesi che vengono. Una spesa pluriennale senza anno («anno da confermare») conta ancora ogni anno */
-  const pesoMese = (mo, rows, y) => sum(rows.filter(r => r.ogni === 1 && r.tipo !== "rinnovo").map(r => r.c)) + sum(rows.filter(r => r.tipo === "rinnovo" && cade(r, mo, y)).map(r => r.c));
+  const pesoMese = (mo, rows, y) => sum(rows.filter(r => r.ogni === 1 && r.tipo !== "rinnovo").map(r => r.c)) + sum(rows.filter(r => aRate(r, mo, y)).map(r => r.c));
   const annoDi = mo => TODAY.getFullYear() + (mo < TODAY.getMonth() ? 1 : 0);
   const baseMese = rows => sum(rows.filter(r => r.ogni === 1 && r.tipo !== "rinnovo").map(r => r.c));
   function prossima(r) {
@@ -5160,7 +5255,7 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
 
   /* ---------- le notifiche (10 dicembre 2026) ----------
      Gli avvisi dei prossimi `giorni`, ognuno col suo momento (alle 9:00), con le regole di Impostazioni › Notifiche: prima di ogni
-     pagamento (S.avv, o quello della spesa; "no": nessuno), i rinnovi sopra la soglia anche due settimane prima, il giorno di un incasso
+     pagamento (S.avv, o quello della spesa; "no": nessuno, mai), i rinnovi sopra la soglia anche due settimane prima, il giorno di un incasso
      segnato, due settimane prima di una scadenza fiscale con la cifra stimata, il primo del mese il riepilogo. Un rinnovo senza giorno
      (dal foglio arriva solo il mese) conta il primo del mese, come nel resto di Finance, e lo dice; le spese di ogni mese senza giorno
      non hanno un avviso loro: stanno nel riepilogo del mese. Li manda la pagina al Worker (pushFin in index.html), che li consegna solo
@@ -5178,7 +5273,9 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
       const dt = new Date(y, mo, x.d), n = r.avviso === "no" ? null : r.avviso && r.avviso !== "def" ? +r.avviso : +S.avv;
       const giorno = x.nod ? `a ${MESI[mo]}, giorno da definire` : fD(dt);
       if (n != null) add(`s${r.id}-${iso(dt)}`, r.t, x.nod ? `${Cap(giorno)} · ${eurS(r)}` : `${quando(n)}${n > 1 ? `, ${giorno}` : ""} · ${eurS(r)}`, alle9(dt, n));
-      if (S.grossi && r.tipo === "rinnovo" && r.c > S.soglia && (n == null || n < 14))
+      // 14 dicembre 2026 (deciso da Francesco): «Nessun avviso» vuol dire nessuno, anche per un rinnovo sopra la soglia (prima quello di
+      // due settimane prima partiva lo stesso)
+      if (S.grossi && r.tipo === "rinnovo" && r.c > S.soglia && n != null && n < 14)
         add(`g${r.id}-${iso(dt)}`, r.t, `${x.nod ? Cap(giorno) : `Tra due settimane, ${giorno}`} · ${eurS(r)}. Il tempo di disdire o di mettere da parte`, alle9(dt, 14));
     }
     if (S.inc) ENT.filter(e => e.d && pD(e.d) >= oggi).forEach(e => add(`e${e.id || e.d}-${e.d}`, `Incasso: ${e.cl || e.t || "un incasso"}`,
@@ -5268,7 +5365,7 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
     return `<section class="hero e"><div class="kpi tot${tin(d)}"><span class="lbl">Ogni mese</span><b class="num">${eur(m, 0)}</b><span class="yr"><b class="num">${eur(m * 12, 0)}</b>l'anno</span>${d ? obj(d, 96) : ""}</div><div class="cards">${parts.map(fc).join("")}</div></section>`;
   }
   function boxMese(lbl, mo, rs) {
-    const y = annoDi(mo), rin = rs.filter(r => r.tipo === "rinnovo" && cade(r, mo, y)).sort((a, b) => b.c - a.c), base = baseMese(rs);
+    const y = annoDi(mo), rin = rs.filter(r => aRate(r, mo, y)).sort((a, b) => b.c - a.c), base = baseMese(rs);
     return `<div class="box"><span class="lbl">${lbl}</span><div class="big2">${Cap(MESI[mo])} <small class="num">${eur(pesoMese(mo, rs, y), 0)}</small></div>
       <div class="nxt">${rin.slice(0, 3).map(r => `<div class="two" data-id="${r.id}"><span><i class="dot" style="--c:${DOM[r.dom].c}"></i><b>${esc(r.t)}${usdT(r)}</b></span><span class="num">${eurS(r)}</span></div>`).join("")}
         ${rin.length > 3 ? `<div class="two base"><span>${rin.length === 4 ? "e un altro" : `e altri ${rin.length - 3}`}</span><span class="num">${eur(sum(rin.slice(3).map(r => r.c)))}</span></div>` : ""}
@@ -5289,15 +5386,15 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
   function annoBlk(rs) {
     const pesi = MESI.map((_, i) => pesoMese(i, rs, annoDi(i))), max = Math.max(1, ...pesi);
     const heavy = pesi.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).slice(0, 3).map(x => x[1]);
-    const fissi = rs.filter(r => r.ogni === 1), nod = rs.filter(r => (r.tipo === "rinnovo" && !r.m) || (r.tipo === "budget" && r.ogni > 1));
+    const fissi = rs.filter(r => r.ogni === 1), nod = rs.filter(r => (r.tipo === "rinnovo" || (r.tipo === "budget" && r.ogni > 1)) && !r.m);
     return `<section class="blk" id="fanno">
       <div class="h2"><h2>Le spese, mese per mese</h2></div>
-      <div class="months" style="height:220px">${pesi.map((v, i) => `<div class="b ${i === TODAY.getMonth() ? "cur" : ""} ${heavy.includes(i) ? "heavy" : ""}" data-mese="${i}"><em class="num">${eur(v, 0)}</em><i style="height:${Math.max(4, v / max * 180)}px"></i></div>`).join("")}</div>
+      <div class="months" style="height:220px">${pesi.map((v, i) => `<div class="b ${i === TODAY.getMonth() ? "cur" : ""} ${heavy.includes(i) ? "heavy" : ""}" data-mese="${i}"><em class="num">${eur(v, 0)}</em><i style="--v:${(v / max).toFixed(4)}"></i></div>`).join("")}</div>
       <div class="mlab">${MES3.map((x, i) => `<span class="${i === TODAY.getMonth() ? "cur" : ""}">${x}</span>`).join("")}</div>
       <p class="note">Ogni mese partono <b>${eur(sum(fissi.map(r => r.c)))}</b> (${nSp(fissi.length)}). Il resto sono i rinnovi, mese per mese qui sotto.</p>
-      <div class="ym">${MESI.map((n, i) => { const rin = rs.filter(r => r.tipo === "rinnovo" && cade(r, i, annoDi(i))).sort((a, b) => b.c - a.c);
+      <div class="ym">${MESI.map((n, i) => { const rin = rs.filter(r => aRate(r, i, annoDi(i))).sort((a, b) => b.c - a.c);
         return `<div class="ymc ${i === TODAY.getMonth() ? "cur" : ""}" data-ym="${i}"><h5>${Cap(n)}<span>${eur(pesi[i], 0)}</span></h5>
-          ${rin.map(r => `<p data-id="${r.id}"><i class="dot" style="--c:${DOM[r.dom].c}"></i><i>${esc(r.t)}${usdT(r)}${pluri(r) ? ` <small>· ${ogniTxt(r.ogni).toLowerCase()}</small>` : ""}</i><span>${r.c ? eurS(r) : "—"}</span></p>`).join("") || `<p class="base"><i>Solo le spese di ogni mese</i></p>`}</div>`; }).join("")}</div>
+          ${rin.map(r => `<p data-id="${r.id}"><i class="dot" style="--c:${DOM[r.dom].c}"></i><i>${esc(r.t)}${usdT(r)}${r.tipo === "budget" ? ` <small>· budget</small>` : pluri(r) ? ` <small>· ${ogniTxt(r.ogni).toLowerCase()}</small>` : ""}</i><span>${r.c ? eurS(r) : "—"}</span></p>`).join("") || `<p class="base"><i>Solo le spese di ogni mese</i></p>`}</div>`; }).join("")}</div>
       ${nod.length ? `<div class="h2" style="margin-top:36px"><h2>Senza un mese</h2></div>
         <p class="note" style="margin:-6px 0 14px">Non hanno un mese: aprile e dagli la prossima data, entrano nell'anno da sole.</p>
         <div class="list">${nod.map(r => `<button class="row" data-id="${r.id}"><i class="dot" style="--c:${DOM[r.dom].c}"></i><span class="t">${esc(r.t)}${usdT(r)}</span><span class="s">${ogniTxt(r.ogni).toLowerCase()}</span><span class="v">${eurS(r)}</span><span class="chev">${IC.chev}</span></button>`).join("")}</div>` : ""}
@@ -5355,12 +5452,19 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
   }
   function annoEnt(es) {
     const y = TODAY.getFullYear(), per = MESI.map((_, i) => es.filter(e => pD(e.d).getFullYear() === y && pD(e.d).getMonth() === i)), v = per.map(it => sum(it.map(e => e.c))), max = Math.max(1, ...v);
-    const inc = sum(es.filter(e => !isFut(e) && pD(e.d).getFullYear() === y).map(e => e.c)), arr = sum(es.filter(e => isFut(e) && pD(e.d).getFullYear() === y).map(e => e.c)), prima = ricavi(y - 1);
+    const inc = sum(es.filter(e => !isFut(e) && pD(e.d).getFullYear() === y).map(e => e.c)), arr = sum(es.filter(e => isFut(e) && pD(e.d).getFullYear() === y).map(e => e.c));
+    /* 14 dicembre 2026 (deciso da Francesco): il confronto con l'anno prima è sullo stesso periodo, quello che avevi incassato fino allo
+       stesso giorno, contro quello che hai incassato finora. Prima era l'anno appena iniziato (più quello in arrivo) contro l'anno prima
+       intero: a gennaio «Nel 2026 erano 30.000 €: −97%». Se dell'anno prima c'è solo il totale scritto in Impostazioni, senza incassi con
+       la data, il periodo non si può contare: si dice il totale dell'anno, senza percentuale */
+    const y1 = y - 1, stesso = new Date(y1, TODAY.getMonth(), Math.min(TODAY.getDate(), dim(y1, TODAY.getMonth())));
+    const prima = entY(y1).length ? sum(entY(y1).filter(e => pD(e.d) <= stesso).map(e => e.c)) : null;
+    const cfr = prima != null ? ` Allo stesso giorno del ${y1} erano <b>${eur(prima, 0)}</b>${prima > 0 ? `: ${pct(inc, prima)}` : ""}.` : ricavi(y1) ? ` In tutto il ${y1} erano <b>${eur(ricavi(y1), 0)}</b>.` : "";
     return `<section class="blk" id="fanno">
       <div class="h2"><h2>Le entrate, mese per mese</h2></div>
-      <div class="months" style="height:220px">${v.map((x, i) => `<div class="b ${i === TODAY.getMonth() ? "cur" : ""} ${i > TODAY.getMonth() ? "fut" : ""}" data-mese="${i}"><em class="num">${x ? eur(x, 0) : ""}</em><i style="height:${Math.max(4, x / max * 180)}px"></i></div>`).join("")}</div>
+      <div class="months" style="height:220px">${v.map((x, i) => `<div class="b ${i === TODAY.getMonth() ? "cur" : ""} ${i > TODAY.getMonth() ? "fut" : ""}" data-mese="${i}"><em class="num">${x ? eur(x, 0) : ""}</em><i style="--v:${(x / max).toFixed(4)}"></i></div>`).join("")}</div>
       <div class="mlab">${MES3.map((x, i) => `<span class="${i === TODAY.getMonth() ? "cur" : ""}">${x}</span>`).join("")}</div>
-      <p class="note">Nel ${y} hai incassato <b>${eur(inc, 0)}</b>${arr ? ` e ne arrivano ancora <b>${eur(arr, 0)}</b> entro dicembre` : ""}.${prima ? ` Nel ${y - 1} erano <b>${eur(prima, 0)}</b>: ${inc + arr >= prima ? "+" : ""}${Math.round(((inc + arr) / prima - 1) * 100)}%.` : ""}</p>
+      <p class="note">Nel ${y} hai incassato <b>${eur(inc, 0)}</b>${arr ? ` e ne arrivano ancora <b>${eur(arr, 0)}</b> entro dicembre` : ""}.${cfr}</p>
       <div class="ym">${per.map((it, i) => `<div class="ymc ${i === TODAY.getMonth() ? "cur" : ""}" data-ym="${i}"><h5>${Cap(MESI[i])}<span>${v[i] ? eur(v[i], 0) : "—"}</span></h5>
         ${[...it].sort((a, b) => b.c - a.c).map(e => `<p data-ent="${e.id}" class="${isFut(e) ? "fut" : ""}"><i>${esc(e.cl)} <small>· ${esc(e.t)}</small></i><span>${eur(e.c)}</span></p>`).join("") || `<p class="base"><i>Nessun incasso</i></p>`}</div>`).join("")}</div>
     </section>`;
@@ -5402,7 +5506,7 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
   }
 
   /* ---------- Scadenze fiscali ---------- */
-  const mesi12 = () => [...Array(12)].map((_, k) => { const m = TODAY.getMonth() + k; return {y: TODAY.getFullYear() + Math.floor(m / 12), mo: m % 12}; });
+  const mesi12 = () => mesiDa(12);
   function heroTax() {
     const y = TODAY.getFullYear(), ps = prossTasse(), tot = sum(ps.map(x => x.c)), pag = sum(scad(y).filter(x => x.dt < TODAY).map(x => x.c));
     const t = fiscoY(y), t1 = fiscoY(y - 1), vers = t1.imp + .8 * t1.inps;
@@ -5421,7 +5525,7 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
     const ms = mesi12().map(({y, mo}) => ({y, mo, it: scad(y).filter(x => x.dt.getMonth() === mo && x.dt >= TODAY)})).map(m => ({...m, v: sum(m.it.map(x => x.c))})), max = Math.max(1, ...ms.map(m => m.v));
     return `<section class="blk" id="fanno">
       <div class="h2"><h2>Le scadenze, mese per mese</h2><span class="leg">i prossimi 12 mesi</span></div>
-      <div class="months" style="height:220px">${ms.map((m, k) => `<div class="b ${k === 0 ? "cur" : ""}" data-mese="${m.mo}"><em class="num">${m.v ? "≈ " + eur(m.v, 0) : ""}</em><i style="height:${Math.max(4, m.v / max * 180)}px"></i></div>`).join("")}</div>
+      <div class="months" style="height:220px">${ms.map((m, k) => `<div class="b ${k === 0 ? "cur" : ""}" data-mese="${m.mo}"><em class="num">${m.v ? "≈ " + eur(m.v, 0) : ""}</em><i style="--v:${(m.v / max).toFixed(4)}"></i></div>`).join("")}</div>
       <div class="mlab">${ms.map((m, k) => `<span class="${k === 0 ? "cur" : ""}">${MES3[m.mo]}</span>`).join("")}</div>
       <p class="note">Quasi tutto cade a <b>giugno</b> e <b>novembre</b>: saldo e acconti di imposta e contributi. Negli altri mesi solo i bolli, pochi euro.</p>
       <div class="ym">${ms.map((m, k) => `<div class="ymc ${k === 0 ? "cur" : ""}" data-ym="${m.mo}"><h5>${Cap(MESI[m.mo])}${m.y !== TODAY.getFullYear() ? " " + m.y : ""}<span>${m.v ? "≈ " + eur(m.v, 0) : "—"}</span></h5>
@@ -5476,7 +5580,7 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
   function finora(y, fino) {
     const rs = attive(), mo = fino.getMonth(), gia = r => Math.min(r.d || 1, dim(y, mo)) <= fino.getDate();
     const E = sum(entY(y).filter(e => pD(e.d) <= fino).map(e => e.c));
-    const Sp = sum([...Array(mo)].map((_, i) => pesoMese(i, rs, y))) + sum(rs.filter(r => (r.tipo === "rinnovo" ? cade(r, mo, y) : r.ogni === 1) && gia(r)).map(r => r.c));
+    const Sp = sum([...Array(mo)].map((_, i) => pesoMese(i, rs, y))) + sum(rs.filter(r => (r.tipo === "rinnovo" ? cade(r, mo, y) : r.ogni === 1 || cadeB(r, mo, y)) && gia(r)).map(r => r.c));
     const T = sum(scad(y).filter(x => x.dt <= fino).map(x => x.c));
     return {E, Sp, T, R: E - Sp - T};
   }
@@ -5564,7 +5668,8 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
 
   /* ---------- Spese ricorrenti ---------- */
   function prossimaTxt(r) {
-    if (r.tipo === "budget") return r.ogni === 1 ? "budget, ogni mese" : "budget, quando serve";
+    if (r.tipo === "budget") { const p = r.ogni > 1 && prossimoB(r);
+      return r.ogni === 1 ? "budget, ogni mese" : p ? `budget, ${MESI[p.mo]}${p.y !== TODAY.getFullYear() ? " " + p.y : ""}` : "budget, quando serve"; }
     if (r.ogni === 1) return r.d ? `ogni mese, il ${r.d}` : "ogni mese, giorno da definire";
     if (!r.m) return "da definire";
     if (annoDubbio(r)) return `${MESI[r.m - 1]}, anno da definire`;
@@ -5613,10 +5718,11 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
     let out = "";
     for (let k = 0; k < 12; k++) {
       const mo = (TODAY.getMonth() + k) % 12, y = TODAY.getFullYear() + Math.floor((TODAY.getMonth() + k) / 12);
-      const rin = inMese(y, mo, rs).filter(x => x.r.tipo === "rinnovo"), tot = sum(base.map(r => r.c)) + sum(rin.map(x => x.r.c));
+      const rin = inMese(y, mo, rs).filter(x => x.r.tipo === "rinnovo"), bud = rs.filter(r => cadeB(r, mo, y)), tot = sum(base.map(r => r.c)) + sum(rin.map(x => x.r.c)) + sum(bud.map(r => r.c));
       out += `<div class="cath"><b>${Cap(MESI[mo])} ${y}</b><span class="num">${eur(tot, 0)}</span></div><div class="list">
         ${rin.map(x => { const dt = new Date(y, mo, x.d), pst = !x.nod && dt < TODAY;
           return `<button class="row er ${pst ? "pst" : ""}" data-id="${x.r.id}">${dotOf(x.r)}<span class="t">${esc(x.r.t)}${usdT(x.r)}<span class="s">${esc(x.r.cat)}</span></span><span class="f">${ogniTxt(x.r.ogni)}</span><span class="nx ${x.nod ? "tbd" : ""}">${x.nod ? "giorno da definire" : x.d + " " + MES3[mo]}${pst ? " · già passato" : ""}${annoDubbio(x.r) ? " · anno da confermare" : ""}</span><span class="v">${eurS(x.r)}</span>${chevB}</button>`; }).join("")}
+        ${bud.map(r => `<button class="row er" data-id="${esc(r.id)}">${dotOf(r)}<span class="t">${esc(r.t)}${usdT(r)}<span class="s">${esc(r.cat)}</span></span><span class="f">${ogniTxt(r.ogni)}</span><span class="nx">budget</span><span class="v">${eurS(r)}</span>${chevB}</button>`).join("")}
         <button class="row all" data-spb><span class="t">Le spese di ogni mese<span class="s">${nSp(base.length)}, addebiti e budget</span></span><span class="v">${eur(sum(base.map(r => r.c)))}</span></button></div>`;
     }
     if (senza.length) out += `<div class="cath"><b>Senza data</b><span class="num">${eur(sum(senza.map(r => r.c)), 0)}</span></div><div class="list">${senza.map(r => `<button class="row er" data-id="${r.id}">${dotOf(r)}<span class="t">${esc(r.t)}${usdT(r)}<span class="s">${esc(r.cat)}</span></span><span class="f">${ogniTxt(r.ogni)}</span><span class="nx tbd">da definire</span><span class="v">${r.c ? eurS(r) : "—"}</span>${chevB}</button>`).join("")}</div>`;
@@ -5837,8 +5943,9 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
     const r = id == null ? null : byId(id);
     const t0 = new Date(TODAY); t0.setDate(t0.getDate() + 7);
     const dt = r ? prossima(r) : t0;
-    E = r ? {...r, val: r.usd ? "usd" : "eur", data: dt ? iso(dt) : "", nod: !r.d, varia: r.tipo === "budget", avviso: r.avviso || "def", con: r.con || "", link: r.link || "", nota: r.nota || "", sure: false}
-          : {id: null, dom: S.dom === "B" ? "B" : "G", cat: "", t: "", c: "", val: "eur", ogni: 1, data: iso(dt), varia: false, avviso: "def", con: "", link: "", nota: "", sure: false};
+    const pb = r && prossimoB(r);
+    E = r ? {...r, val: r.usd ? "usd" : "eur", data: dt ? iso(dt) : "", nod: !r.d, varia: r.tipo === "budget", bm: pb ? ymB(pb) : "", avviso: r.avviso || "def", con: r.con || "", link: r.link || "", nota: r.nota || "", sure: false}
+          : {id: null, dom: S.dom === "B" ? "B" : "G", cat: "", t: "", c: "", val: "eur", ogni: 1, data: iso(dt), varia: false, bm: "", avviso: "def", con: "", link: "", nota: "", sure: false};
     if (pre) Object.assign(E, pre);
     if (!E.cat) E.cat = [...new Set(attive().filter(x => x.dom === E.dom).map(x => x.cat))][0] || "";
     if (!E.cat) E.catNew = true;
@@ -5853,6 +5960,7 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
   function drawScheda(first) {
     const v = veil(), cats = [...new Set(R.filter(x => x.dom === E.dom).map(x => x.cat))];
     const nuova = E.id == null, dub = !E.varia && +E.ogni > 12 && !nuova && annoDubbio(byId(E.id)) && !E.ytouched;
+    const mb = E.varia && +E.ogni > 1 ? mesiBudget(+E.ogni, E.bm) : null; if (mb) E.bm = mb.bm;   // 14 dicembre 2026: un budget ogni N mesi dice in che mese parte
     const AVV = [["def", `Come nelle Impostazioni (${({"0": "il giorno", "1": "1 giorno prima", "3": "3 giorni prima", "7": "1 settimana prima"})[S.avv]})`], ["0", "Il giorno"], ["1", "1 giorno prima"], ["3", "3 giorni prima"], ["7", "1 settimana prima"], ["14", "2 settimane prima"], ["no", "Nessun avviso"]];
     const hint = !E.data ? "Non ha una data: scegline una e la spesa entra nei mesi." : E.nod && !E.ytouched ? "C'è solo il mese: scegli il giorno." : dub ? "C'è solo il mese: conferma l'anno." : +E.ogni === 1 ? "Poi ogni mese lo stesso giorno, da sola." : "Quando passa, si sposta da sola alla volta dopo.";
     v.innerHTML = `<div class="sheet" role="dialog" aria-label="${nuova ? "Nuova spesa" : esc(E.t)}">
@@ -5866,6 +5974,8 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
       ${E.val === "usd" ? `<div class="fhint" id="usdh">${usdH()}</div>` : ""}
       ${E.varia ? `<div class="fhint">Un budget: quanto conti di spendere, non un addebito con una data.</div>` : ""}
       <div class="fld"><span>Ogni</span><div class="ln"><select class="in" data-fs="ogni" style="width:150px">${OGNI.map(([n, l]) => `<option value="${n}" ${+E.ogni === n ? "selected" : ""}>${l.replace("Ogni ", "").replace(/^./, c => c.toUpperCase())}</option>`).join("")}</select><span class="calc num" id="calc">${calcTxt()}</span></div></div>
+      ${mb ? `<div class="fld"><span>Prossima volta</span><select class="in" data-fs="bm" style="width:170px"><option value="">Senza un mese</option>${mb.opts.map(([k, l]) => `<option value="${k}" ${k === E.bm ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+        <div class="fhint ${E.bm ? "" : "w"}">${mb.hint}</div>` : ""}
       ${E.varia ? "" : `<div class="fld"><span>Prossima volta</span><input class="in" type="date" data-f="data" value="${esc(E.data)}" style="width:170px"></div>
         <div class="fhint ${dub || !E.data || (E.nod && !E.ytouched) ? "w" : ""}">${hint}</div>`}
       <div class="fld"><span>Avviso</span><select class="in" data-fs="avviso">${AVV.map(([k, l]) => `<option value="${k}" ${E.avviso === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
@@ -5882,7 +5992,8 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
     q("[data-cur]").forEach(b => b.onclick = () => { E.val = E.val === "usd" ? "eur" : "usd"; if (E.val === "eur") E.usd = ""; drawScheda(); });
     q("[data-fs]").forEach(s => s.onchange = () => { if (s.value === "__new") { E.catNew = true; E.cat = ""; } else E[s.dataset.fs] = s.value; drawScheda(); });
     q("[data-sdom]").forEach(b => b.onclick = () => { if (E.dom === b.dataset.sdom) return; E.dom = b.dataset.sdom; E.cat = [...new Set(R.filter(x => x.dom === E.dom).map(x => x.cat))][0] || ""; E.catNew = !E.cat; drawScheda(); });
-    q("[data-varia]").forEach(b => b.onclick = () => { E.varia = b.dataset.varia === "1"; drawScheda(); });
+    // passando a «Varia» una spesa che ha già la sua data (non quella proposta a una spesa nuova), il budget parte da quel mese
+    q("[data-varia]").forEach(b => b.onclick = () => { E.varia = b.dataset.varia === "1"; if (E.varia && !E.bm && E.data && (E.id != null || E.ytouched)) E.bm = E.data.slice(0, 7); drawScheda(); });
     q("[data-x]").forEach(b => b.onclick = chiudi);
     q("[data-save]").forEach(b => b.onclick = salva);
     q("[data-arch]").forEach(b => b.onclick = () => { const r = byId(E.id); if (r) r.arch = true; persist(); chiudi(); render(); });
@@ -5903,7 +6014,9 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
     Object.assign(r, {t, dom: E.dom, cat: String(E.cat).trim() || "Altro", c: usd ? daUsd(c) : c, ogni: +E.ogni,
       avviso: E.avviso, con: E.con, link: E.link, nota: E.nota});
     if (usd) r.usd = c; else delete r.usd;
-    if (E.varia) r.tipo = "budget";
+    if (E.varia) { r.tipo = "budget";
+      // 14 dicembre 2026: un budget ogni N mesi tiene il mese da cui parte (e l'anno, se è ogni 2 o 3 anni); «Senza un mese» lo toglie
+      if (r.ogni > 1) tieniMese(r, E.bm); }
     else { r.tipo = r.ogni === 1 ? "fisso" : "rinnovo";
       // il giorno si salva solo se l'hai scelto: una spesa che aveva solo il mese non prende il primo del mese per sbaglio
       if (E.data && (E.ytouched || E.id == null || !E.nod)) { const [y, mo, d] = E.data.split("-").map(Number);
@@ -5977,7 +6090,10 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
     conti: {anno: y => { const d = annoDati(y); return {E: d.E, Sp: d.Sp, T: d.T, R: d.R, spe: d.spe}; }, peso: (mo, y) => pesoMese(mo, attive(), y), prossimo: mo => annoDi(mo), finora: (y, fino) => finora(y, fino), restaOggi,
       prossimi: (days, sez, dom) => { const era = [S.sez, S.dom]; S.sez = sez || "spese"; S.dom = dom || "tutto";   // come da quella pagina con quel filtro; poi tutto torna com'era
         try { return prossimi(days).map(x => `${x.r.id} ${x.dt.getDate()}/${x.dt.getMonth() + 1}${x.nod ? " senza giorno" : ""}`); } finally { [S.sez, S.dom] = era; } },
-      tasse12: () => prossTasse().map(x => ({t: x.t, y: x.dt.getFullYear(), m: x.dt.getMonth() + 1, c: x.c})), tra: d => traTxt(d), scadenze: y => scad(y).map(x => x.det)},   // anche questi
+      tasse12: () => prossTasse().map(x => ({t: x.t, y: x.dt.getFullYear(), m: x.dt.getMonth() + 1, c: x.c})), tra: d => traTxt(d), scadenze: y => scad(y).map(x => x.det),
+      // 14 dicembre 2026, le voci decise: la nota di Entrate col confronto, «Le spese, mese per mese», e il mese di un budget ogni N mesi
+      notaEntrate: () => (annoEnt(entRows()).match(/<p class="note">(.*?)<\/p>/) || ["", ""])[1].replace(/<[^>]+>/g, ""), speseAnno: () => annoBlk(attive()), perScadenza: () => spScad(attive()),
+      budget: {campo: mesiBudget, tieni: (r, bm) => { tieniMese(r, bm); return r; }, testo: id => prossimaTxt(byId(id))}},   // anche questi
   };
 })();
 </script>
@@ -6108,13 +6224,16 @@ const pDay = s => { if (!s) return null; if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(s)) 
   const y = TD.getFullYear(); return [y - 1, y, y + 1].map(yy => new Date(yy, mi, +d)).sort((p, q) => Math.abs(p - TD) - Math.abs(q - TD))[0]; };
 const showD = s => { if (!s) return s; const y = /^\d{4}-/.test(s);   // 13 dicembre 2026: una data lontana è scritta con l'anno, e lo mostra
   if (!EN && !y) return esc(s); const d = pDay(s); if (!d) return esc(s); return EN ? `${MS3[d.getMonth()]} ${d.getDate()}${y ? `, ${d.getFullYear()}` : ""}` : `${d.getDate()} ${MS3_IT[d.getMonth()]} ${d.getFullYear()}`; };
-/* la stagione: 12 settimane da lunedì; si imposta in Impostazioni */
+/* la stagione: 12 settimane dal giorno scelto in Impostazioni («Inizia il») */
 const STG = KD.stagione || {nome: T("Stagione 1", "Season 1"), da: iso(TD.getDay() === 1 || TD.getDay() === 2 ? WEEK0 : addD(WEEK0, 7))};
 const SN = STG.durata || 12, S0 = fromIso(STG.da), S1 = addD(S0, SN * 7 - 1);
 const inSeason = d => d >= S0 && d <= S1;
-/* 14 dicembre 2026: Math.round, non Math.floor. Da un lunedì all'altro, a cavallo dell'ora legale, passa un'ora in meno di sette giorni
-   interi: floor scendeva di uno, e dal 29 marzo 2027 la settimana di stagione era indietro di uno (app/dev/prova-minori.mjs) */
-const seasonWeek = d => { const n = Math.round((monday(d) - S0) / (7 * 864e5)) + 1; return n >= 1 && n <= SN ? n : 0; };
+/* 14 dicembre 2026: le settimane si contano dal giorno scelto in «Inizia il», non dal lunedì (deciso da Francesco): la prima sono i
+   primi sette giorni, qualunque giorno sia. Contando dal lunedì una stagione iniziata di venerdì, sabato o domenica restava «settimana 0»
+   fino al lunedì, e una iniziata a metà settimana tornava a 0 negli ultimi giorni, ancora dentro la stagione. I giorni si contano interi
+   (Math.round sui millisecondi): a cavallo dell'ora legale un giorno dura 23 o 25 ore, e dal 29 marzo 2027 la settimana era indietro
+   di uno (app/dev/prova-minori.mjs). Fuori stagione, prima dell'inizio o dopo la fine, resta 0 */
+const seasonWeek = d => { const g = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - S0) / 864e5), n = Math.floor(g / 7) + 1; return g >= 0 && n <= SN ? n : 0; };
 const SEASON = {nome: STG.nome, da: ddMon(S0), a: ddMon(S1), settimana: seasonWeek(TD)};
 const STATI_OB = EN ? {in_linea:"On track", da_correggere:"Needs adjusting", fuori_strada:"Off track", raggiunto:"Reached", abbandonato:"Dropped"} : {in_linea:"In linea", da_correggere:"Da correggere", fuori_strada:"Fuori strada", raggiunto:"Raggiunto", abbandonato:"Abbandonato"};
 
@@ -6303,8 +6422,21 @@ const calHidden = id => CMODE.v !== "aree" && state.calHide && state.calHide[id]
 const evStart = e => e.d != null ? addD(WEEK0, e.d) : fromIso(e.date);
 /* 5 dicembre 2026: anche un evento con l'orario può durare più giorni (finisce un altro giorno): allora sta nella riga in alto
    come quelli di tutto il giorno, una barra sola sui giorni che copre */
-const longEv = e => !!e.allDay || (e.days || 1) > 1;
-const spanN = e => (e.days || 1) > 1 ? e.days : 1;
+/* 14 dicembre 2026 (deciso da Francesco): di più giorni sono solo quelli di tutto il giorno e quelli con l'orario lunghi 24 ore o più.
+   Un evento 22:00 – 01:00 tocca due giorni ma resta un evento con l'orario: nella griglia comincia nel suo giorno e la parte dopo
+   mezzanotte (tailOf, in minuti) sta nel giorno dopo; negli elenchi (Mese, Cerca) sta nel giorno in cui comincia. Prima, arrivato da
+   Google, finiva nella riga in alto come «1 di 2» */
+const longEv = e => !!e.allDay || (e.dur || 0) >= 1440;
+const spanN = e => longEv(e) && (e.days || 1) > 1 ? e.days : 1;
+const tailOf = e => !longEv(e) && e.s + e.dur > 1440 ? e.s + e.dur - 1440 : 0;
+const endM = (s, dur) => (s + dur) % 1440;   // l'ora di fine sull'orologio: 22:00 + 3 h = 01:00, e a mezzanotte «00:00», mai «24:00»
+/* la scheda dell'evento, quando scegli l'ora di fine v (s = inizio, dur = durata di adesso, nD = giorni che tocca): in un evento più corto di
+   24 ore una fine prima dell'inizio è al giorno dopo (22:00 → 01:00 dura 3 ore; prima diventava in silenzio un evento di 15 minuti), una
+   dopo l'inizio è nello stesso giorno. Uno lungo 24 ore o più tiene i suoi giorni, come prima */
+const endDur = (s, dur, nD, v) => dur < 1440 ? (v > s ? v - s : v < s ? 1440 + v - s : 15) : Math.max(15, (nD - 1) * 1440 + v - s);
+/* e quando scegli il giorno di fine (n = quanti giorni tocca, endT = l'ora di fine): se la fine cadrebbe prima dell'inizio (da 22:00 → 01:00
+   del giorno dopo, riportata allo stesso giorno) l'evento dura un'ora, come quando gli dai un orario; prima 15 minuti */
+const endDayDur = (s, endT, n) => { const m = (n - 1) * 1440 + endT - s; return m >= 15 ? m : Math.min(60, 1440 - s); };
 /* 6 dicembre 2026: un evento già finito prende la classe "past" (nel tema chiaro è velato) */
 /* 14 dicembre 2026: l'ora si conta sull'orologio (giorno + minuti), non aggiungendo millisecondi alla mezzanotte: nei due giorni del
    cambio dell'ora la somma sbagliava di un'ora (il 31 ottobre 2027 un evento 10 – 11 risultava passato dalle 10). Lo stesso per
@@ -6393,6 +6525,9 @@ const logo = tinted => { const [a,b,c] = tinted ? ["#C9B2FF","#7656E0","#E6DBFF"
   return `<svg width="34" height="34" viewBox="0 0 100 100"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0.7" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="100" height="100" rx="22.5" fill="url(#${id})"/><g transform="translate(-1 -2.3) scale(1.02)"><path d="M22 52 C 32 76, 68 76, 78 52" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M25 38 C 29 29, 39 29, 43 38" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round"/><path d="M57 38 C 61 29, 71 29, 75 38" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round"/><circle cx="20" cy="56" r="5" fill="${c}" opacity=".75"/><circle cx="80" cy="56" r="5" fill="${c}" opacity=".75"/></g></svg>`; };
 
 const params = new URLSearchParams(location.search);
+/* 14 dicembre 2026: ?apri=<tag> (il tocco su una notifica, apriNotifica in fondo) esce subito dall'indirizzo, prima del primo render:
+   i passi che histSync aggiunge alla cronologia lo copierebbero, e tornando indietro un ricaricamento riaprirebbe la scheda */
+if (params.has("apri")) try { const u = new URL(location.href); u.searchParams.delete("apri"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); } catch (e) {}
 // 7 dicembre 2026, sera: padding dei blocchi evento scelto da Francesco a mano (mockup/blocchi-evento-editor.html): sul Mac 7 sopra e
 // sotto, 10 ai lati (era 3 · 8); sul telefono, dove titolo e orario sono più piccoli, 6 · 10. Per riprovarlo: ?evp=sopra,destra,sotto,sinistra (le pagine mockup/blocchi-evento-*.html lo cambiano dal vivo: EVP è un array, EVMIN una let)
 const EVP = (() => { const n = (params.get("evp") || "").split(",").map(Number); return n.length === 4 && n.every(x => x >= 0) ? n : matchMedia("(max-width:720px)").matches ? [6, 8, 6, 8] : [7, 8, 7, 8]; })();   // 7 dicembre, sera: ai lati 8 (era 10, troppo)
@@ -6445,12 +6580,32 @@ function unschedule(a){
   for (let i = FUT.length - 1; i >= 0; i--) if (ahead(FUT[i])) FUT.splice(i, 1);
   if (["pianificata", "da_ripianificare"].includes(a.stato)) a.stato = "da_fare";
 }
+/* 14 dicembre 2026 (deciso da Francesco: «Proponi domani»): il primo posto libero vero di un giorno, dalle 9:00 (oggi da adesso), in cui
+   l'azione sta tutta entro DAY_END senza cadere sopra un impegno; null se il giorno non ne ha più. Prima smetteva di cercare alle 21:00 e
+   restituiva comunque un orario: dopo le 21 poteva essere sopra un impegno, e alle 23:40 era «oggi alle 24:00» */
+const DAY_END = 22 * 60;   // l'ultima fine che propone anche «Quando…»
 function firstFree(a, d){
-  const busy = [...gevents.filter(x=>x.d===d).map(x=>[x.s,x.s+x.dur]), ...blocks.filter(x=>x.d===d).map(x=>[x.s,x.s+x.dur])];
-  let s = d === TODAY ? Math.max(9*60, Math.ceil(NOW_MIN/30)*30) : 9*60;
-  while (busy.some(([x,y]) => s < y && s + a.dur > x) && s < 21*60) s += 30;
-  return s;
+  const busy = busyOn(addD(WEEK0, d));
+  for (let s = d === TODAY ? Math.max(9*60, Math.ceil(NOW_MIN/30)*30) : 9*60; s + a.dur <= DAY_END; s += 30) if (!busy.some(([x,y]) => s < y && s + a.dur > x)) return s;
+  return null;
 }
+/* mettere un'azione in un giorno qualsiasi: in questa settimana è un blocco, nelle altre va tra quelli delle altre settimane (FUT) */
+function placeAt(a, date, s){
+  const i = baseIdx(date);
+  if (i >= 0) { schedule(a, i, s); return; }
+  if (a.stato === "da_ripianificare") blocks = blocks.filter(b => b.a !== a.id);   // 14 dicembre 2026: il blocco saltato se ne va anche ripianificando in un'altra settimana (come in schedule): prima restava, e l'azione aveva due blocchi
+  FUT.push({a: a.id, date: key(date), s, dur: a.dur}); a.stato = "pianificata";
+}
+/* «oggi» e il «+» del pannello: il primo posto libero dal giorno d (contato da lunedì di questa settimana) in avanti. Se quel giorno non ne
+   ha più (la sera), è domani, anche quando domani è nella settimana dopo; n dice di quanti giorni si è andati avanti */
+function putFirstFree(a, d){
+  for (let n = 0; n < 14; n++) { const s = firstFree(a, d + n); if (s == null) continue;
+    const date = addD(WEEK0, d + n); placeAt(a, date, s); return {date, s, n}; }
+  return null;
+}
+const dayLab = d => { const n = dOff(d) - TODAY, g = `${GG[(d.getDay() + 6) % 7]} ${d.getDate()}`; return n === 0 ? T("oggi", "today") : n === 1 ? T("domani", "tomorrow") : EN ? g : g.toLowerCase(); };
+const putWhen = (date, s) => `${dayLab(date)}${T(" alle ", " at ")}${hhmm(s)}`;   // «domani alle 09:00»
+const noRoom = () => T("Nessun posto libero nelle prossime due settimane: scegli tu quando", "No free slot in the next two weeks: choose when yourself");
 function toast(t){ state.toast = t; render(); setTimeout(() => { if (state.toast === t) { state.toast = ""; const el = $("#face .toast"); if (el) el.remove(); } }, 1800); }
 
 /* ================= Il giro: gira solo l'icona ================= */
@@ -6458,17 +6613,24 @@ let flipping = false;
 /* riquadri e schede aperte si chiudono quando cambi pagina o faccia: tornando, la pagina è com'era prima */
 function clearPops(){ state.cfab = false; state.cvSheet = false; state.ripSheet = false; state.qadd = null; state.repDraftNew = null; state.evDraft = null; state.emoFor = null; state.repFor = null; state.altFor = null; state.sel = null; state.confirm = null; if (MENU.el) menuClose(); }
 /* la scelta di giorno e ora (2 dicembre 2026: tre proposte non bastavano) */
+/* 14 dicembre 2026 (deciso da Francesco): gli orari occupati di un giorno, per proporre un posto a un'azione, sono una regola sola
+   per «Quando…», il pulsante «oggi», il «+» del pannello e le proposte: gli eventi con l'orario a cui partecipi e i blocchi di Kairos.
+   Un evento «senza di te» (di una bacheca condivisa) non occupa mai l'ora: prima la spegneva nei giorni di questa settimana e non
+   nelle altre. Un calendario nascosto invece occupa ancora, in ogni settimana: l'impegno c'è anche se non lo stai guardando */
 function busyOn(date){
-  const i = baseIdx(date);
-  if (i >= 0) return [...gevents.filter(x => x.d === i && !longEv(x)).map(x => [x.s, x.s + x.dur]), ...blocks.filter(x => x.d === i).map(x => [x.s, x.s + x.dur])];
-  return [...genEvents(date).filter(x => !longEv(x) && x.me !== false).map(x => [x.s, x.s + x.dur]), ...FUT.filter(f => f.date === key(date)).map(f => [f.s, f.s + f.dur])];
+  const k = dOff(date), i = baseIdx(date);
+  return [...gevents.filter(x => x.d === k && !longEv(x) && x.me !== false).map(x => [x.s, x.s + x.dur]),
+    ...gevents.filter(x => x.d === k - 1 && x.me !== false && tailOf(x)).map(x => [0, tailOf(x)]),   // la parte dopo mezzanotte di un evento cominciato il giorno prima
+    ...(i >= 0 ? blocks.filter(x => x.d === i).map(x => [x.s, x.s + x.dur]) : FUT.filter(f => f.date === key(date)).map(f => [f.s, f.s + f.dur]))];
 }
 function whenPicker(a, el, row, dayI = 0){
   const days = Array.from({length: 14}, (_, i) => addD(TD, i));
   const dl = (d, i) => i === 0 ? T("Oggi", "Today") : i === 1 ? T("Domani", "Tomorrow") : `${GG[(d.getDay() + 6) % 7]} ${d.getDate()}`;
-  const html = () => { const d = days[dayI], busy = busyOn(d), from = dayI === 0 ? Math.ceil(NOW_MIN / 30) * 30 : 7 * 60;
-    const times = []; for (let t = 7 * 60; t + a.dur <= 22 * 60; t += 30) times.push(t);
-    const free = t => t >= from && !busy.some(([x, y]) => t < y && t + a.dur > x);
+  const slots = i => { const d = days[i], busy = busyOn(d), from = i === 0 ? Math.ceil(NOW_MIN / 30) * 30 : 7 * 60, times = [];
+    for (let t = 7 * 60; t + a.dur <= DAY_END; t += 30) times.push(t);
+    return {d, times, free: t => t >= from && !busy.some(([x, y]) => t < y && t + a.dur > x)}; };
+  if (dayI === 0 && !slots(0).times.some(slots(0).free)) dayI = 1;   // 14 dicembre 2026: la sera, se oggi non ha più un orario libero, si apre già su domani (prima su un giorno tutto spento)
+  const html = () => { const {d, times, free} = slots(dayI);
     const sug = times.filter(free).filter(t => d.getDay() % 6 && inFascia((d.getDay() + 6) % 7, t)).slice(0, 1)[0] ?? times.find(free);
     return `<div class="wp"><div class="wph"><b>${esc(a.t)}</b><span>${dur(a.dur)}</span></div>
       <div class="wpd">${days.map((x, i) => `<button data-wd="${i}" class="${i === dayI ? "on" : ""} ${x.getDay() % 6 ? "" : "we"}"><small>${i < 2 ? "" : EN ? MS3[x.getMonth()] : MESI[x.getMonth()].slice(0, 3).toLowerCase()}</small>${dl(x, i)}</button>`).join("")}</div>
@@ -6476,13 +6638,11 @@ function whenPicker(a, el, row, dayI = 0){
       <div class="wpf">${sug != null ? `${T("Consigliato", "Suggested")}: <b>${hhmm(sug)}</b>` : T("Nessuno spazio libero in questo giorno", "No free time on this day")} · ${T("gli orari spenti sono occupati", "greyed-out times are busy")}</div></div>`; };
   const bind = m => {
     m.querySelectorAll("[data-wd]").forEach(b => b.onclick = ev => { ev.stopPropagation(); dayI = +b.dataset.wd; m.innerHTML = html(); bind(m); K.suono.scelta(1); });
-    m.querySelectorAll("[data-wt]").forEach(b => b.onclick = ev => { ev.stopPropagation(); const s0 = +b.dataset.wt, d = days[dayI], i = baseIdx(d);
+    m.querySelectorAll("[data-wt]").forEach(b => b.onclick = ev => { ev.stopPropagation(); const s0 = +b.dataset.wt, d = days[dayI];
       menuClose(() => {
         if (row) FX.volo = {id: a.id, rect: row.getBoundingClientRect(), copia: row.cloneNode(true)};
-        if (i >= 0) schedule(a, i, s0);
-        else { if (a.stato === "da_ripianificare") blocks = blocks.filter(b => b.a !== a.id);   // 14 dicembre 2026: il blocco saltato se ne va anche ripianificando in un'altra settimana (come in schedule): prima restava, e l'azione aveva due blocchi
-          FUT.push({a: a.id, date: key(d), s: s0, dur: a.dur}); a.stato = "pianificata"; }
-        toast(`${a.t} · ${EN && dayI > 1 ? dl(d, dayI) : dl(d, dayI).toLowerCase()}${T(" alle ", " at ")}${hhmm(s0)}`); }); });
+        placeAt(a, d, s0);
+        toast(`${a.t} · ${putWhen(d, s0)}`); }); });
   };
   menuOpen(el, "when:" + a.id, html(), bind);
 }
@@ -6907,9 +7067,10 @@ function bindCommon(){
   $$(".board .pc.hov").forEach(c => { const h = c.querySelector("h3[data-go]"); if (!h) return; c.classList.add("go");
     c.onclick = e => { if (e.target.closest(".act,button,input,select,textarea,a,label,.aadd,.add,[data-go],[data-more],[data-addto],[data-done]")) return; h.click(); }; });
   bindDrops(); bindBlocks();
-  $$("[data-plus]").forEach(b => b.onclick = e => { e.stopPropagation(); const a = A(b.dataset.plus), s = firstFree(a, state.day);
-    const row = b.closest(".act"); if (row) FX.volo = {id: a.id, rect: row.getBoundingClientRect(), copia: row.cloneNode(true)};
-    schedule(a, state.day, s); toast(`${a.t} · ${state.day===TODAY?T("oggi", "today"):EN?GIORNI[state.day]:GIORNI[state.day].toLowerCase()}${T(" alle ", " at ")}${hhmm(s)}`); });
+  $$("[data-plus]").forEach(b => b.onclick = e => { e.stopPropagation(); const a = A(b.dataset.plus);
+    const row = b.closest(".act"), volo = row && {id: a.id, rect: row.getBoundingClientRect(), copia: row.cloneNode(true)};
+    const r = putFirstFree(a, state.day); if (r && volo) FX.volo = volo;   // 14 dicembre 2026: se quel giorno non ha più posto va nel primo giorno che ne ha, e l'avviso dice quale
+    toast(!r ? noRoom() : r.n ? `${a.t} · ${putWhen(r.date, r.s)}` : `${a.t} · ${state.day===TODAY?T("oggi", "today"):EN?GIORNI[state.day]:GIORNI[state.day].toLowerCase()}${T(" alle ", " at ")}${hhmm(r.s)}`); });
   $$("[data-more]").forEach(b => b.onclick = () => { state.more[b.dataset.more] = true; render(); });
   $$("[data-addplan]").forEach(b => b.onclick = e => { e.stopPropagation(); state.addTo = "plan:" + b.dataset.addplan; state.more[b.dataset.addplan] = true; render(); $("#pat")?.focus(); });
   const pat = $("#pat");
@@ -6995,7 +7156,14 @@ function timeline(d, H, opts={}){
   const evCls = e => CMODE.v === "cal" ? "cc" : CMODE.v === "bordo" ? "cb" : "";
   // 7 dicembre 2026: un evento trascinato che aspetta la risposta di Salva (serie o invitati) si vede già dove l'hai lasciato
   const evAt = e => { const gi = gevents.indexOf(e), dr = state.evDraft, m = state.mvAsk; return dr && dr.mv && dr.ref === gi ? dr : m && m.i === gi ? m : e; };
-  const ev = gevents.filter(e => evAt(e).d === d && !longEv(e) && okArea(e.acc) && !calHidden(calOfEvent(e)) && (e.me !== false || state.board === "tutto")).map(e => `<div class="ev g ${evCls(e)} ${evPast(e) ? "past" : ""} ${e.me === false ? "ghost" : evSt(e)} ${e.dur <= 45 ? "sh" : ""} ${state.evDraft && state.evDraft.ref === gevents.indexOf(e) ? "editing" : ""}" data-gi="${gevents.indexOf(e)}" title="${esc(calName(calOfEvent(e)))}${e.me === false ? T(" · senza di te", " · without you") : ""}" data-fam="${calFam(calOfEvent(e))}" style="top:${(evAt(e).s-START*60)/60*H + 1}px;height:${Math.max(EVMIN, e.dur/60*H-1)}px;z-index:${Math.round(e.s/15)};--c:${calCol(calOfEvent(e))}">${evIn(emo(e) + esc(e.t), evAt(e).s, e.dur, Math.max(EVMIN, e.dur/60*H-1))}${tfold(e)}</div>`).join("");
+  /* 14 dicembre 2026: un evento che passa mezzanotte (22:00 – 01:00) è lo stesso blocco in due pezzi: nel suo giorno fino a mezzanotte, e
+     nel giorno dopo (anche se è in un'altra settimana) da mezzanotte alla fine («tail»: si apre col clic, si trascina dal primo pezzo).
+     Tutti e due hanno il titolo e l'orario intero. Prima il blocco usciva dal fondo della giornata */
+  const gOk = e => !longEv(e) && okArea(e.acc) && !calHidden(calOfEvent(e)) && (e.me !== false || state.board === "tutto");
+  const gDiv = (e, top, mins, tail) => { const h = Math.max(EVMIN, mins/60*H-1);
+    return `<div class="ev g ${evCls(e)} ${tail ? "tail" : ""} ${evPast(e) ? "past" : ""} ${e.me === false ? "ghost" : evSt(e)} ${mins <= 45 ? "sh" : ""} ${state.evDraft && state.evDraft.ref === gevents.indexOf(e) ? "editing" : ""}" data-gi="${gevents.indexOf(e)}" title="${esc(calName(calOfEvent(e)))}${e.me === false ? T(" · senza di te", " · without you") : ""}" data-fam="${calFam(calOfEvent(e))}" style="top:${(top-START*60)/60*H + 1}px;height:${h}px;z-index:${Math.round(top/15)};--c:${calCol(calOfEvent(e))}">${evIn(emo(e) + esc(e.t), evAt(e).s, e.dur, h)}${tfold(e)}</div>`; };
+  const ev = gevents.filter(e => gOk(e) && evAt(e).d === d).map(e => gDiv(e, evAt(e).s, Math.min(e.dur, 1440 - evAt(e).s))).join("")
+    + gevents.filter(e => gOk(e) && evAt(e).d === d - 1 && evAt(e).s + e.dur > 1440).map(e => gDiv(e, 0, evAt(e).s + e.dur - 1440, true)).join("");
   const kb = blocks.map((b,i) => [b,i]).filter(([b]) => b.d === d && okArea(areaOf(A(b.a))) && !calHidden(calOfAction(A(b.a)))).map(([b,i]) => {
     const a = A(b.a), h = Math.max(EVMIN, b.dur/60*H - 1), kc = CMODE.v === "aree" ? areaColor(areaOf(a)) : calCol(calOfAction(a));
     return `<div class="ev k ${b.dur <= 45 ? "sh" : ""} ${a.stato} ${isOff(a)?"off":""} ${state.sel===i?"sel":""} cc" draggable="true" data-b="${i}" title="${esc(calOfAction(a))}" data-fam="${calFam(calOfAction(a))}" style="top:${(b.s-START*60)/60*H + 1}px;height:${h}px;z-index:${Math.round(b.s/15)};--c:${kc}">${evIn(emo(a) + esc(a.t), b.s, b.dur, h)}</div>`;
@@ -7008,12 +7176,12 @@ function timeline(d, H, opts={}){
   const fut = d >= 0 && d < 7 ? "" : FUT.filter(f => f.date === key(dt) && A(f.a) && !calHidden(calOfAction(A(f.a)))).map(f => { const a = A(f.a), c = calOfAction(a);
     return `<div class="ev k cc pianificata" data-fam="${calFam(c)}" style="top:${(f.s-START*60)/60*H + 1}px;height:${Math.max(EVMIN, f.dur/60*H-1)}px;--c:${calCol(c)}">${evIn(emo(a) + esc(a.t), f.s, f.dur, Math.max(EVMIN, f.dur/60*H-1))}</div>`; }).join("");
   const now = d === TODAY ? `<div class="now" style="top:${(NOW_MIN-START*60)/60*H}px"></div>${opts.labels && NOWL.v === "notion" ? `<span class="nowp nowpd" style="top:${(NOW_MIN-START*60)/60*H}px">${hhmm(NOW_MIN)}</span>` : ""}` : "";
-  let hint = "";
-  if (opts.hint && d === TODAY && ![...blocks, ...gevents].some(x => x.d === d && x.s < 18.5*60 && x.s + x.dur > 17*60))
-    hint = `<div class="hint" style="top:${(17*60-START*60)/60*H}px;height:${1.5*H-2}px">${T("Libero 17:00 – 18:30 · trascina qui", `Free ${hhmm(17*60)} – ${hhmm(18.5*60)} · drag here`)}</div>`;
   const dr = state.evDraft, ghost = dr && dr.ref == null && dr.d === d && state.face === "cal"
     ? `<div class="ev cc nev ${dr.allDay ? "" : "nmov"}" title="${dr.allDay ? "" : T("Trascina per spostarlo", "Drag to move it")}" data-fam="${calFam(dr.cal)}" style="top:${dr.allDay ? 0 : (dr.s-START*60)/60*H}px;height:${dr.allDay ? 18 : Math.min(dr.dur, TL1*60 - dr.s)/60*H-1}px;--c:${calCol(dr.cal)}"><div class="n">${emo(dr)}${esc(dr.t || T("Nuovo evento", "New event"))}</div>${dr.allDay ? "" : `<div class="tm">${hhmm(dr.s)} – ${hhmm((dr.s+dr.dur) % 1440)}</div>`}</div>` : "";
-  return `<div class="tl ${opts.cls||""}" data-d="${d}" data-h="${H}" style="height:${(END-START)*H}px">${bandsFor(wdOf(d), H)}${hrs}${ev}${kb}${fut}${pr}${ghost}${now}${hint}</div>`;
+  // 14 dicembre 2026: anche l'evento che stai creando, se passa mezzanotte, ha il suo pezzo nel giorno dopo
+  const ghostT = dr && dr.ref == null && !dr.allDay && dr.d === d - 1 && tailOf(dr) && state.face === "cal"
+    ? `<div class="ev cc nev tail" data-fam="${calFam(dr.cal)}" style="top:0;height:${tailOf(dr)/60*H-1}px;--c:${calCol(dr.cal)}"><div class="n">${emo(dr)}${esc(dr.t || T("Nuovo evento", "New event"))}</div><div class="tm">${hhmm(dr.s)} – ${hhmm(endM(dr.s, dr.dur))}</div></div>` : "";
+  return `<div class="tl ${opts.cls||""}" data-d="${d}" data-h="${H}" style="height:${(END-START)*H}px">${bandsFor(wdOf(d), H)}${hrs}${ev}${kb}${fut}${pr}${ghost}${ghostT}${now}</div>`;
 }
 /* 3 dicembre 2026: i giorni continuano di lato (una settimana prima, quattro dopo) e col trackpad scorrono liberi;
    nel mockup solo questa settimana ha dei dati, le altre si vedono ma non si aprono */
@@ -7098,7 +7266,7 @@ function schedOn(d){
   const fut = FUT.filter(f => f.date === key(d) && A(f.a) && !calHidden(calOfAction(A(f.a)))).map(f => ({s:f.s, dur:f.dur, t:A(f.a).t, e:A(f.a), c:calOfAction(A(f.a)), k:true}));
   return {ad, list:[...ev, ...kb, ...fut].sort((x, y) => x.s - y.s)};
 }
-const schCard = x => `<div class="sev ${x.ad ? "ad" : ""} ${x.k ? "kb" : ""} ${x.ghost ? "ghost" : x.e ? evSt(x.e) : ""}" ${x.gi != null && x.gi >= 0 ? `data-gi="${x.gi}"` : ""} data-fam="${calFam(x.c)}" style="--c:${calCol(x.c)}"><b>${emo(x.e)}${esc(x.t)}${x.part || ""}</b>${x.ad ? "" : `<small>${hhmm(x.s)} – ${hhmm(x.s + x.dur)}</small>`}${tfold(x.e)}</div>`;
+const schCard = x => `<div class="sev ${x.ad ? "ad" : ""} ${x.k ? "kb" : ""} ${x.ghost ? "ghost" : x.e ? evSt(x.e) : ""}" ${x.gi != null && x.gi >= 0 ? `data-gi="${x.gi}"` : ""} data-fam="${calFam(x.c)}" style="--c:${calCol(x.c)}"><b>${emo(x.e)}${esc(x.t)}${x.part || ""}</b>${x.ad ? "" : `<small>${hhmm(x.s)} – ${hhmm(endM(x.s, x.dur))}</small>`}${tfold(x.e)}</div>`;
 const capM = (d, yr) => `${MESI[d.getMonth()][0].toUpperCase()}${MESI[d.getMonth()].slice(1)}${yr && d.getFullYear() !== TD.getFullYear() ? " " + d.getFullYear() : ""}`;
 function calSchedule(){
   const start = addD(monday(state.anchor), -7); let h = "", lastM = -1;
@@ -7151,11 +7319,11 @@ function calMove(n){
    solo in questa settimana (bindDrops) */
 function timelineFor(d, H, opts={}){ return timeline(dOff(d), H, opts); }
 /* la riga "tutto il giorno": compleanni e scadenze, sopra le ore (2 dicembre 2026) */
-const adFor = d => { const i = baseIdx(d);
-  // questa settimana: i suoi eventi, più quelli di più giorni cominciati prima e che arrivano fin qui
-  const src = i < 0 ? (g => [...g, ...gevents.filter(e => spanN(e) > 1 && covers(e, d) && !g.includes(e) && !g.some(x => x.id && x.id === e.id))])(genEvents(d)) : (g => [...g, ...GEV.filter(e => spanN(e) > 1 && baseIdx(fromIso(e.date)) < 0 && covers(e, d) && !g.some(x => x === e || (x.id && x.id === e.id) || (!x.id && x.t === e.t && x.date === e.date)))])(gevents.filter(e => e.d === i || (spanN(e) > 1 && covers(e, d))));
-  // 7 dicembre 2026: un evento di più giorni cominciato la settimana prima sta sia in gevents sia in GEV: si tiene una volta sola
-  // (sul telefono la vista Giorno mostrava due volte "Holiday bridge 3 di 4"; la settimana del Mac li univa già per id)
+/* 14 dicembre 2026: gli eventi di un giorno vengono solo da gevents (genEvents: quelli del giorno, più quelli di più giorni che lo
+   coprono, anche se cominciati una settimana prima). Prima, per i giorni di questa settimana, si aggiungevano quelli di più giorni
+   presi da GEV, la copia di quello che Google ha: un evento cominciato la settimana prima, eliminato o accorciato qui, restava nella
+   riga com'era finché Google non confermava (senza rete, finché non tornava). gevents li ha già tutti dal 6 dicembre 2026 */
+const adFor = d => { const src = genEvents(d);
   return src.filter(e => longEv(e) && okArea(e.acc) && !calHidden(calOfEvent(e)) && (e.me !== false || state.board === "tutto")).sort(bySpan); };
 const giAttr = e => { const gi = gevents.indexOf(e); return gi >= 0 ? `data-gi="${gi}"` : ""; };
 const adChip = (e, d, cut = {}) => `<button class="adev ${cut.l ? "cl" : ""} ${cut.r ? "cr" : ""} ${evPast(e) ? "past" : ""} ${evSt(e)}" ${giAttr(e)} data-fam="${calFam(calOfEvent(e))}" style="--c:${calCol(calOfEvent(e))}" title="${esc(calOfEvent(e))}">${emo(e)}${!e.allDay && (!d || dayOf(e, d) === 1) ? `<em class="adt">${hhmm(e.s)}</em>` : ""}<span>${esc(e.t)}</span>${partLab(e, d)}${tfold(e)}</button>`;
@@ -7166,7 +7334,7 @@ const adRow = (days, cols, lab = true) => {
   const per = days.map(d => adFor(d)); if (!per.some(l => l.length)) return "";
   const ico = (st = "") => `<div class="adico" ${st}>${ADICO}</div>`;
   if (days.length < 2) return `<div class="wkad one" style="grid-template-columns:${cols}">${lab ? ico() : ico(`aria-hidden="true"`).replace('class="adico"', 'class="adico ab"')}<div class="adc">${per[0].map(e => adChip(e, days[0])).join("")}</div></div>`;
-  const seen = new Set(), bars = [], lanes = [], o = lab ? 2 : 1;   // lo stesso evento può arrivare da gevents e da GEV: si riconosce dall'id
+  const seen = new Set(), bars = [], lanes = [], o = lab ? 2 : 1;   // lo stesso evento di più giorni torna in ogni giorno che copre: si riconosce dall'id
   per.forEach((l, k) => l.forEach(e => { const id = e.id || e; if (spanN(e) > 1 && !seen.has(id)) { seen.add(id);
     const n = dayOf(e, days[k]), b = Math.min(days.length - 1, k + spanN(e) - n); bars.push({e, a: k, b, l: n > 1, r: k + spanN(e) - n > b}); } }));
   bars.forEach(x => { let L = lanes.findIndex(end => end < x.a); if (L < 0) { L = lanes.length; lanes.push(-1); } lanes[L] = x.b; x.L = L; });
@@ -7192,7 +7360,7 @@ function calWeekBody(){
     <div class="wkb" id="wkb" style="grid-template-columns:${cols}"><div class="hcol">${Array.from({length:TL1-TL0},(_,i) => `<div>${i?hhL((TL0+i)*60):""}</div>`).join("")}${nowWk(days, H, "p")}</div>${days.map(d => timelineFor(d, H, {cls: (sameD(d,state.anchor)?"on":"") + (isWE(d)?" we":"")})).join("")}${nowWk(days, H, "l")}</div>
   </div>`;
 }
-const calDayBody = () => `${adRow([state.anchor], "74px minmax(0,780px)")}<div class="dayv" id="dv">${timelineFor(state.anchor, Math.max(52, Math.floor((innerHeight - 186) / 15)), {labels:true, hint:true})}</div>`;
+const calDayBody = () => `${adRow([state.anchor], "74px minmax(0,780px)")}<div class="dayv" id="dv">${timelineFor(state.anchor, Math.max(52, Math.floor((innerHeight - 186) / 15)), {labels:true})}</div>`;   // 14 dicembre 2026: senza "Libero … trascina qui", come nel telefono e nel pannello di Goals
 /* telefono, vista "settimana": tre giorni, come Google Calendar (2 dicembre 2026) */
 /* 6 dicembre 2026 · 3 giorni: i giorni seguono il dito e si fermano sul giorno più vicino (un giorno alla volta, o più con uno
    scatto veloce). Si disegnano anche i 3 giorni prima e i 3 dopo, fuori vista a sinistra e a destra; la colonna delle ore resta ferma */
@@ -7379,7 +7547,7 @@ function renderCalFace(){
     const h = tl.offsetHeight / (TL1 - TL0), off = tl.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop;
     if (state.tlNow) { const nw = new Date(), hr = nw.getHours() + nw.getMinutes() / 60;   // l'ora di adesso a un terzo dall'alto
       state.tlHr = Math.max(TL0, Math.min(hr - el.clientHeight / h / 3, TL1 - el.clientHeight / h)); state.tlAuto = false; }
-    else if (state.tlAuto || state.tlHr == null) { const tops = [...el.querySelectorAll(".tl:not(.bf) .ev:not(.nev)")].map(e => e.getBoundingClientRect().top - tl.getBoundingClientRect().top).filter(t => t >= 0);
+    else if (state.tlAuto || state.tlHr == null) { const tops = [...el.querySelectorAll(".tl:not(.bf) .ev:not(.nev):not(.tail)")].map(e => e.getBoundingClientRect().top - tl.getBoundingClientRect().top).filter(t => t >= 0);
       state.tlHr = tops.length ? Math.max(TL0, TL0 + Math.min(...tops) / h - .5) : 7; }
     el.scrollTop = off + (state.tlHr - TL0) * h; const set = el.scrollTop; el.classList.toggle("scr", el.scrollTop > 2);
     el.onscroll = () => { if (!el.isConnected) return; el.classList.toggle("scr", el.scrollTop > 2); if (Math.abs(el.scrollTop - set) < 2) return; state.tlAuto = false; state.tlHr = TL0 + (el.scrollTop - off) / h; }; });
@@ -7416,7 +7584,7 @@ function renderCalFace(){
     const h1 = $(".capp .top h1"), days = [...sc.querySelectorAll(".schd")];
     const head = () => { const top = days.find(el => el.offsetTop + el.offsetHeight > sc.scrollTop + 8); if (top && h1) h1.textContent = capM(fromKey(top.dataset.k), true); };
     head(); sc.onscroll = () => { state.schY = sc.scrollTop; head(); }; } }
-  $$("[data-cfnew]").forEach(b => b.onclick = () => { const i = baseIdx(state.anchor), d = i >= 0 || state.calView === "giorno" ? dOff(state.anchor) : TODAY, s0 = firstFree({dur: 60}, d);
+  $$("[data-cfnew]").forEach(b => b.onclick = () => { const i = baseIdx(state.anchor), d = i >= 0 || state.calView === "giorno" ? dOff(state.anchor) : TODAY, s0 = firstFree({dur: 60}, d) ?? (d === TODAY ? Math.min(23 * 60, Math.ceil(NOW_MIN / 30) * 30) : 9 * 60);   // 14 dicembre 2026: un evento nuovo resta nel giorno che guardi; se non ha più un'ora libera parte da adesso (al più tardi alle 23:00), non più dalle «24:00»
     state.cfab = false; state.evDraft = {...newDraft(d, s0, 60), allDay: b.dataset.cfnew === "ad"}; state.evFocus = true; state.evAnim = true; K.suono.scelta(1, 2); render(); });   // 7 dicembre 2026: creare un evento si sente (il tic di premi quasi non si sentiva)
   if (state.cfab && !K.ridotto()) $$(".cfdial button").forEach((b, i, all) => K.anima(b, [{opacity:0, transform:"translateY(12px) scale(.96)"}, {opacity:1, transform:"none"}], {ms: 200, delay: (all.length - 1 - i) * 45, ease:"kit.land", tieni:false}));
   $$("[data-cvm]").forEach(b => b.onclick = e => { e.stopPropagation(); if (MENU.key === "cvm") return menuClose();
@@ -7608,7 +7776,7 @@ const emoK = e => { if (EMS.has(e)) return EMS.get(e); let k = 1;
       k = Math.max(.8, Math.min(.79 / p, 1.08, .92 / mx)); } } catch (er) {}
   if (!(k > .5 && k < 1.5)) k = 1; EMS.set(e, k); return k; };
 const evIn = (tit, s, dur, hpx) => { const m = /^<span class="emo">([\s\S]*?)<\/span>/.exec(tit); if (m) tit = tit.slice(m[0].length);
-  return `${m ? `<span class="emo" style="--ek:${emoK(m[1]).toFixed(3)}">${m[1]}</span>` : ""}<div class="n" style="--nl:${Math.max(1, phoneMQ.matches ? Math.floor((hpx - EVP[0] - EVP[2] - 16) / 16.5) : Math.floor((hpx - EVP[0] - EVP[2] - 15) / 15.6))}">${tit}</div><div class="tm">${hrange(s, Math.min(1440, s + dur))}</div>`; };   // 7 dicembre 2026: l'emoji davanti al titolo esce dal titolo, in una colonna sua · 2 dicembre 2026: un evento corto occupa comunque due righe, così titolo e orario si leggono senza cliccare
+  return `${m ? `<span class="emo" style="--ek:${emoK(m[1]).toFixed(3)}">${m[1]}</span>` : ""}<div class="n" style="--nl:${Math.max(1, phoneMQ.matches ? Math.floor((hpx - EVP[0] - EVP[2] - 16) / 16.5) : Math.floor((hpx - EVP[0] - EVP[2] - 15) / 15.6))}">${tit}</div><div class="tm">${hrange(s, endM(s, dur))}</div>`; };   // 7 dicembre 2026: l'emoji davanti al titolo esce dal titolo, in una colonna sua · 2 dicembre 2026: un evento corto occupa comunque due righe, così titolo e orario si leggono senza cliccare
 function wdOf(d){ return ((d % 7) + 7) % 7; }   // 10 dicembre 2026: d conta da lunedì di questa settimana; per gli altri giorni serve il giorno della settimana
 const inFascia = (d, s) => wdOf(d) < 5 && FASCE.some(f => s >= f.a * 60 && s < f.b * 60);
 /* 4 dicembre 2026 · un evento che si ripete va su Google come serie (RRULE, senza fine): con Google Meet, Google dà un solo link
@@ -7645,10 +7813,10 @@ function mvDone(how){ const m = state.mvAsk; if (!m) return; state.mvAsk = null;
    l'anello torna, viola, quando ti muovi coi tasti */
 /* 7 dicembre 2026: "oggi, lunedì 7 dicembre · 12:00 – 13:00", il giorno per esteso */
 function mvWhen(d, s, dur){ const dt = addD(WEEK0, d), g = GIORNI[(dt.getDay() + 6) % 7], gg = EN ? g : g.toLowerCase();
-  return `${d === TODAY ? T("oggi, ", "today, ") : ""}${gg} ${dt.getDate()} ${MESI[dt.getMonth()]} · ${hrange(s, Math.min(1440, s + dur)).replace(/–/g, " – ")}`; }
+  return `${d === TODAY ? T("oggi, ", "today, ") : ""}${gg} ${dt.getDate()} ${MESI[dt.getMonth()]} · ${hrange(s, endM(s, dur)).replace(/–/g, " – ")}`; }
 // 8 dicembre 2026: il quando breve per la descrizione di Stai ancora modificando? (sta su una riga col nome): «oggi, 10:00 – 11:00», «mer 9 dic, 10:00 – 11:00»
 function mvWhenB(d, s, dur){ const dt = addD(WEEK0, d), g = GIORNI[(dt.getDay() + 6) % 7].slice(0, 3), mm = MESI[dt.getMonth()].slice(0, 3);
-  const h = hrange(s, Math.min(1440, s + dur)).replace(/\s*–\s*/g, " – ");
+  const h = hrange(s, endM(s, dur)).replace(/\s*–\s*/g, " – ");
   return `${d === TODAY ? T("oggi", "today") : EN ? `${g} ${dt.getDate()} ${mm}` : `${g.toLowerCase()} ${dt.getDate()} ${mm.toLowerCase()}`}, ${h}`; }
 function kFocus(b){ b.dataset.kf = 1; b.focus({preventScroll: true}); b.addEventListener("blur", () => delete b.dataset.kf, {once: true}); }
 function mvShake(){ const b = $("#mvask .exconfb"); if (!b) return; b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); if (navigator.vibrate) navigator.vibrate(30); }
@@ -7709,7 +7877,7 @@ function bindCreate(){
       const c = cols.find(c => { const r = c.getBoundingClientRect(); return ev.clientX >= r.left && ev.clientX < r.right; });
       if (c && +c.dataset.d !== d) { d = +c.dataset.d; c.appendChild(nm); }
       s1 = Math.max(TL0*60, Math.min(TL1*60 - Math.min(dr.dur, 60), s0 + Math.round((ev.clientY - y0) / H * 60 / 15) * 15));
-      nm.style.top = `${(s1 - TL0*60) / 60 * H}px`; const tm = nm.querySelector(".tm"); if (tm) tm.textContent = `${hhmm(s1)} – ${hhmm(Math.min(1440, s1 + dr.dur))}`; };
+      nm.style.top = `${(s1 - TL0*60) / 60 * H}px`; const tm = nm.querySelector(".tm"); if (tm) tm.textContent = `${hhmm(s1)} – ${hhmm(endM(s1, dr.dur))}`; };
     const up = () => { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); document.body.classList.remove("kmove");
       if (!moved) return; const k = ev2 => { ev2.stopPropagation(); ev2.preventDefault(); }; addEventListener("click", k, {capture: true, once: true}); setTimeout(() => removeEventListener("click", k, true), 0);
       if (d !== d0 || s1 !== s0) { dr.d = d; dr.s = s1; render(); } };
@@ -7727,7 +7895,7 @@ function bindCreate(){
     const place = () => { const c = cols.find(c => { const r = c.getBoundingClientRect(); return cx >= r.left && cx < r.right; });
       if (c && +c.dataset.d !== d) { d = +c.dataset.d; c.appendChild(el); }
       s1 = Math.max(TL0*60, Math.min(TL1*60 - Math.min(x.dur, 60), s0 + Math.round((cy - y0 + (sc ? sc.scrollTop - st0 : 0)) / H * 60 / 15) * 15));
-      el.style.top = `${(s1 - TL0*60) / 60 * H + 1}px`; if (tm) tm.textContent = hrange(s1, Math.min(1440, s1 + x.dur)); };
+      el.style.top = `${(s1 - TL0*60) / 60 * H + 1}px`; if (tm) tm.textContent = hrange(s1, endM(s1, x.dur)); };
     const auto = () => { raf = 0; if (!sc) return; const r = sc.getBoundingClientRect(), et = 48, eb = touch ? 120 : 48;   // in basso, sul telefono, c'è la barra
       const v = cy < r.top + et ? -Math.ceil((r.top + et - cy) / 5) : cy > r.bottom - eb ? Math.ceil((cy - r.bottom + eb) / 5) : 0; if (!v) return;
       const b = sc.scrollTop; sc.scrollTop += v; if (sc.scrollTop !== b) place(); raf = requestAnimationFrame(auto); };
@@ -7738,7 +7906,7 @@ function bindCreate(){
         if (cancel || (d === d0 && s1 === s0)) { render(); return; }
         const j = gFind(x); if (j < 0) { render(); return; }   // 13 dicembre 2026: l'evento non c'è più (tolto su Google mentre lo trascinavi)
         state.sel = null; state.mvAsk = {i: j, ev: gevents[j], d, s: s1}; K.suono.posato(); render(); } }; };
-  $$(".capp .tl:not(.ro) .ev.g[data-gi]:not(.ghost)").forEach(el => {
+  $$(".capp .tl:not(.ro) .ev.g[data-gi]:not(.ghost):not(.tail)").forEach(el => {
     el.addEventListener("pointerdown", e => {
       if (e.button !== 0 || e.pointerType === "touch" || state.evDraft || state.mvAsk) return;
       const x = gevents[+el.dataset.gi]; if (!x || x.allDay || x.guest) return;
@@ -7825,6 +7993,7 @@ function renderEvEditor(){
   /* 5 dicembre 2026, come Notion Calendar: prima gli orari, poi il giorno (anche più giorni: inizio → fine), sotto "Tutto il giorno" e la ripetizione.
      Pochi selettori: valori scritti che si cliccano; quello che non ha un valore è più opaco */
   const nD = dr.allDay ? Math.max(1, dr.days || 1) : Math.floor((dr.s + dr.dur - 1) / 1440) + 1, endDay = addD(day, nD - 1), endT = dr.s + dr.dur - (nD - 1) * 1440;
+  const endShow = dr.dur < 1440 ? endT % 1440 : endT;   // 14 dicembre 2026: in un evento più corto di 24 ore la fine a mezzanotte si legge «00:00» (è quella che scegli dal menu), non «24:00»
   const dlab = x => EN ? `${GG[(x.getDay() + 6) % 7]}, ${MS3[x.getMonth()]} ${x.getDate()}` : `${GG[(x.getDay() + 6) % 7].toLowerCase()} ${x.getDate()} ${MESI[x.getMonth()].slice(0, 3)}`;
   const REPL = EN ? [["no","Does not repeat"],["g","Every day"],["f","Every weekday"],["s",`Every week on ${gw}`],["m",`Every month on day ${nth}`],["a",`Every year on ${MESI[day.getMonth()]} ${nth}`]] : [["no","Non si ripete"],["g","Ogni giorno"],["f","Nei giorni feriali"],["s",`Ogni settimana di ${gw.toLowerCase()}`],["m",`Ogni mese il ${nth}`],["a",`Ogni anno il ${nth} ${MESI[day.getMonth()]}`]];
   const VISL = EN ? [["predefinita","Default visibility"],["pubblica","Public"],["privata","Private"]] : [["predefinita","Visibilità predefinita"],["pubblica","Pubblico"],["privata","Privato"]];
@@ -7884,9 +8053,9 @@ function renderEvEditor(){
       <span class="ttl"><textarea class="ext" id="ext" rows="1" placeholder="${G || dr.oth ? esc(dr.gt || "") : dr.ref == null ? T("Nuovo evento", "New event") : T("Titolo", "Title")}" spellcheck="false">${esc(dr.t)}</textarea>${(G || dr.oth) && !dr.gback && titMine(gevents[dr.ref]) ? (gl => `<button class="gback" data-x="gback" data-tip="${gl}" aria-label="${gl}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>`)(esc(T(`Torna a «${dr.gt || ""}», il titolo di Google`, `Back to “${dr.gt || ""}”, the Google title`))) : ""}</span><button class="ibtn exx" data-x="close" title="${T("Chiudi (Esc)", "Close (Esc)")}" aria-label="${T("Chiudi", "Close")}">${I.x}</button></div>
     <div class="exb">
       <div class="er"><span class="ei">${ICO("clock")}</span><div class="ec">
-        ${G ? `<div class="xline"><span class="xtx">${dr.allDay ? T("Tutto il giorno", "All day") : `${hhmm(dr.s)}<span class="arr">→</span>${hhmm(endT)}${nD === 1 ? `<em>${dur(dr.dur)}</em>` : ""}`}</span></div>
+        ${G ? `<div class="xline"><span class="xtx">${dr.allDay ? T("Tutto il giorno", "All day") : `${hhmm(dr.s)}<span class="arr">→</span>${hhmm(endShow)}${nD === 1 || dr.dur < 1440 ? `<em>${dur(dr.dur)}</em>` : ""}`}</span></div>
         <div class="xline"><span class="xtx mu">${dlab(day)}${nD > 1 ? ` → ${dlab(endDay)}` : ""}${dr.rep === "serie" ? " · " + T("si ripete", "repeats") : ""}</span></div>` : `<div class="xline">${dr.allDay ? `<button class="xb dim xtm" data-x="timed" title="${T("Dai un orario all'evento", "Give the event a time")}">${hhmm(dr.s)}</button><span class="arr dim">→</span><button class="xb dim xtm" data-x="timed" title="${T("Dai un orario all'evento", "Give the event a time")}">${hhmm(Math.min(dr.s + 60, 1440))}</button>`
-          : `${OREF("exs", dr.s)}<span class="arr">→</span>${OREF("exe", endT)}${nD === 1 ? `<em>${dur(dr.dur)}</em>` : ""}`}</div>
+          : `${OREF("exs", dr.s)}<span class="arr">→</span>${OREF("exe", endShow)}${nD === 1 || dr.dur < 1440 ? `<em>${dur(dr.dur)}</em>` : ""}`}</div>
         <div class="xline dpl"><button class="xd ${dpW === "s" ? "act" : ""}" data-dp="s">${dlab(day)}${CHV}</button><span class="arr ${nD > 1 ? "" : "dim"}">→</span><button class="xd ${nD > 1 ? "" : "dim"} ${dpW === "e" ? "act" : ""}" data-dp="e" title="${T("Fino a che giorno", "Until which day")}">${dlab(endDay)}${CHV}</button>${dpW ? DPK() : ""}</div>
         <div class="xline xopts"><button class="xt ${dr.allDay ? "on" : ""}" data-x="allday"><i class="ck">${dr.allDay ? sv('<path d="M5 12.5l4.5 4.5L19 7.5" stroke-width="3.4"/>', 13) : ""}</i>${T("Tutto il giorno", "All day")}</button>${dr.rep === "serie"
           ? xm("rep", "", `${ICO("rep", 14, 1.8)}${dr.nrep ? (REPL.find(r => r[0] === dr.nrep) || REPL[0])[1] : SRK === "x" ? T("Si ripete (personalizzata)", "Repeats (custom)") : SRK ? (REPL.find(r => r[0] === SRK) || REPL[0])[1] : T("Si ripete", "Repeats")}`,
@@ -8025,7 +8194,7 @@ function renderEvEditor(){
   box.onkeydown = e => { if (e.key === "Escape") { e.stopPropagation(); if (dr.leaveAsk || dr.ask) { dr.leaveAsk = false; dr.ask = null; render(); } else evClose(); } if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) trySave(); };
   t.onkeydown = e => { if (e.key === "Enter" && !e.metaKey) { e.preventDefault(); trySave(); } };
   const time = (id, end) => { const el = $(id); if (el) el.onchange = () => { if (!el.value) return; const [h, m] = el.value.split(":").map(Number), v = h * 60 + m;
-    if (end) dr.dur = Math.max(15, (nD - 1) * 1440 + v - dr.s); else { dr.s = Math.max(0, Math.min(v, 1440 - 15)); } render(); }; };
+    if (end) dr.dur = endDur(dr.s, dr.dur, nD, v); else { dr.s = Math.max(0, Math.min(v, 1440 - 15)); } render(); }; };
   time("#exs"); time("#exe", true);
   // i giorni: il mese in breve
   // lo chevron del menu appena aperto gira verso l'alto, quello appena chiuso torna giù (il render rifà i pulsanti: si anima qui)
@@ -8050,7 +8219,7 @@ function renderEvEditor(){
         wsum += e.deltaX; if (Math.abs(wsum) > 30) { wt = now; const n = wsum > 0 ? 1 : -1; wsum = 0; go(n); } }, {passive: false}); } }
   $$("#evx [data-dpd]").forEach(b => b.onclick = e => { e.stopPropagation(); const x = fromKey(b.dataset.dpd);
     if (dpW === "s") dr.d = Math.round((x - WEEK0) / 864e5);   // 6 dicembre 2026: anche fuori da questa settimana
-    else { const n = Math.max(1, Math.round((x - day) / 864e5) + 1); if (dr.allDay) dr.days = n; else dr.dur = Math.max(15, (n - 1) * 1440 + endT - dr.s); }
+    else { const n = Math.max(1, Math.round((x - day) / 864e5) + 1); if (dr.allDay) dr.days = n; else dr.dur = endDayDur(dr.s, endT, n); }
     state.exMenu = null; state.dpM = null; render(); });
   // i menu: valori scritti che si aprono al clic
   $$("#evx [data-xm]").forEach(b => b.onclick = e => { e.stopPropagation(); state.exMenu = state.exMenu === b.dataset.xm ? null : b.dataset.xm; render(); });
@@ -8389,20 +8558,20 @@ const daysTo = v => { const d = pD(v); return d ? Math.round((d - TD) / 864e5) :
 function proposals(pred){
   const open = actions.filter(a => pred(a) && ["da_fare","in_corso","da_ripianificare"].includes(a.stato));
   open.sort((x, y) => (x.due ? dueDate(x.due) : 9e15) - (y.due ? dueDate(y.due) : 9e15));
-  return open.slice(0, 3).map(a => { for (let d = TODAY; d < 7; d++) { const s = firstFree(a, d); if (s + a.dur <= 21*60) return {a, d, s}; } return null; }).filter(Boolean);
+  return open.slice(0, 3).map(a => { for (let d = TODAY; d < 7; d++) { const s = firstFree(a, d); if (s != null && s + a.dur <= 21*60) return {a, d, s}; } return null; }).filter(Boolean);
 }
 /* il primo spazio libero dentro le fasce giuste: Lavoro nelle fasce di lavoro, Personale fuori */
 const bandAt = (d, m) => FASCE.find(f => f.dd.includes(d) && m >= f.a*60 && m < f.b*60);
 const isWork = f => f && f.n.startsWith("Lavoro");
 function freeSlot(a, d){
-  const busy = [...gevents.filter(x=>x.d===d).map(x=>[x.s,x.s+x.dur]), ...blocks.filter(x=>x.d===d).map(x=>[x.s,x.s+x.dur])];
+  const busy = busyOn(addD(WEEK0, d));
   const ok = s => !busy.some(([x,y]) => s < y && s + a.dur > x) && s + a.dur <= 21*60;
   const lav = areaOf(a) === "L";
   for (let s = d === TODAY ? Math.max(8*60, Math.ceil(NOW_MIN/30)*30) : 8*60; s + a.dur <= 21*60; s += 30) {
     const f = bandAt(d, s), fe = bandAt(d, s + a.dur - 1);
     if (ok(s) && (lav ? isWork(f) && f === fe : !isWork(f) && !isWork(fe) && !(f && f.n === "Pranzo"))) return {s, band: f};
   }
-  const s = firstFree(a, d); return s + a.dur <= 21*60 ? {s, band: bandAt(d, s)} : null;
+  const s = firstFree(a, d); return s != null && s + a.dur <= 21*60 ? {s, band: bandAt(d, s)} : null;
 }
 const slotsFor = a => [0,1,2,3,4,5,6].filter(d => d >= TODAY).map(d => { const r = freeSlot(a, d); return r ? {d, ...r} : null; }).filter(Boolean);
 const dueIn = a => { if (!a.due) return T("senza scadenza", "no deadline"); const n = Math.round((dueDate(a.due) - TD) / 864e5); return n > 1 ? T(`scade tra ${n} giorni`, `due in ${n} days`) : n === 1 ? T("scade domani", "due tomorrow") : n === 0 ? T("scade oggi", "due today") : T("scaduta", "overdue"); };
@@ -8466,7 +8635,8 @@ document.addEventListener("contextmenu", e => {
       // 14 dicembre 2026: come «Modifica». «Fatta» segna anche il giorno (per l'Archivio di Scadenze) e chiude il traguardo se era l'ultima;
       // «Scartata» toglie i blocchi dal calendario. Prima il menu cambiava solo la parola
       if (k === "fatta") { if (a.stato !== "fatta") fattaAzione(a); } else if (k === "scartata") { unschedule(a); a.stato = k; } else a.stato = k;
-      if (k !== "in_attesa") delete a.nota; state.stWait = null; K.suono.scelta(1, 1.3); menuClose(() => render()); });
+      // 14 dicembre 2026: la nota resta (sul telefono è la nota dell'azione, non solo cosa aspetti)
+      state.stWait = null; K.suono.scelta(1, 1.3); menuClose(() => render()); });
     const w = m.querySelector("#stw"), ok = m.querySelector("#stwok");
     const done = () => { a.nota = w.value.trim() || undefined; state.stWait = null; K.suono.premi(); menuClose(() => render()); };
     if (w) w.onkeydown = ev => { if (ev.key === "Enter") done(); };
@@ -9011,7 +9181,9 @@ const LAYERS = () => { const ph = phoneMQ.matches;
     [!["home", "scadenze"].includes(state.screen), () => { state.screen = "home"; render(); }],
     [state.projOpen, () => closeProj()],
     [state.gopen && state.gsel, () => guardForm(closePanel)],
-    [state.qadd, () => { state.qadd = null; render(); }]].filter(l => l[0]); };
+    // 14 dicembre 2026: la pagina intera di un'azione o di un promemoria salva; dal selettore della data si torna alla pagina, come con la sua freccia
+    [state.qadd, () => { const q = state.qadd; if (q && q.full && q.pick) { Object.assign(q, q.prev || {}); q.prev = null; q.pick = false; q.dpScroll = null; render(); }
+      else if (q && q.full && qFullBack) qFullBack(); else { state.qadd = null; render(); } }]].filter(l => l[0]); };
 const HS = {depth: 0, skip: 0};
 function histSync(){ const want = LAYERS().length;
   if (want > HS.depth) { try { while (HS.depth < want) { history.pushState({kairos: HS.depth + 1}, ""); HS.depth++; } } catch (e) {} }
@@ -9202,6 +9374,9 @@ function saveSeason(reload){
   Promise.resolve(KS.flush()).catch(() => {}).then(() => location.reload());
 }
 const GSET = ["lunedì","martedì","mercoledì","giovedì","venerdì","sabato","domenica"];
+/* 14 dicembre 2026: la Revisione nomina il giorno scelto in Impostazioni (0 = lunedì … 6 = domenica), non sempre «domenica»: la scheda
+   («Il venerdì»), l'intestazione («Venerdì 18 dicembre») e la Casa del telefono («la sera e il venerdì»), come già la notifica */
+const revDay = () => { const i = GSET.indexOf(SETS.revisione); return i < 0 ? 6 : i; };
 const STABS = [["gen", T("Generale", "General")], ["obi", T("Obiettivi", "Goals")], ["cal", T("Calendario", "Calendar")], ["not", T("Notifiche", "Notifications")], ["snd", T("Suoni", "Sounds")]];
 /* 8 dicembre 2026: i suoni hanno una scheda loro (prima un interruttore solo, in Generale): acceso o spento, il volume come parte
    di quello del dispositivo, i quattro gruppi da spegnere uno per uno con l'anteprima, e la vibrazione sul telefono */
@@ -9403,7 +9578,7 @@ function renderHome(){
       ${row("obiettivi", I.target, T("Obiettivi", "Goals"), `${goals.filter(g => g.stato !== "abbandonato" && okArea(g.area)).length} ${T("in corso", "in progress")}`)}
       ${row("progetti", I.folder, T("Progetti", "Projects"), `${milestones.filter(m => !m.goal && m.da && okArea(m.area)).length} ${T("in corso", "in progress")} · ${clients.length} ${T(clients.length === 1 ? "cliente" : "clienti", clients.length === 1 ? "client" : "clients")}`)}
       ${row("azioni", I.list, T("Azioni", "Actions"), `${actions.filter(a => OPEN.includes(a.stato) && okArea(areaOf(a))).length} ${T("da mettere in calendario", "to schedule")}`)}
-      ${row("revisione", I.review, T("Revisione", "Review"), T("la sera e la domenica", "evenings and Sundays"))}
+      ${row("revisione", I.review, T("Revisione", "Review"), T(`la sera e ${GIORNI_L[revDay()]}`, `evenings and ${GIORNI[revDay()]}s`))}
     </div>
     <div class="hgrp">${row("cal", ICO("calchk", 18, 1.8), T("Calendario", "Calendar"), `${ev} ${T("tra eventi e blocchi oggi", "events and blocks today")}`)}</div>
     <div class="hgrp">${row("impostazioni", ICO("gear", 18, 1.7), T("Impostazioni", "Settings"), T("suoni, orari, calendari", "sounds, hours, calendars"))}${row("profilo", AVATAR(22), T("Profilo", "Profile"), T("foto, nome, account", "photo, name, account"))}</div></div>`;
@@ -9588,9 +9763,58 @@ function openItem(id){
   else { state.gtab = "obiettivi"; state.gsel = id; state.gopen = true; state.projOpen = null; }
   render();
 }
+let qFullBack = null;   // Indietro nella pagina intera di un'azione o di un promemoria (renderQuickAdd): salva, se c'è qualcosa da salvare
 function renderQuickAdd(){
   const q = state.qadd, msOpen = milestones.filter(m => (!["raggiunto","abbandonato"].includes(m.stato) && !m.futuro || m.id === q?.link) && (m.goal ? G(m.goal) : m.da));   // in Modifica c'è anche il traguardo dell'azione, se è già raggiunto (9 dicembre 2026)
-  if (q.pick) { renderDatePick(q); return; }
+  /* 14 dicembre 2026, sera (Francesco, mockup/azione-a-tutto-schermo.html, «A · pillole sotto il titolo, come Superlist»): sul telefono
+     un'azione e un promemoria, quando li apri e quando li crei, sono una pagina intera. In alto Indietro e Salva (o Aggiungi); sotto
+     l'anello e il titolo grande (24 px); poi ogni campo è una pillola che si tocca per cambiarlo, piena con un valore, tratteggiata se
+     è vuota; gli altri stati in una fila; una riga sottile e la nota (la descrizione nel promemoria) a tutta larghezza.
+     Scelte di Francesco: Indietro salva da solo (anche il tasto Indietro di Android); l'anello spunta solo una cosa che c'è già (quando la
+     crei si vede ma non fa niente); il promemoria cambia insieme. I campi e il salvataggio sono quelli del foglio: cambia la disposizione.
+     Il Mac resta col foglio. Scegliendo un altro tipo mentre crei (traguardo, obiettivo…) si torna al foglio */
+  const full = phoneMQ.matches && (q.type === "azione" || q.type === "promemoria"); q.full = full;
+  const fullHtml = () => {
+    const edit = !!q.edit, prom = q.type === "promemoria", vuota = c => c ? "" : " vuota";
+    const sel = (id, opts, cur) => `<select id="${id}" aria-label="">${opts.map(([v, l]) => `<option value="${esc(String(v))}" ${String(cur) === String(v) ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
+    const repL = q.rep ? REPS.find(r => r[0] === q.rep)[1].replace(/ \(.*\)/, "") : T("Ripeti", "Repeat");
+    let ring = "", pills = "", mid = "", fondo = "";
+    if (!prom) {
+      const linkOpts = [["off:L", T("Lavoro · il resto", "Work · the rest")], ["off:P", T("Personale · il resto", "Personal · the rest")],
+        ...goals.filter(g => g.stato !== "abbandonato" && !msOpen.some(m => m.goal === g.id)).map(g => ["g:" + g.id, g.breve || g.titolo]),
+        ...msOpen.map(m => [m.id, m.goal ? G(m.goal).breve + " · " + m.titolo : m.breve || m.titolo])];
+      const lk = q.link || "off:P", la = lk.startsWith("off:") ? lk.slice(4) : areaOf(lk.startsWith("g:") ? {goal: lk.slice(2)} : {ms: lk});
+      const remL = !q.rem ? T("Ricordamelo", "Remind me") : q.rem.startsWith("d") ? (REMS_D.find(r => r[0] === q.rem) || [, T("Ricordamelo", "Remind me")])[1]
+        : q.time != null && q.time - (+q.rem || 0) >= 0 ? `${T("Ricordamelo alle", "Remind me at")} ${hhmm(q.time - (+q.rem || 0))}` : (REMS_T.find(r => r[0] === q.rem) || [, T("Ricordamelo", "Remind me")])[1];
+      const bs = edit ? blocksAhead(q.edit) : [], inCal = bs.length > 0 && !q.unplan;
+      const st = q.unplan && ["pianificata", "da_ripianificare"].includes(q.stato) ? "da_fare" : q.stato;
+      ring = `<span class="ring qfring ${edit ? ringCls({stato: st}) : ""}" ${edit ? `data-qring role="checkbox" aria-checked="${st === "fatta"}" aria-label="${T("Segna come fatta", "Mark as done")}"` : `aria-hidden="true"`}></span>`;
+      pills = `<button class="qpill data${vuota(q.due)}" data-qpick>${ICO("calchk", 16, 1.8)}${q.due ? `${dayName(dueDate(q.due))}${q.time != null ? " · " + hhmm(q.time) : ""}` : T("Scadenza", "Deadline")}</button>
+        <button class="qpill${vuota(q.rem)}" data-qpick>${ICO("bell", 16, 1.8)}${esc(remL)}</button>
+        <button class="qpill${vuota(q.rep)}" data-qpick>${ICO("rep", 16, 1.8)}${esc(repL)}</button>
+        <label class="qpill">${adot(la)}<span>${esc((linkOpts.find(o => o[0] === lk) || linkOpts[0])[1])}</span>${sel("qlink", linkOpts, lk)}</label>
+        <label class="qpill${vuota(q.dur)}">${ICO("clock", 16, 1.8)}<span>${q.dur ? dur(q.dur) : T("Durata", "Duration")}</span>${sel("qdurs", [["", T("Durata", "Duration")], ...DURS], q.dur || "")}</label>
+        ${bs.length ? `<button class="qpill cal ${q.unplan ? "via" : ""}" data-qunplan>${ICO("calchk", 16, 1.8)}<span>${T("In calendario", "In the calendar")} · ${bs.map(b => `${dayName(fromKey(b.date))} ${hhmm(b.s)} – ${hhmm(b.s + b.dur)}`).join(", ")}</span></button>` : ""}`;
+      if (q.unplan) mid += `<p class="qfnote">${T("Quando salvi esce dal calendario e resta tra le azioni, con la sua scadenza.", "When you save, it leaves the calendar and stays with your actions, keeping its deadline.")}</p>`;
+      if (edit) { const scelte = (inCal ? STMENU.filter(([k]) => k === "scartata") : STMENU.filter(([k]) => k !== "fatta"));
+        mid += `<div class="qchips qst qfst">${scelte.map(([k, l]) => `<button data-qst="${k}" class="${st === k ? "on" : ""}"><span class="ring ${ringCls({stato: k})}"></span>${l}</button>`).join("")}</div>`; }
+      fondo = `<textarea class="qfnota" id="qnota" rows="2" placeholder="${st === "in_attesa" ? T("Cosa aspetti? Es. le foto da Anna", "What are you waiting for? E.g. the photos from Anna") : T("Una nota, se serve", "A note, if you need one")}">${esc(q.nota || "")}</textarea>`;
+    } else {
+      ring = `<span class="ring qfring ${edit && q.fatto ? "done" : ""}" ${edit ? `data-qring role="checkbox" aria-checked="${!!q.fatto}" aria-label="${T("Segna come fatto", "Mark as done")}"` : `aria-hidden="true"`}></span>`;
+      pills = `<button class="qpill data${vuota(q.due)}" data-qpick>${ICO("bell", 16, 1.8)}${q.due ? `${dayName(dueDate(q.due))} · ${hhmm(q.time != null ? q.time : 540)}` : T("Quando", "When")}</button>
+        <button class="qpill${vuota(q.rep)}" data-qpick>${ICO("rep", 16, 1.8)}${esc(repL)}</button>
+        <label class="qpill">${adot(q.area)}<span>${AREA[q.area]}</span>${sel("qarea", [["L", AREA.L], ["P", AREA.P]], q.area)}</label>`;
+      mid = `<div class="qchips qfst">${promQuick().map(([l, d, m], i) => `<button data-qpq="${i}" class="${q.due === dueKey(d) && q.time === m ? "on" : ""}">${l}<small>${hhmm(m)}</small></button>`).join("")}</div>`;
+      fondo = `<textarea class="qfnota" id="qdesc" rows="2" placeholder="${T("Descrizione", "Description")}">${esc(q.desc || "")}</textarea>${edit ? `<div class="qfdel"><button class="btn ghost danger" data-pdel>${T("Elimina", "Delete")}</button></div>` : ""}`;
+    }
+    const lbl = prom ? T("Modifica promemoria", "Edit reminder") : T("Modifica azione", "Edit action");
+    return `<div class="qftop"><button class="qfback" data-qfback aria-label="${T("Indietro", "Back")}">${ICO("al", 18, 2.2)}</button><span class="sp"></span><button class="btn main" data-qsave>${edit ? T("Salva", "Save") : T("Aggiungi", "Add")}</button></div>
+      ${edit ? "" : `<div class="qtypes">${QTYPES.map(([k, l]) => `<button data-qtype="${k}" class="${q.type === k ? "on" : ""}">${l}</button>`).join("")}</div>`}
+      <div class="qftit ${q.type === "azione" && q.stato === "fatta" || prom && q.fatto ? "fatta" : ""}">${ring}<textarea id="qt" rows="1" aria-label="${edit ? lbl : T("Aggiungi", "Add")}" placeholder="${prom ? T("Cosa devi ricordarti?", "What should you remember?") : T("Cosa devi fare?", "What do you need to do?")}">${esc(q.t)}</textarea></div>
+      <div class="qpills">${pills}</div>${mid}<div class="qfsep"></div>${fondo}`; };
+  if (q.pick) {   // sotto il selettore della data resta la pagina, ferma (senza i suoi id, che userebbe il selettore)
+    if (full) $("#face").insertAdjacentHTML("beforeend", `<div class="qsheet qfull qsotto" aria-hidden="true">${fullHtml().replace(/ id="[^"]*"/g, "")}</div>`);
+    renderDatePick(q); return; }
   const chips = (key, opts) => `<div class="qchips">${opts.map(([k, l]) => `<button data-qk="${key}" data-qv="${k}" class="${q[key] === k ? "on" : ""}">${l}</button>`).join("")}</div>`;
   const areaChips = `<div class="qlab">Area</div>${chips("area", [["L", `${adot("L")}${AREA.L}`], ["P", `${adot("P")}${AREA.P}`]])}`;
   const big = ["obiettivo","progetto","journey"].includes(q.type);
@@ -9628,15 +9852,38 @@ function renderQuickAdd(){
   const foot = big ? `<button class="btn ann" data-qx>${T("Annulla", "Cancel")}</button><span class="sp"></span><button class="btn alt" data-qopen>${T("Salva e apri", "Save and open")}</button><button class="btn main" data-qsave>${T("Salva", "Save")}</button>`
     : `${q.edit && q.type === "promemoria" ? `<button class="btn ghost danger" data-pdel>${T("Elimina", "Delete")}</button><span class="sp"></span>` : ""}<button class="btn ann" data-qx>${T("Annulla", "Cancel")}</button><button class="btn main" data-qsave>${q.edit ? T("Salva", "Save") : T("Aggiungi", "Add")}</button>`;
   const editLbl = q.type === "promemoria" ? T("Modifica promemoria", "Edit reminder") : T("Modifica azione", "Edit action");
-  $("#face").insertAdjacentHTML("beforeend", `<div class="qback" id="qback"></div><div class="qsheet" id="qsheet" role="dialog" aria-label="${q.edit ? editLbl : T("Aggiungi", "Add")}">
+  if (full) $("#face").insertAdjacentHTML("beforeend", `<div class="qsheet qfull" id="qsheet" role="dialog" aria-label="${q.edit ? editLbl : T("Aggiungi", "Add")}">${fullHtml()}</div>`);
+  else $("#face").insertAdjacentHTML("beforeend", `<div class="qback" id="qback"></div><div class="qsheet" id="qsheet" role="dialog" aria-label="${q.edit ? editLbl : T("Aggiungi", "Add")}">
     <div class="qgrab"></div>${q.edit ? `<div class="qlab" style="margin-top:2px">${editLbl}</div>` : `<div class="qtypes">${QTYPES.map(([k, l]) => `<button data-qtype="${k}" class="${q.type === k ? "on" : ""}">${l}</button>`).join("")}</div>`}
     ${body}<div class="qfoot">${foot}</div></div>`);
   const sh = $("#qsheet"); placeSheet(sh);
-  if (state.qanim && typeof K !== "undefined" && !K.ridotto()) { K.anima(sh, [{transform:"translateY(100%)"}, {transform:"none"}], {ms: Math.max(220, K.dur(sh.offsetHeight, 1)), ease:"kit.land", tieni:false}); K.anima($("#qback"), [{opacity:0}, {opacity:1}], {ms:200, ease:"m3.standard", tieni:false}); }
+  if (state.qanim && typeof K !== "undefined" && !K.ridotto()) { if (full) K.anima(sh, [{transform:"translateY(28px)", opacity:0}, {transform:"none", opacity:1}], {ms:240, ease:"kit.land", tieni:false});
+    else { K.anima(sh, [{transform:"translateY(100%)"}, {transform:"none"}], {ms: Math.max(220, K.dur(sh.offsetHeight, 1)), ease:"kit.land", tieni:false}); K.anima($("#qback"), [{opacity:0}, {opacity:1}], {ms:200, ease:"m3.standard", tieni:false}); } }
   state.qanim = false;
-  const t = $("#qt"); if (t) { t.oninput = () => { q.t = t.value; }; t.onkeydown = e => { if (e.key === "Enter") save(e.metaKey || e.ctrlKey); }; if (state.qfocus) { requestAnimationFrame(() => t.focus()); state.qfocus = false; } }
+  const t = $("#qt"); if (t) { t.oninput = () => { q.t = t.value; }; t.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); save(e.metaKey || e.ctrlKey); } }; if (state.qfocus) { requestAnimationFrame(() => t.focus()); state.qfocus = false; } }
   const close = () => { state.qadd = null; render(); };
-  $("#qback").onclick = close; sh.querySelector("[data-qx]").onclick = close;
+  const qb = $("#qback"); if (qb) qb.onclick = close; const qx = sh.querySelector("[data-qx]"); if (qx) qx.onclick = close;
+  /* Indietro non ti tiene mai dentro: salva se si può; se no chiude e dice perché (senza titolo, o un promemoria nuovo senza giorno) */
+  qFullBack = full ? () => { const prom = q.type === "promemoria";
+    if (q.edit ? qPulita(q) : !q.t.trim() && !(q.nota || q.desc || "").trim()) return close();
+    if (!q.t.trim()) { close(); toast(q.edit ? T("Senza titolo resta com'era", "Without a title it stays as it was")
+      : prom ? T("Promemoria non aggiunto: mancava il titolo", "Reminder not added: it had no title") : T("Azione non aggiunta: mancava il titolo", "Action not added: it had no title")); return; }
+    if (prom && !q.due) { close(); toast(T("Promemoria non aggiunto: mancava il giorno", "Reminder not added: it had no day")); return; }
+    save(false); } : null;
+  if (full) {
+    // il titolo va a capo e cresce col testo; Invio salva (qui sopra)
+    const fitT = () => { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }; fitT(); t.addEventListener("input", fitT);
+    sh.querySelector("[data-qfback]").onclick = () => { K.suono.premi(); qFullBack(); };
+    const rg = sh.querySelector("[data-qring]");   // l'anello: fatta (o fatto) e di nuovo da fare; si salva con Salva o con Indietro
+    if (rg) rg.onclick = () => { if (q.type === "promemoria") q.fatto = !q.fatto;
+      else q.stato = q.stato === "fatta" ? (q.stato0 && q.stato0 !== "fatta" ? q.stato0 : "da_fare") : "fatta";
+      const on = q.type === "promemoria" ? q.fatto : q.stato === "fatta"; if (on && typeof K !== "undefined" && K.anello) K.anello(rg, true);
+      K.suono.scelta(1, 1.3); setTimeout(render, on ? 260 : 0); };
+    const qds = $("#qdurs"); if (qds) qds.onchange = e => { q.dur = +e.target.value || undefined; K.suono.scelta(1, 1.3); render(); };
+    const qar = $("#qarea"); if (qar) qar.onchange = e => { q.area = e.target.value; K.suono.scelta(1, 1.3); render(); };
+    const qlk = $("#qlink"); if (qlk) qlk.addEventListener("change", e => { q.link = e.target.value; K.suono.scelta(1, 1.3); render(); });   // la pillola dice subito di cosa fa parte
+    const qno2 = $("#qnota"); if (qno2) { const fitN = () => { qno2.style.height = "auto"; qno2.style.height = Math.max(qno2.scrollHeight, 60) + "px"; }; fitN(); qno2.addEventListener("input", fitN); }
+  }
   // cambiando tipo resta quello che hai scritto
   $$("#qsheet [data-qtype]").forEach(b => b.onclick = () => { if (b.dataset.qtype === q.type) return; Object.assign(q, qDefaults(b.dataset.qtype), {t: q.t, area: q.area}); state.qfocus = true; K.suono.scelta(1, 1.3); render(); });
   $$("#qsheet [data-qk]").forEach(b => b.onclick = () => { q[b.dataset.qk] = b.dataset.qv; K.suono.scelta(1, 1.3); render(); if (b.dataset.qk === "mis" && q.mis === "numero") $("#qnum")?.focus(); });
@@ -9664,7 +9911,8 @@ function renderQuickAdd(){
       const d = dueDate(q.due), time = q.time != null ? q.time : 540, rip = q.rep ? repFromKey(q.rep, d) : undefined;
       if (q.edit) { const p = PR(q.edit);
         if (p) Object.assign(p, {t: q.t.trim(), desc: (q.desc || "").trim() || undefined, due: q.due === q.due0 ? p.due : iso(d), time, area: q.area, rip: !q.rep ? undefined : q.rep !== q.rep0 || q.due !== q.due0 ? rip : p.rip});
-        state.qadd = null; K.suono.premi(); render(); toast(T("Promemoria aggiornato", "Reminder updated")); return; }
+        if (p && q.fatto) promDone(p);   // l'anello della pagina intera (14 dicembre 2026): come spuntarlo dalla lista
+        state.qadd = null; K.suono.premi(); render(); toast(p && q.fatto ? T("Fatto · è nell'Archivio di Scadenze", "Done · it's in the Deadlines archive") : T("Promemoria aggiornato", "Reminder updated")); return; }
       reminders.push({id: newId("p"), t: q.t.trim(), desc: (q.desc || "").trim() || undefined, due: iso(d), time, area: q.area, rip});
       state.qadd = null; render(); sorrisoMini(T("Promemoria aggiunto", "Reminder added"), `${dayName(d)} · ${hhmm(time)}`); return; }
     if (q.type === "azione" && q.edit) {
@@ -9679,14 +9927,15 @@ function renderQuickAdd(){
       else if (q.rep !== q.rep0 || q.due !== q.due0) a.rip = repFromKey(q.rep, dueDate(q.due));
       if (q.unplan) unschedule(a);
       if (q.dur) a.dur = q.dur;
-      const st = q.stato, prima = a.stato;
+      const st = q.stato;
       if (st !== a.stato && !["pianificata", "da_ripianificare"].includes(st)) {
         if (st === "fatta") fattaAzione(a); else if (st === "scartata") { unschedule(a); a.stato = "scartata"; } else a.stato = st; }
-      if (a.stato === "in_attesa") a.nota = (q.nota || "").trim() || undefined; else if (a.stato !== prima) a.nota = undefined;
+      if (q.full) a.nota = (q.nota || "").trim() || undefined;   // 14 dicembre 2026: nella pagina intera la nota è di tutte le azioni
+      else if (a.stato === "in_attesa") a.nota = (q.nota || "").trim() || undefined;   // fuori da «in attesa» la nota resta com'era (14 dicembre 2026)
       state.qadd = null; K.suono.premi(); render(); toast(q.unplan ? T("Tolta dal calendario", "Removed from the calendar") : T("Azione aggiornata", "Action updated")); return; }
     if (q.type === "azione") {
       const off = !q.link || q.link.startsWith("off:");
-      actions.push({id: "a" + (++uid), t: q.t.trim(), ms: !off && !q.link.startsWith("g:") ? q.link : undefined, goal: !off && q.link.startsWith("g:") ? q.link.slice(2) : undefined, area: off ? (q.link ? q.link.slice(4) : state.filter === "L" ? "L" : "P") : undefined, dur: 30, stato: "da_fare", due: q.due || undefined,
+      actions.push({id: "a" + (++uid), t: q.t.trim(), ms: !off && !q.link.startsWith("g:") ? q.link : undefined, goal: !off && q.link.startsWith("g:") ? q.link.slice(2) : undefined, area: off ? (q.link ? q.link.slice(4) : state.filter === "L" ? "L" : "P") : undefined, dur: q.dur || 30, stato: "da_fare", due: q.due || undefined, nota: (q.nota || "").trim() || undefined,
         time: q.due && q.time != null ? q.time : undefined, rem: q.due && q.rem ? q.rem : undefined, rip: q.due && q.rep ? repFromKey(q.rep, dueDate(q.due)) : undefined});
       state.qadd = null; render(); sorrisoMini(T("Aggiunta", "Added"), q.t.trim()); return; }
     if (q.type === "traguardo") {
@@ -9816,7 +10065,7 @@ function renderActions(onlyRip){
     return `<div class="rw ${o.nog?"nog":""} ${a.stato}" data-a="${a.id}" data-ar="${linkOf(a)[0] || ""}">${o.nog ? "" : (o.gut || gut(a, prev))}<span class="ring ${ringCls(a)}" ${a.stato !== "fatta" ? `data-done="${a.id}" role="checkbox" aria-checked="false" aria-label="${T("Segna come fatta", "Mark as done")}"` : ""}></span>
       <div><div class="tt">${esc(a.t)}</div>${o.nota && a.nota ? `<div class="anote">${esc(a.nota)}</div>` : ""}${gl(a)}</div>
       <span class="du">${dur(a.dur)}</span>
-      <div class="en">${drag && !o.noplus ? `<button class="go" data-oggi="${a.id}" title="${T("Nel primo spazio libero di oggi", "In today's first free slot")}">${plusLbl}</button><button class="go2" data-when="${a.id}" title="${T("Scegli giorno e ora", "Pick day and time")}">${ICO("clock", 13, 2)}${T("Quando…", "When…")}</button>` : ""}</div>
+      <div class="en">${drag && !o.noplus ? `<button class="go" data-oggi="${a.id}" title="${firstFree(a, TODAY) != null ? T("Nel primo spazio libero di oggi", "In today's first free slot") : T("Oggi non c'è più posto: va nel primo spazio libero da domani", "No room left today: it goes in the first free slot from tomorrow")}">${plusLbl}</button><button class="go2" data-when="${a.id}" title="${T("Scegli giorno e ora", "Pick day and time")}">${ICO("clock", 13, 2)}${T("Quando…", "When…")}</button>` : ""}</div>
       ${areaOf(a) ? `<span class="aico" aria-hidden="true">${AICON(areaOf(a), 88)}</span>` : ""}</div>`; };
   const rows = (arr, o={}) => arr.map((a, i) => row(a, arr[i-1], typeof o === "function" ? o(a) : o)).join("");
   const hrs = arr => `${ore(arr.reduce((s, a) => s + a.dur, 0) / 60)} ${T("h da trovare", "h to find")}`;
@@ -9856,7 +10105,7 @@ function renderActions(onlyRip){
   $("#main").innerHTML = `
     <header class="top"><h1>${onlyRip ? T("Da ripianificare", "To reschedule") : phoneMQ.matches ? T("Piano", "Plan") : T("Azioni", "Actions")}</h1>${onlyRip ? hmeta(rip.length, rip.length === 1 ? T("azione saltata", "missed action") : T("azioni saltate", "missed actions")) : hmeta(n, T("da mettere in calendario", "to schedule"))}<span class="sp"></span>${phoneMQ.matches && !onlyRip ? ordBtn("azioni") : ""}${onlyRip ? "" : pills()}</header>
     ${onlyRip ? `<p class="ripnote">${T("Il blocco in calendario è passato senza che le facessi. Rimettile oggi o scegli tu quando.", "Their calendar block passed without you doing them. Put them back today or choose when.")}</p>` : ""}
-    <div class="scroll"><div class="az ${onlyRip ? "solo" : ""}"><div>${left}</div>${aside}</div></div>`;
+    <div class="scroll azs"><div class="az ${onlyRip ? "solo" : ""}"><div>${left}</div>${aside}</div></div>`;
   bindProm();
   const sd = $("#sd"); if (sd) sd.onclick = () => { state.showDone = !state.showDone; render(); };
   const ac = $("#azcal"); if (ac) ac.onclick = () => flip();
@@ -9865,14 +10114,16 @@ function renderActions(onlyRip){
     if (MENU.key === "when:" + a.id) return menuClose();
     whenPicker(a, el, el.closest(".rw"));
   });
-  $$("[data-oggi]").forEach(b => b.onclick = e => { e.stopPropagation(); const a = A(b.dataset.oggi), s = firstFree(a, TODAY);
-    const row = b.closest(".rw"); if (row) FX.volo = {id: a.id, rect: row.getBoundingClientRect(), copia: row.cloneNode(true)};
-    schedule(a, TODAY, s); toast(`${a.t} · ${T("oggi alle", "today at")} ${hhmm(s)}`); });
+  // 14 dicembre 2026 (deciso da Francesco): la sera, quando oggi non ha più posto, l'azione va nel primo posto libero di domani e l'avviso lo dice
+  $$("[data-oggi]").forEach(b => b.onclick = e => { e.stopPropagation(); const a = A(b.dataset.oggi);
+    const row = b.closest(".rw"), volo = row && {id: a.id, rect: row.getBoundingClientRect(), copia: row.cloneNode(true)};
+    const r = putFirstFree(a, TODAY); if (r && volo) FX.volo = volo;
+    toast(r ? `${a.t} · ${putWhen(r.date, r.s)}` : noRoom()); });
 }
 
 /* --- Revisione --- */
 function renderReview(){
-  /* 4 dicembre 2026: la sera e la domenica restano in KD.revisioni (chiave: il giorno, o "w" + il lunedì della settimana) */
+  /* 4 dicembre 2026: la sera e la settimana («dom») restano in KD.revisioni (chiave: il giorno, o "w" + il lunedì della settimana) */
   const RV = KD.revisioni || (KD.revisioni = {}), dk = iso(TD), wk = "w" + iso(WEEK0), chiusa = RV[dk] && RV[dk].chiusa;
   const oggi = blocks.filter(b => b.d === TODAY && A(b.a)).sort((p, q) => p.s - q.s);
   const sera = () => `<p class="lead">${GIORNI[TODAY]}${EN ? "," : ""} ${dM(TD.getDate(), MESI[TD.getMonth()])}</p><p>${T("Cosa è stato fatto, cosa slitta. Quello che slitta torna domattina tra le azioni da ripianificare.", "What got done, what slips. Whatever slips comes back tomorrow morning with the actions to reschedule.")}</p>
@@ -9882,7 +10133,7 @@ function renderReview(){
     <div class="rfoot"><button class="btn main" id="rclose">${T("Chiudi la giornata", "Close the day")}</button></div>`;
   const dom = () => {
     const items = [...goals.filter(g => g.stato !== "abbandonato" && okArea(g.area)).map(g => ({g, id:g.id, titolo:g.titolo, area:g.area, stato:g.stato, proposto:g.proposto || g.stato})), ...milestones.filter(m => !m.goal && okArea(m.area)).map(m => ({id:m.id, titolo:m.titolo, area:m.area, stato:m.stato, proposto:m.stato, sola:true}))];
-    return `<p class="lead">${GIORNI[6]}${EN ? "," : ""} ${dM(addD(WEEK0, 6).getDate(), MESI[addD(WEEK0, 6).getMonth()])}</p><p>${T(`Fine della settimana ${SEASON.settimana} di ${SN}. Conferma gli stati, poi prepara la prossima.`, `End of week ${SEASON.settimana} of ${SN}. Confirm the statuses, then plan the next one.`)}</p>
+    return `<p class="lead">${GIORNI[revDay()]}${EN ? "," : ""} ${dM(addD(WEEK0, revDay()).getDate(), MESI[addD(WEEK0, revDay()).getMonth()])}</p><p>${T(`Fine della settimana ${SEASON.settimana} di ${SN}. Conferma gli stati, poi prepara la prossima.`, `End of week ${SEASON.settimana} of ${SN}. Confirm the statuses, then plan the next one.`)}</p>
       ${items.map(x => { const mine = a => x.sola ? a.ms === x.id : goalOf(a) === x.g;
         const done = blocks.filter(b => mine(A(b.a)) && A(b.a).stato === "fatta").reduce((s,b)=>s+b.dur,0), plan = blocks.filter(b => mine(A(b.a))).reduce((s,b)=>s+b.dur,0);
         const sel = state.rev[x.id] || x.proposto;
@@ -9893,7 +10144,7 @@ function renderReview(){
       <p style="color:var(--faint);margin:22px 0 8px;font-size:12px">${T("Nota della settimana", "Note for the week")}</p><textarea class="field" id="rnota" placeholder="${T("Cosa ha funzionato, cosa no, cosa cambio", "What worked, what didn't, what I'll change")}">${esc(state.revNota ?? (RV[wk] && RV[wk].nota) ?? "")}</textarea>
       <div class="rfoot"><button class="btn" id="rsave">${T("Salva", "Save")}</button><button class="btn main" id="toplan">${T("Pianifica la settimana dopo →", "Plan next week →")}</button></div>`;
   };
-  $("#main").innerHTML = `<header class="top"><h1>${T("Revisione", "Review")}</h1><span class="sp"></span><div class="tabs">${[["sera",T("La sera", "Evening")],["dom",T("La domenica", "Sunday")]].map(([k,l]) => `<button data-rv="${k}" class="${state.rview===k?"on":""}">${l}</button>`).join("")}</div>${pills()}</header>
+  $("#main").innerHTML = `<header class="top"><h1>${T("Revisione", "Review")}</h1><span class="sp"></span><div class="tabs">${[["sera",T("La sera", "Evening")],["dom",T(GIORNI_L[revDay()].replace(/^./, c => c.toUpperCase()), GIORNI[revDay()])]].map(([k,l]) => `<button data-rv="${k}" class="${state.rview===k?"on":""}">${l}</button>`).join("")}</div>${pills()}</header>
     <div class="scroll"><div class="rev">${state.rview==="sera"?sera():dom()}</div></div>`;
   $$("[data-rv]").forEach(b => b.onclick = () => { state.rview = b.dataset.rv; render(); });
   $$("[data-sa]").forEach(b => b.onclick = () => { state.sera[b.dataset.sa] = b.dataset.c; render(); });
@@ -10287,8 +10538,14 @@ setTimeout(gread, 200);
 setTimeout(pushStato, 4000);   // 7 dicembre 2026: al Worker anche all'apertura (manda solo se è cambiato)
 setTimeout(pushCura, 6000);   // 13 dicembre 2026: l'iscrizione alle notifiche di questo dispositivo, tenuta viva
 setInterval(() => { if (document.visibilityState === "visible" && !state.evDraft) gread(); pushStato(); pushFin(); }, 5 * 60e3);
+/* un giorno nuovo: si salva quello che c'è e si riparte da oggi. 14 dicembre 2026: anche a mezzanotte con l'app aperta e in vista (il
+   controllo al minuto, più sotto); prima il giorno cambiava solo tornando sulla finestra, e chi la teneva davanti restava a ieri */
+let dayRolling = false, lastTouch = Date.now();
+["pointerdown", "keydown", "wheel"].forEach(ev => document.addEventListener(ev, () => { lastTouch = Date.now(); }, {capture: true, passive: true}));
+const mustRoll = (n, o) => !sameD(n, TD) && o.vista && o.rete && o.fermo >= 60e3 && !o.aperto;
+const newDay = () => { if (dayRolling) return; dayRolling = true; KS.save(collect()); Promise.all([KS.flush(), window.KSF ? KSF.flush() : 0, gQueue()]).catch(() => {}).finally(() => location.reload()); };
 document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible") return;
-  const n = new Date(); if (!sameD(n, TD)) { KS.save(collect()); Promise.all([KS.flush(), gQueue()]).catch(() => {}).finally(() => location.reload()); return; }   // un giorno nuovo: si riparte da oggi
+  const n = new Date(); if (!sameD(n, TD)) { newDay(); return; }
   NOW_MIN = n.getHours() * 60 + n.getMinutes(); if (!state.evDraft) gread(); pushCura(); });
 /* 7 dicembre 2026: quando esce una versione nuova, l'app aperta si ricarica da sola (appena non stai scrivendo né hai una scheda aperta).
    Prima una copia aperta da ore (l'app del Mac non si ricarica mai) restava al codice vecchio e, salvando, cancellava quello che il
@@ -10305,7 +10562,11 @@ const verCheck = async () => {
   Promise.all([KS.flush(), window.KSF ? KSF.flush() : 0, gQueue()]).catch(() => {}).then(() => location.reload()); };
 setInterval(verCheck, 2 * 60e3); setTimeout(verCheck, 20e3);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") setTimeout(verCheck, 1500); });
-setInterval(() => { const n = new Date(); if (!sameD(n, TD)) return; NOW_MIN = n.getHours() * 60 + n.getMinutes(); const nw = $(".now"); if (nw && document.visibilityState === "visible" && !state.evDraft && !state.qadd && !MENU.el && !typingNow()) render(); }, 60e3);   // 13 dicembre 2026: non mentre scrivi (la linea dell'ora si sposta al minuto dopo)
+setInterval(() => { const n = new Date();
+  // 14 dicembre 2026: passata la mezzanotte il giorno cambia da solo, appena non stai facendo niente: nessun tocco, tasto o scorrimento da un minuto,
+  // niente campo, scheda o menu aperto (si riprova al minuto dopo). Senza rete si aspetta che torni: ripartire vuol dire ricaricare la pagina
+  if (!sameD(n, TD)) { if (mustRoll(n, {vista: document.visibilityState === "visible", rete: navigator.onLine !== false, fermo: Date.now() - lastTouch, aperto: !!(state.evDraft || state.qadd || MENU.el || typingNow() || document.querySelector("#fveil.on"))})) newDay(); return; }
+  NOW_MIN = n.getHours() * 60 + n.getMinutes(); const nw = $(".now"); if (nw && document.visibilityState === "visible" && !state.evDraft && !state.qadd && !MENU.el && !typingNow()) render(); }, 60e3);   // 13 dicembre 2026: non mentre scrivi (la linea dell'ora si sposta al minuto dopo)
 
 document.addEventListener("keydown", e => {
   if ((e.key === "n" || e.key === "N") && !e.metaKey && !e.ctrlKey && !e.altKey && state.face === "kai" && !state.qadd && !e.target.closest("input, textarea, select, [contenteditable]")) {
@@ -10332,6 +10593,41 @@ document.addEventListener("keydown", e => { if (e.key !== "Escape") return;
   else if (state.projOpen && state.screen === "obiettivi") closeProj(); });
 phoneMQ.addEventListener("change", () => render());
 renderBar(); render();
+/* 14 dicembre 2026 (Francesco): toccare una notifica apre la cosa di cui parla. Il service worker (app/build.py, notificationclick)
+   passa il tag della notifica: ?apri=<tag> quando l'app si apre col tocco, un messaggio quando era già aperta.
+   rem-<id>: un'azione con «Ricordamelo» (si apre l'azione); rem-<id>-<AAAA-MM-GG>: una volta di un promemoria (si apre il promemoria);
+   bl-<id dell'evento Google>: un blocco con la campanella (si apre la sua azione); ripianifica: le azioni da ripianificare.
+   Una cosa che non c'è più (eliminata, spuntata altrove) apre l'app e basta. Se stai già scrivendo in una scheda, resta quella:
+   niente di quello che hai scritto si perde. ?apri esce dall'indirizzo appena si legge params (più in alto), così un ricaricamento non la riapre */
+/* una scheda aperta e non toccata (anche quella della notifica di prima) si può sostituire; una dove hai cambiato qualcosa no */
+const qPulita = q => { if (!q) return true; if (q.pick || q.unplan) return false; const t = (q.t || "").trim();
+  if (!q.edit) return !t && !q.due && !(q.desc || "").trim();
+  if (q.type === "azione") { const a = A(q.edit); return !!a && t === (a.t || "").trim() && q.due === q.due0 && q.rep === q.rep0 && q.stato === q.stato0
+    && q.dur === a.dur && (q.nota || "") === (a.nota || "") && q.link === linkKey(a) && (q.rem || "") === (a.rem || "") && q.time === (a.time != null ? a.time : null); }
+  if (q.type === "promemoria") { const p = PR(q.edit); return !!p && t === (p.t || "").trim() && q.due === q.due0 && q.rep === q.rep0
+    && (q.desc || "") === (p.desc || "") && q.time === promMin(p) && q.area === (p.area || "P") && !q.fatto; }
+  return false; };
+let apriDopo = null;   // il tag di una cosa che sul dispositivo non c'è ancora: si riprova quando arrivano i dati da GitHub
+function apriNotifica(tag){
+  tag = String(tag || ""); if (!tag || window.KAIROS_APP === "cal" || window.KAIROS_APP === "fin") return false;
+  if (state.evDraft || !qPulita(state.qadd)) return false;
+  const vai = () => { if (state.face !== "kai") { if (state.face === "cal") state.turns++; state.face = "kai"; } };
+  if (tag === "ripianifica") { vai(); clearPops(); state.screen = phoneMQ.matches ? "ripianifica" : "piano"; render(); return true; }
+  const m = /^(rem|bl)-(.+)$/.exec(tag); if (!m) return false;
+  let a = null, p = null;
+  if (m[1] === "bl") { const b = allBlocks().find(x => x.gid === m[2]); a = b && A(b.a); }
+  else { a = A(m[2]); if (!a) p = PR(m[2].replace(/-\d{4}-\d{2}-\d{2}$/, "")); }
+  if (!a && !p) { apriDopo = {tag, at: Date.now()}; return false; }
+  apriDopo = null; vai(); if (a) openEdit(a.id); else openPromEdit(p.id);
+  return true;
+}
+/* la copia sul dispositivo può essere più vecchia della notifica (un promemoria creato sul Mac): appena arrivano i dati nuovi, entro
+   un minuto dal tocco, si riprova una volta */
+{ const rem0 = window.KAIROS_REMOTE;
+  window.KAIROS_REMOTE = D => { const r = rem0(D); const x = apriDopo; apriDopo = null;
+    if (x && Date.now() - x.at < 60e3) apriNotifica(x.tag); if (apriDopo && apriDopo.tag === (x && x.tag)) apriDopo = null; return r; }; }
+if (params.has("apri")) apriNotifica(params.get("apri"));
+if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { const d = e.data || {}; if (d.kairos === "apri") apriNotifica(d.tag); });
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js', {scope: '/'}).catch(() => {});</script>
 </body>

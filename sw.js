@@ -10,7 +10,10 @@ self.addEventListener('fetch', e => {
   // prima la rete (così un aggiornamento arriva subito), la copia se manca la rete
   // 7 dicembre 2026: GitHub Pages dice "tienila 10 minuti" (max-age=600) e il telefono teneva la pagina vecchia dopo una pubblicazione.
   // La pagina si chiede sempre al sito (no-cache: se non è cambiata torna solo un 304, quasi niente)
-  const net = fetch(e.request, e.request.mode === 'navigate' ? {cache: 'no-cache'} : undefined).then(r => { if (r.ok) { const copy = r.clone(); caches.open(C).then(c => c.put(e.request, copy)); } return r; });
+  // 14 dicembre 2026: la pagina aperta da una notifica (/?apri=<tag>, notificationclick più sotto) si tiene come '/': ogni tag è diverso
+  // e ognuna avrebbe lasciato un'altra copia intera della pagina
+  const dove = e.request.mode === 'navigate' && u.searchParams.has('apri') ? '/' : e.request;
+  const net = fetch(e.request, e.request.mode === 'navigate' ? {cache: 'no-cache'} : undefined).then(r => { if (r.ok) { const copy = r.clone(); caches.open(C).then(c => c.put(dove, copy)); } return r; });
   const copy = () => caches.match(e.request, {ignoreSearch: true}).then(r => r || caches.match('/index.html'));
   if (e.request.mode !== 'navigate') { e.respondWith(net.catch(copy)); return; }
   // 6 dicembre 2026: la pagina non aspetta la rete più di 3 secondi (rete lenta o a singhiozzo: schermo nero). Se c'è una copia si apre
@@ -32,14 +35,20 @@ self.addEventListener('push', e => {
     requireInteraction: !!d.stay, data: {url: mine ? '/' : OTHER, join: d.join || ''},
     actions: d.join ? [{action: 'join', title: 'Partecipa'}, {action: 'open', title: 'Apri'}] : []}));
 });
+/* 14 dicembre 2026 (Francesco): il tocco apre la cosa di cui parla la notifica, non solo l'app. Quale sia lo dice il tag che il Worker
+   manda già (rem-<id> un'azione con «Ricordamelo», rem-<id>-<giorno> un promemoria, bl-<evento> un blocco con la campanella, ripianifica):
+   l'app lo riceve come ?apri=<tag> se si apre adesso, o con un messaggio se era già aperta, e lo risolve lei (apriNotifica in
+   app/index.html). Vale anche per le notifiche già sul telefono: il tag è della notifica, non dei dati. Il Worker non cambia */
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const {url = '/', join = ''} = e.notification.data || {};
+  const {url = '/', join = ''} = e.notification.data || {}, tag = e.notification.tag || '';
   if (join && /^https:\/\//i.test(join) && e.action !== 'open') { e.waitUntil(clients.openWindow(join)); return; }   // 14 dicembre 2026: il link della call si apre solo se è https
-  const to = new URL(url, location.origin);
-  e.waitUntil(clients.matchAll({type: 'window', includeUncontrolled: true}).then(ws => {
+  const to = new URL(url, location.origin), qui = to.origin === location.origin && !!tag;   // il tag vale solo per quest'app
+  if (qui) to.searchParams.set('apri', tag);
+  e.waitUntil(clients.matchAll({type: 'window', includeUncontrolled: true}).then(async ws => {
     const w = ws.find(x => new URL(x.url).origin === to.origin);
-    return w ? w.focus() : clients.openWindow(to.href);
+    if (w) { if (qui) w.postMessage({kairos: 'apri', tag}); try { return await w.focus(); } catch (x) {} }   // se non si lascia portare davanti, se ne apre una
+    return clients.openWindow(to.href);
   }));
 });
 // 13 dicembre 2026: il browser ogni tanto cambia da solo l'iscrizione alle notifiche, anche ad app chiusa, e quella di prima smette di
