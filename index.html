@@ -11,7 +11,7 @@
 <link rel="icon" href="/favicon.png?v=13" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=13">
 <script>window.KAIROS_APP = "kai"; window.KAIROS_OTHER = "https://calendar.francescogrisoni.com/";</script>
-<script>window.KAIROS_VER = "8a145bf374d1";</script>
+<script>window.KAIROS_VER = "50cd3bf35995";</script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2005,6 +2005,40 @@ body.light .qpill.vuota{border-color:var(--faint)}
 .qfnota::placeholder{color:var(--faint)}
 .qfdel{padding:4px 12px} .qfdel .btn.ghost.danger{display:inline-flex;width:auto;border:0;background:transparent;color:var(--warn);padding:0 8px;font-weight:600;font-size:14px;height:36px}
 .qfdel .btn.ghost.danger:hover{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px} body.light .qfdel .btn.ghost.danger{color:#D72114}
+/* 15 dicembre 2026: la nota a blocchi (noteEditor; mockup/note-a-blocchi.html, «C»). Nella pagina intera dentro .qfnota (15 px), nel foglio del Mac dentro .nbsheet (14 px) */
+.nbsheet{border-radius:10px;background:var(--col);padding:10px 12px;font-size:14px;line-height:1.45;min-height:44px}
+.nbx{display:flex;flex-direction:column;gap:5px}
+.nb{position:relative;display:flex;align-items:flex-start;gap:10px;min-width:0}
+.nb textarea,.nb input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--ink);font:inherit;font-size:inherit;line-height:1.45;resize:none;padding:0;margin:0;overflow:hidden;display:block}
+.nb textarea::placeholder,.nb input::placeholder{color:var(--faint);font-weight:400}
+.nb-h1{margin-top:8px} .nb-h1 textarea{font-size:20px;font-weight:700;letter-spacing:-.01em;line-height:1.3}
+.nb-h2{margin-top:6px} .nb-h2 textarea{font-size:17px;font-weight:700;line-height:1.3}
+.nb-h3{margin-top:4px} .nb-h3 textarea{font-weight:700}
+.nbx > .nb:first-child{margin-top:0}
+.nb-c{width:17px;height:17px;border-radius:5px;box-shadow:inset 0 0 0 1.6px var(--faint);flex:none;margin-top:.2em;display:grid;place-items:center;color:var(--bg);padding:0}
+.nb-c.si{background:var(--muted);box-shadow:none}
+.nb-ck.si textarea{color:var(--faint);text-decoration:line-through}
+.nb-pt{width:20px;flex:none;text-align:center;color:var(--faint);font-variant-numeric:tabular-nums}
+.nb-num{text-align:right}
+.nb-q{padding:7px 12px 7px 14px;border-radius:8px;background:var(--col);box-shadow:inset 3px 0 0 var(--faint)} .nb-q textarea{color:var(--muted)}
+.nbsheet .nb-q{background:var(--hover)}
+.nb-hr{height:22px;align-items:center} .nb-hrl{flex:1;height:1px;background:var(--line)}
+.nb-link{align-items:center;gap:8px;padding:8px 8px 8px 10px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line)}
+.nb-lka{flex:1;min-width:0;display:flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none}
+.nb-tile{width:34px;height:34px;border-radius:8px;background:var(--col);display:grid;place-items:center;color:var(--muted);flex:none}
+.nbsheet .nb-tile{background:var(--hover)}
+.nb-lt{min-width:0} .nb-lt b{display:block;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .nb-lt small{display:block;color:var(--faint);font-size:12px}
+.nb-le{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--faint);flex:none}
+.nb-led{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px} .nb-led .nb-ln{font-size:12.5px;color:var(--muted)}
+.nb-lx{flex:none;color:var(--faint);font-size:12.5px;padding:6px 6px}
+.nb-riq{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px;margin:4px 0 6px;background:var(--float);border-radius:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 12px 30px rgba(14,14,18,.45);animation:nbsu .14s ease-out}
+body.light .nb-riq{box-shadow:inset 0 0 0 1px rgba(20,20,32,.06),0 12px 30px rgba(20,20,32,.16)}
+@keyframes nbsu{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.nb-riq{animation:none}}
+.nb-rb{height:52px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);font-size:10.5px;padding:0;min-width:0}
+.nb-rk{height:18px;display:grid;place-items:center;font-weight:700;font-size:13.5px;color:var(--ink)}
+.nb-rb.on{background:var(--hover);color:var(--ink)}
+@media (hover:hover){.nb-rb:hover{background:var(--hover)} .nb-le:hover,.nb-lx:hover{color:var(--ink)} .nb-lka:hover b{text-decoration:underline;text-underline-offset:3px}}
 .qchips.qst button{display:inline-flex;align-items:center;gap:7px} .qchips.qst .ring{width:13px;height:13px;flex:none} .qlab > span{text-transform:none;letter-spacing:0;opacity:.8}
 .qfoot .btn.ghost.danger{color:var(--warn);padding:0 8px;font-weight:600} .qfoot .btn.ghost.danger:hover{background:transparent;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px}
 body.light .qfoot .btn.ghost.danger{color:#D72114}
@@ -8420,7 +8454,7 @@ function placePeek(){
 addEventListener("resize", () => { if ($("#day.gside")) placePeek(); });
 const dayBtn = () => `<button class="ibtn desk ${state.right?"on":""}" id="tr" title="${T("La giornata", "Your day")}">${PANEL(false, state.right)}</button>`;
 const altBtn = a => a.stato === "da_ripianificare" ? `<button class="plus alt" data-alt="${a.id}">${T("altro momento", "another time")}</button>` : "";
-const actRow = a => `<div class="act" draggable="true" data-a="${a.id}" title="${esc(a.nota||"")}"><span class="ring ${ringCls(a)}" data-done="${a.id}" role="checkbox" aria-checked="false" aria-label="${T("Segna come fatta", "Mark as done")}"></span><span class="t">${esc(a.t)}${a.stato==="in_attesa"?`<small>${T("in attesa", "waiting")}</small>`:""}</span><span class="d">${dur(a.dur)}</span><button class="plus" data-plus="${a.id}">${I.calIn}${state.day===TODAY?T("oggi", "today"):EN ? DAYS[state.day][0] : DAYS[state.day][0].toLowerCase()}</button></div>`;
+const actRow = a => `<div class="act" draggable="true" data-a="${a.id}" title="${esc(mdRiga(a.nota))}"><span class="ring ${ringCls(a)}" data-done="${a.id}" role="checkbox" aria-checked="false" aria-label="${T("Segna come fatta", "Mark as done")}"></span><span class="t">${esc(a.t)}${a.stato==="in_attesa"?`<small>${T("in attesa", "waiting")}</small>`:""}</span><span class="d">${dur(a.dur)}</span><button class="plus" data-plus="${a.id}">${I.calIn}${state.day===TODAY?T("oggi", "today"):EN ? DAYS[state.day][0] : DAYS[state.day][0].toLowerCase()}</button></div>`;
 const actList = (key, open, max=3) => { const ex = state.more[key], shown = ex ? open : open.slice(0,max);
   return `${shown.map(actRow).join("")}${open.length>max&&!ex?`<button class="more" data-more="${key}">${T(`altre ${open.length-max}`, `${open.length-max} more`)}</button>`:""}${state.addTo === "plan:" + key
     ? `<div class="aadd"><span class="ring"></span><input class="fi" id="pat" placeholder="${T("Nuova azione", "New action")}" autocomplete="off"><select class="fi dur" id="pad">${DURS.map(([v, l]) => `<option value="${v}" ${v===60?"selected":""}>${l}</option>`).join("")}</select></div><div class="hint3">${T("Invio per aggiungerla · Esc per chiudere", "Enter to add it · Esc to close")}</div>`
@@ -8650,7 +8684,7 @@ document.addEventListener("contextmenu", e => {
   const a = A(r.dataset.a); if (!a) return; e.preventDefault();
   const at = {getBoundingClientRect: () => ({left: e.clientX, right: e.clientX, top: e.clientY, bottom: e.clientY})};
   const html = () => `<div class="ph">${esc(a.t)}</div><span data-stedit><span class="ring" style="visibility:hidden"></span>${T("Modifica", "Edit")}<small>${T("Titolo, scadenza, durata", "Title, deadline, duration")}</small></span>${STMENU.map(([k, l, d]) => `<span data-stpick="${k}" class="${a.stato === k ? "on" : ""}"><span class="ring ${ringCls({stato:k})}"></span>${l}<small>${d}</small></span>`).join("")}
-    ${a.stato === "in_attesa" || state.stWait === a.id ? `<div class="stwait"><input class="fi" id="stw" placeholder="${T("Cosa aspetti? Es. le foto da Anna", "What are you waiting for? E.g. the photos from Anna")}" value="${esc(a.nota || "")}" autocomplete="off"><button class="btn main" id="stwok">Ok</button></div>` : ""}`;
+    ${a.stato === "in_attesa" || state.stWait === a.id ? `<div class="stwait"><input class="fi" id="stw" placeholder="${T("Cosa aspetti? Es. le foto da Anna", "What are you waiting for? E.g. the photos from Anna")}" value="${esc(notaPrima(a.nota))}" autocomplete="off"><button class="btn main" id="stwok">Ok</button></div>` : ""}`;
   const bind = m => {
     const ed = m.querySelector("[data-stedit]"); if (ed) ed.onclick = ev => { ev.stopPropagation(); menuClose(() => openEdit(a.id)); };
     m.querySelectorAll("[data-stpick]").forEach(it => it.onclick = ev => { ev.stopPropagation(); const k = it.dataset.stpick;
@@ -8661,7 +8695,8 @@ document.addEventListener("contextmenu", e => {
       // 14 dicembre 2026: la nota resta (sul telefono è la nota dell'azione, non solo cosa aspetti)
       state.stWait = null; K.suono.scelta(1, 1.3); menuClose(() => render()); });
     const w = m.querySelector("#stw"), ok = m.querySelector("#stwok");
-    const done = () => { a.nota = w.value.trim() || undefined; state.stWait = null; K.suono.premi(); menuClose(() => render()); };
+    // «Cosa aspetti?» cambia solo la prima riga: il resto della nota a blocchi resta (15 dicembre 2026)
+    const done = () => { a.nota = conPrima(a.nota, w.value.trim()); state.stWait = null; K.suono.premi(); menuClose(() => render()); };
     if (w) w.onkeydown = ev => { if (ev.key === "Enter") done(); };
     if (ok) ok.onclick = ev => { ev.stopPropagation(); done(); };
   };
@@ -9000,7 +9035,7 @@ const closeProj = () => vt(-1, "x", () => { state.projOpen = null; state.addTo =
 const actLine = a => { const b = blockOf(a);
   const meta = a.stato === "fatta" ? T("fatta", "done") : a.stato === "da_ripianificare" ? T("da ripianificare", "to reschedule") : b ? whenOf(b) : a.stato === "in_attesa" ? T("in attesa", "waiting") : dur(a.dur);
   const col = a.stato === "da_ripianificare" ? "var(--warn)" : a.stato === "pianificata" ? "var(--cal)" : a.stato === "in_attesa" ? "var(--wait)" : "";
-  return `<div class="act" ${OPEN.includes(a.stato)||a.stato==="da_ripianificare"?'draggable="true"':""} data-a="${a.id}" title="${esc(a.nota||"")}"><span class="ring ${ringCls(a)}"></span><span class="t" ${a.stato==="fatta"?'style="color:var(--faint);text-decoration:line-through"':""}>${esc(a.t)}</span><span class="d" ${col?`style="color:${col}"`:""}>${meta}</span></div>`; };
+  return `<div class="act" ${OPEN.includes(a.stato)||a.stato==="da_ripianificare"?'draggable="true"':""} data-a="${a.id}" title="${esc(mdRiga(a.nota))}"><span class="ring ${ringCls(a)}"></span><span class="t" ${a.stato==="fatta"?'style="color:var(--faint);text-decoration:line-through"':""}>${esc(a.t)}</span><span class="d" ${col?`style="color:${col}"`:""}>${meta}</span></div>`; };
 function projDash(m, page){
   const cl = m.cliente && C(m.cliente), as = actions.filter(a => a.ms === m.id && a.stato !== "scartata");
   const done = as.filter(a => a.stato === "fatta").length;
@@ -9368,7 +9403,7 @@ function pushStato(){
   // 9 dicembre 2026: i promemoria, ognuna delle volte nei prossimi 60 giorni, così quelli che si ripetono suonano anche se l'app resta chiusa
   reminders.filter(promOpen).forEach(p => { let d = promDay(p);
     for (let k = 0; d && k < 40; k++) { const at = promAtD(p, d); if (at >= now + 60 * 864e5) break;
-      if (at > now - 864e5) prom.push({id: `${p.id}-${iso(d)}`, t: p.t, at, per: "", ...(p.desc && p.desc.trim() ? {d: p.desc.trim().slice(0, 200)} : {})}); d = promNext(p, d); } });   // d: la descrizione, nella notifica (10 dicembre 2026)
+      if (at > now - 864e5) prom.push({id: `${p.id}-${iso(d)}`, t: p.t, at, per: "", ...(p.desc && mdPiano(p.desc) ? {d: mdPiano(p.desc).slice(0, 200)} : {})}); d = promNext(p, d); } });   // d: la descrizione, nella notifica (10 dicembre 2026)
   prom.sort((x, y) => x.at - y.at);   // il Worker ne tiene 300: restano i più vicini
   // 7 dicembre 2026: anche i titoli solo tuoi degli eventi in cui sei invitato, così le notifiche e la barra del Mac li usano
   const titoli = [...TIT.values()].map(x => ({id: x.id, t: x.t}));
@@ -9786,6 +9821,205 @@ function openItem(id){
   else { state.gtab = "obiettivi"; state.gsel = id; state.gopen = true; state.projOpen = null; }
   render();
 }
+/* ---------- La nota a blocchi (15 dicembre 2026, Francesco, mockup/note-a-blocchi.html, «C») ----------
+   La nota di un'azione (a.nota) e la descrizione di un promemoria (p.desc) si scrivono a blocchi: testo, titoli H1 – H3, riga,
+   checklist (caselle nel testo, non azioni), elenco puntato e numerato, citazione con la barra a sinistra, link (anche di Drive;
+   niente file caricati, deciso da Francesco). Si salvano come testo con i segni di Markdown, una riga per blocco: una nota vecchia
+   si apre come prima, come paragrafi, e l'assistente e Claude la leggono e la scrivono senza cambiare niente.
+   Toccando una riga, subito sotto compare un riquadro con i blocchi (quello della riga acceso); appena scrivi si chiude. Valgono anche
+   i segni scritti a inizio riga: «# », «## », «### », «- », «1. », «[] », «> », «---». Nella notifica, nella copia e nelle righe va il
+   testo semplice (mdPiano). Sul telefono nella pagina intera, sul Mac nel foglio. */
+Object.assign(ICP, {
+  nbck:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+  nbul:'<path d="M10 6h10M10 12h10M10 18h10"/><circle cx="5" cy="6" r="1.2" fill="currentColor"/><circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="5" cy="18" r="1.2" fill="currentColor"/>',
+  nbol:'<path d="M10 6h10M10 12h10M10 18h10M4 5l1.5-1v5M3.5 14.5a1.6 1.6 0 0 1 3 .6c0 1.2-3 2.2-3 3.4h3"/>',
+  nbq:'<path d="M5 5v14M10 8h9M10 12h9M10 16h6"/>',
+  nbhr:'<path d="M3 12h18"/>',
+  nbdoc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+  nbpen:'<path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/>',
+  nbsi:'<path d="m5 12.5 4.5 4.5L19 7"/>'});
+const NB_TIPI = [["p", "¶", T("Testo", "Text")], ["h1", "H1", T("Grande", "Large")], ["h2", "H2", T("Medio", "Medium")], ["h3", "H3", T("Piccolo", "Small")], ["hr", "nbhr", T("Riga", "Divider")],
+  ["ck", "nbck", "Checklist"], ["ul", "nbul", T("Elenco", "List")], ["ol", "nbol", T("Numeri", "Numbers")], ["q", "nbq", T("Citazione", "Quote")], ["link", "link", "Link"]];
+const NB_TESTO = ["p", "h1", "h2", "h3", "ck", "ul", "ol", "q"], NB_LISTA = ["ck", "ul", "ol", "q"];
+// solo http e https; un indirizzo senza schema prende https
+const nbUrl = u => { u = String(u || "").trim(); if (!u || /\s/.test(u)) return ""; if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = "https://" + u; return /^https?:\/\/[^/]/i.test(u) ? u : ""; };
+const nbHost = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return u; } };
+function nbLeggi(s){
+  const out = [];
+  for (const l of String(s || "").replace(/\r/g, "").split("\n")) { let m;
+    if ((m = l.match(/^(#{1,3}) (.*)$/))) out.push({t: "h" + m[1].length, x: m[2]});
+    else if ((m = l.match(/^[-*] \[( |x|X)\](?: (.*))?$/))) out.push({t: "ck", x: m[2] || "", c: m[1] !== " "});
+    else if (/^(-{3,}|\*{3,}|_{3,})$/.test(l.trim())) out.push({t: "hr", x: ""});
+    else if ((m = l.match(/^[-*] (.*)$/))) out.push({t: "ul", x: m[1]});
+    else if ((m = l.match(/^\d{1,3}[.)] (.*)$/))) out.push({t: "ol", x: m[1]});
+    else if ((m = l.match(/^> ?(.*)$/))) out.push({t: "q", x: m[1]});
+    else if ((m = l.trim().match(/^\[([^\]]*)\]\((\S+)\)$/)) && nbUrl(m[2])) out.push({t: "link", x: m[1], u: nbUrl(m[2])});
+    else if ((m = l.trim().match(/^<?(https?:\/\/[^\s<>]+)>?$/i))) out.push({t: "link", x: "", u: m[1]});
+    else out.push({t: "p", x: l}); }
+  return out.length ? out : [{t: "p", x: ""}];
+}
+function nbScrivi(bs){
+  let n = 0, fine = bs.length;
+  while (fine > 0 && ((NB_TESTO.includes(bs[fine - 1].t) && !bs[fine - 1].x.trim()) || (bs[fine - 1].t === "link" && !(bs[fine - 1].ed ? nbUrl(bs[fine - 1]._u) : bs[fine - 1].u)))) fine--;
+  bs = bs.slice(0, fine);
+  return bs.map((b, i) => { n = b.t === "ol" ? (i && bs[i - 1].t === "ol" ? n + 1 : 1) : 0;
+    const u = b.t === "link" ? (b.ed ? nbUrl(b._u) : b.u) : "";
+    return b.t === "p" ? b.x : b.t === "hr" ? "---" : /^h[1-3]$/.test(b.t) ? "#".repeat(+b.t[1]) + " " + b.x : b.t === "ck" ? `- [${b.c ? "x" : " "}] ${b.x}` : b.t === "ul" ? "- " + b.x
+      : b.t === "ol" ? n + ". " + b.x : b.t === "q" ? "> " + b.x : b.t === "hr" ? "---"
+      : b.t === "link" ? (!u ? null : (b.x || "").trim() ? `[${b.x.replace(/[\[\]]/g, "").trim()}](${u})` : u) : b.x; })
+    .filter(l => l !== null).join("\n");
+}
+// il testo semplice: per la notifica di un promemoria, «Copia la descrizione», il suggerimento sulle righe
+function mdPiano(s){
+  if (!s) return ""; let n = 0;
+  return nbLeggi(s).map((b, i, bs) => { n = b.t === "ol" ? (i && bs[i - 1].t === "ol" ? n + 1 : 1) : 0;
+    return b.t === "hr" ? "" : b.t === "ck" ? (b.c ? "☑ " : "☐ ") + b.x : b.t === "ul" ? "• " + b.x : b.t === "ol" ? n + ". " + b.x : b.t === "link" ? (b.x || b.u) : b.x; })
+    .join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+const mdRiga = s => mdPiano(s).split("\n").map(l => l.trim()).filter(Boolean).join(" · ");
+// «Cosa aspetti?» nel menu dello stato: la prima riga della nota, se è testo
+const notaPrima = s => { const b = s ? nbLeggi(s)[0] : null; return b && b.t === "p" ? b.x : ""; };
+const conPrima = (s, x) => { const bs = s ? nbLeggi(s) : []; if (bs[0] && bs[0].t === "p") { if (x) bs[0].x = x; else bs.shift(); } else if (x) bs.unshift({t: "p", x}); return nbScrivi(bs) || undefined; };
+
+/* l'editor: box è il contenitore; memo (state.qadd) tiene dove eri, così se la pagina si ridisegna mentre scrivi il cursore torna lì */
+function noteEditor(box, val, {onChange, onSubmit, ph = "", memo = null} = {}){
+  const mk = "nb:" + (box.id || ""), tenuto = memo && memo[mk];
+  let bs = tenuto && tenuto.v === (val || "") ? tenuto.bs : nbLeggi(val), riq = null;
+  const salva = () => { const v = nbScrivi(bs); if (memo) memo[mk] = {bs, v}; if (onChange) onChange(v); };
+  if (memo) memo[mk] = {bs, v: nbScrivi(bs) === (val || "") ? (val || "") : nbScrivi(bs)};
+  box.classList.add("nbx"); box.textContent = "";
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const fit = ta => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + "px"; };
+  const chiudiRiq = () => { if (riq) { riq.remove(); riq = null; } };
+  function foc(i, pos){
+    const row = box.querySelector(`[data-i="${i}"]`); if (!row) return;
+    const f = row.querySelector("textarea, input"); if (!f) return;
+    f.focus({preventScroll: false}); const p = pos == null ? 0 : pos === "fine" ? f.value.length : Math.min(pos, f.value.length);
+    if (pos != null && f.setSelectionRange) f.setSelectionRange(p, p);
+    if (memo) memo.nf = {i, pos: p};
+  }
+  function disegna(fi, pos){
+    chiudiRiq(); box.textContent = ""; let n = 0;
+    const ul = bs[bs.length - 1]; if (!ul || ul.t === "hr" || (ul.t === "link" && !ul.ed)) bs.push({t: "p", x: ""});
+    bs.forEach((b, i) => {
+      n = b.t === "ol" ? (i && bs[i - 1].t === "ol" ? n + 1 : 1) : 0;
+      const row = el("div", "nb nb-" + b.t + (b.t === "ck" && b.c ? " si" : "")); row.dataset.i = i;
+      if (b.t === "hr") { row.append(el("span", "nb-hrl")); box.append(row); return; }
+      if (b.t === "link") {
+        if (b.ed || !b.u) { if (b._u == null) b._u = b.u || "";
+          const u = el("input", "nb-lu"); u.type = "url"; u.inputMode = "url"; u.autocomplete = "off"; u.value = b._u; u.placeholder = T("Incolla il link", "Paste the link");
+          const nm = el("input", "nb-ln"); nm.autocomplete = "off"; nm.value = b.x || ""; nm.placeholder = T("Nome, se vuoi", "Name, if you like");
+          const via = el("button", "nb-lx", T("Togli", "Remove")); via.type = "button";
+          const fatto = () => { const v = nbUrl(u.value); if (!v) { bs.splice(i, 1); if (!bs.length) bs.push({t: "p", x: ""}); disegna(Math.max(0, i - 1), "fine"); salva(); return; }
+            b.u = v; b.x = nm.value.trim(); b.ed = false; delete b._u; if (i === bs.length - 1) bs.push({t: "p", x: ""}); disegna(i + 1, 0); salva(); };
+          u.oninput = () => { b._u = u.value; salva(); }; nm.oninput = () => { b.x = nm.value; salva(); };
+          [u, nm].forEach(f => f.onkeydown = e => { if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); e.stopPropagation(); fatto(); } });
+          u.addEventListener("keydown", e => { if (e.key === "Backspace" && !u.value) { e.preventDefault(); bs.splice(i, 1); if (!bs.length) bs.push({t: "p", x: ""}); disegna(Math.max(0, i - 1), "fine"); salva(); } });
+          via.onclick = () => { bs.splice(i, 1); if (!bs.length) bs.push({t: "p", x: ""}); disegna(Math.min(i, bs.length - 1), 0); salva(); };
+          const col = el("div", "nb-led"); col.append(u, nm); row.append(el("span", "nb-tile"), col, via); row.firstChild.innerHTML = ICO("link", 16, 1.9);
+        } else {
+          const a = el("a", "nb-lka"); a.href = b.u; a.target = "_blank"; a.rel = "noopener noreferrer";
+          const tile = el("span", "nb-tile"); tile.innerHTML = ICO(/(^|\.)(drive|docs)\.google\.com$/.test(nbHost(b.u)) ? "nbdoc" : "link", 17, 1.8);
+          const tx = el("span", "nb-lt"); tx.append(el("b", "", b.x || b.u.replace(/^https?:\/\/(www\.)?/i, "")), el("small", "", nbHost(b.u)));
+          a.append(tile, tx);
+          const ed = el("button", "nb-le"); ed.type = "button"; ed.setAttribute("aria-label", T("Modifica il link", "Edit the link")); ed.innerHTML = ICO("nbpen", 15, 1.9);
+          ed.onclick = () => { b.ed = true; b._u = b.u; disegna(i, "fine"); };
+          row.append(a, ed);
+        }
+        box.append(row); return;
+      }
+      if (b.t === "ck") { const c = el("button", "nb-c" + (b.c ? " si" : "")); c.type = "button"; c.setAttribute("role", "checkbox"); c.setAttribute("aria-checked", !!b.c); c.setAttribute("aria-label", T("Spunta", "Tick"));
+        if (b.c) c.innerHTML = ICO("nbsi", 11, 3.4);
+        c.onpointerdown = e => e.preventDefault();   // la tastiera resta dov'è
+        c.onclick = () => { b.c = !b.c; const f = document.activeElement, dentro = box.contains(f) ? +f.closest(".nb").dataset.i : null, p0 = dentro != null ? f.selectionStart : null;
+          disegna(dentro, p0); if (dentro == null) document.activeElement?.blur?.(); salva(); if (typeof K !== "undefined") K.suono.scelta(1, 1.3); };
+        row.append(c); }
+      else if (b.t === "ul") row.append(el("span", "nb-pt", "•"));
+      else if (b.t === "ol") row.append(el("span", "nb-pt nb-num", n + "."));
+      const ta = el("textarea"); ta.rows = 1; ta.value = b.x; ta.spellcheck = true;
+      if (bs.length === 1 && b.t === "p") ta.placeholder = ph; else if (/^h[1-3]$/.test(b.t)) ta.placeholder = T("Titolo", "Heading");
+      row.append(ta); box.append(row);
+      ta.addEventListener("focus", () => { if (memo) memo.nf = {i, pos: ta.selectionStart}; });
+      // il riquadro compare quando tocchi (o clicchi) la riga, non quando ci arrivi con Invio o con le frecce
+      ta.addEventListener("click", () => { if (memo) memo.nf = {i, pos: ta.selectionStart}; if (!riq || +riq.dataset.i !== i) mostraRiq(i); });
+      ta.addEventListener("input", () => { const prima = b.x; b.x = ta.value.replace(/\n/g, " "); if (ta.value !== b.x) ta.value = b.x; fit(ta); chiudiRiq(); if (memo) memo.nf = {i, pos: ta.selectionStart};
+        if (!segni(i, ta, prima)) salva(); });
+      ta.addEventListener("keydown", e => {
+        if (e.key === "Escape" && riq) { e.preventDefault(); e.stopPropagation(); chiudiRiq(); return; }
+        if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); e.stopPropagation(); if (e.metaKey || e.ctrlKey) { onSubmit && onSubmit(); return; } invio(i, ta.selectionStart, ta.selectionEnd); return; }
+        if (e.key === "Backspace" && ta.selectionStart === 0 && ta.selectionEnd === 0) { e.preventDefault(); indietro(i); return; }
+        if (e.key === "ArrowUp" && !e.shiftKey && ta.selectionStart === 0 && i > 0) { e.preventDefault(); foc(i - 1, "fine"); return; }
+        if (e.key === "ArrowDown" && !e.shiftKey && ta.selectionEnd === ta.value.length && i < bs.length - 1) { e.preventDefault(); foc(i + 1, 0); }
+      });
+      // le tastiere di Android spesso non dicono il tasto (keyCode 229): Invio e Cancella arrivano qui
+      ta.addEventListener("beforeinput", e => {
+        if (e.inputType === "insertLineBreak" || e.inputType === "insertParagraph") { e.preventDefault(); invio(i, ta.selectionStart, ta.selectionEnd); }
+        else if (e.inputType === "deleteContentBackward" && ta.selectionStart === 0 && ta.selectionEnd === 0) { e.preventDefault(); indietro(i); }
+      });
+      ta.addEventListener("paste", e => { const s = (e.clipboardData && e.clipboardData.getData("text/plain")) || ""; if (!s) return;
+        const u = nbUrl(s.trim()); if (u && NB_TESTO.includes(b.t) && !b.x && (/^https?:\/\//i.test(s.trim()) || /^([a-z0-9-]+\.)+[a-z]{2,}(\/\S*)?$/i.test(s.trim()) && !/\.(txt|pdf|docx?|xlsx?|png|jpe?g|md)$/i.test(s.trim()))) { e.preventDefault(); bs[i] = {t: "link", x: "", u}; if (i === bs.length - 1) bs.push({t: "p", x: ""}); disegna(i + 1, 0); salva(); return; }
+        if (/\n/.test(s)) { e.preventDefault(); const p0 = ta.selectionStart, p1 = ta.selectionEnd, prima = b.x.slice(0, p0), dopo = b.x.slice(p1), nuovi = nbLeggi(s);
+          if (nuovi[0].t === "p") { b.x = prima + nuovi.shift().x; } else if (!prima) { bs.splice(i, 1); i--; } 
+          const coda = nuovi.length ? nuovi[nuovi.length - 1] : b, fine = (coda.x || "").length; if (NB_TESTO.includes(coda.t)) coda.x = (coda.x || "") + dopo; else if (dopo) nuovi.push({t: "p", x: dopo});
+          bs.splice(i + 1, 0, ...nuovi); disegna(i + nuovi.length, fine); salva(); } });
+    });
+    box.querySelectorAll("textarea").forEach(fit);
+    if (fi != null) foc(fi, pos);
+  }
+  // i segni a inizio riga: solo su una riga di testo, e solo se li hai appena scritti (prima non c'erano)
+  function segni(i, ta, prima = ""){
+    const b = bs[i]; if (b.t !== "p") return false;
+    if (/^(-{3}|\*{3}|_{3})$/.test(b.x) && !/^(-{3}|\*{3}|_{3})$/.test(prima)) { bs.splice(i, 1, {t: "hr", x: ""}, {t: "p", x: ""}); disegna(i + 1, 0); salva(); return true; }
+    const R = [[/^### /, "h3"], [/^## /, "h2"], [/^# /, "h1"], [/^(?:[-*] )?\[ ?\] /, "ck"], [/^[-*] /, "ul"], [/^1[.)] /, "ol"], [/^> /, "q"]];
+    for (const [re, t] of R) { const m = b.x.match(re); if (m && !re.test(prima) && ta.selectionStart >= m[0].length) { const pos = ta.selectionStart - m[0].length;
+      b.t = t; b.x = b.x.slice(m[0].length); if (t === "ck") b.c = false; disegna(i, pos); salva(); return true; } }
+    return false;
+  }
+  function invio(i, s, e){
+    const b = bs[i];
+    if (NB_LISTA.includes(b.t) && !b.x) { b.t = "p"; disegna(i, 0); salva(); return; }   // Invio su una voce vuota esce dall'elenco
+    if (s === 0 && b.x) { bs.splice(i, 0, {t: NB_LISTA.includes(b.t) ? b.t : "p", x: ""}); disegna(i + 1, 0); salva(); return; }
+    const dopo = b.x.slice(e); b.x = b.x.slice(0, s);
+    bs.splice(i + 1, 0, {t: NB_LISTA.includes(b.t) ? b.t : "p", x: dopo, c: false}); disegna(i + 1, 0); salva();
+  }
+  function indietro(i){
+    const b = bs[i];
+    if (b.t !== "p") { b.t = "p"; disegna(i, 0); salva(); return; }   // prima torna testo, poi si unisce
+    const pr = bs[i - 1]; if (!pr) return;
+    if (pr.t === "hr") { bs.splice(i - 1, 1); disegna(i - 1, 0); salva(); return; }
+    if (pr.t === "link") { if (!b.x) { bs.splice(i, 1); disegna(null); salva(); } return; }
+    const p = pr.x.length; pr.x += b.x; bs.splice(i, 1); disegna(i - 1, p); salva();
+  }
+  // il riquadro dei blocchi, sotto la riga toccata
+  function mostraRiq(i){
+    chiudiRiq(); const b = bs[i], row = box.querySelector(`[data-i="${i}"]`); if (!b || !row || !NB_TESTO.includes(b.t)) return;
+    riq = el("div", "nb-riq"); riq.dataset.i = i; riq.setAttribute("role", "toolbar"); riq.setAttribute("aria-label", T("Tipo di riga", "Line type"));
+    for (const [t, k, l] of NB_TIPI) {
+      const bt = el("button", "nb-rb" + (b.t === t ? " on" : "")); bt.type = "button"; bt.dataset.nt = t;
+      const ic = el("span", "nb-rk"); if (k.startsWith("nb") || k === "link") ic.innerHTML = ICO(k, 17, 1.9); else ic.textContent = k;
+      bt.append(ic, el("span", "", l));
+      bt.onpointerdown = e => e.preventDefault();   // il cursore resta nella riga
+      bt.onclick = () => cambia(i, t); riq.append(bt);
+    }
+    row.after(riq);
+    requestAnimationFrame(() => { try { riq && riq.scrollIntoView({block: "nearest", behavior: "smooth"}); } catch (e) {} });
+  }
+  function cambia(i, t){
+    const b = bs[i], f = box.querySelector(`[data-i="${i}"] textarea`), pos = f ? f.selectionStart : 0;
+    if (typeof K !== "undefined") K.suono.scelta(1, 1.3);
+    if (t === "hr") { if (b.t === "p" && !b.x) bs.splice(i, 1, {t: "hr", x: ""}, {t: "p", x: ""}); else bs.splice(i + 1, 0, {t: "hr", x: ""}, {t: "p", x: ""}); disegna(b.t === "p" && !b.x ? i + 1 : i + 2, 0); salva(); return; }
+    if (t === "link") { const nl = {t: "link", x: "", u: "", ed: true, _u: ""}; if (!b.x) bs[i] = nl; else bs.splice(i + 1, 0, nl); disegna(!b.x ? i : i + 1, 0); salva(); return; }
+    b.t = t; if (t === "ck") b.c = !!b.c; disegna(i, pos); salva(); mostraRiq(i);
+  }
+  box.addEventListener("click", e => { if (e.target !== box) return; const tt = box.querySelectorAll(".nb textarea"); const l = tt[tt.length - 1]; if (!l) return;
+    l.focus(); l.setSelectionRange(l.value.length, l.value.length); mostraRiq(+l.closest(".nb").dataset.i); });
+  box.addEventListener("focusout", () => setTimeout(() => {
+    if (!box.isConnected) return;   // la pagina si è ridisegnata: memo.nf riporta il cursore
+    if (!box.contains(document.activeElement)) { chiudiRiq(); if (memo) memo.nf = null; } }, 0));
+  const nf = memo && memo.nf; disegna(nf ? nf.i : null, nf ? nf.pos : null);
+  return {valore: () => nbScrivi(bs)};
+}
+
 let qFullBack = null;   // Indietro nella pagina intera di un'azione o di un promemoria (renderQuickAdd): salva, se c'è qualcosa da salvare
 function renderQuickAdd(){
   const q = state.qadd, msOpen = milestones.filter(m => (!["raggiunto","abbandonato"].includes(m.stato) && !m.futuro || m.id === q?.link) && (m.goal ? G(m.goal) : m.da));   // in Modifica c'è anche il traguardo dell'azione, se è già raggiunto (9 dicembre 2026)
@@ -9821,14 +10055,14 @@ function renderQuickAdd(){
       if (q.unplan) mid += `<p class="qfnote">${T("Quando salvi esce dal calendario e resta tra le azioni, con la sua scadenza.", "When you save, it leaves the calendar and stays with your actions, keeping its deadline.")}</p>`;
       if (edit) { const scelte = (inCal ? STMENU.filter(([k]) => k === "scartata") : STMENU.filter(([k]) => k !== "fatta"));
         mid += `<div class="qchips qst qfst">${scelte.map(([k, l]) => `<button data-qst="${k}" class="${st === k ? "on" : ""}"><span class="ring ${ringCls({stato: k})}"></span>${l}</button>`).join("")}</div>`; }
-      fondo = `<textarea class="qfnota" id="qnota" rows="2" placeholder="${st === "in_attesa" ? T("Cosa aspetti? Es. le foto da Anna", "What are you waiting for? E.g. the photos from Anna") : T("Una nota, se serve", "A note, if you need one")}">${esc(q.nota || "")}</textarea>`;
+      fondo = `<div class="qfnota" id="qnotaEd"></div>`;   // la nota a blocchi (noteEditor, 15 dicembre 2026)
     } else {
       ring = `<span class="ring qfring ${edit && q.fatto ? "done" : ""}" ${edit ? `data-qring role="checkbox" aria-checked="${!!q.fatto}" aria-label="${T("Segna come fatto", "Mark as done")}"` : `aria-hidden="true"`}></span>`;
       pills = `<button class="qpill data${vuota(q.due)}" data-qpick>${ICO("bell", 16, 1.8)}${q.due ? `${dayName(dueDate(q.due))} · ${hhmm(q.time != null ? q.time : 540)}` : T("Quando", "When")}</button>
         <button class="qpill${vuota(q.rep)}" data-qpick>${ICO("rep", 16, 1.8)}${esc(repL)}</button>
         <label class="qpill">${adot(q.area)}<span>${AREA[q.area]}</span>${sel("qarea", [["L", AREA.L], ["P", AREA.P]], q.area)}</label>`;
       mid = `<div class="qchips qfst">${promQuick().map(([l, d, m], i) => `<button data-qpq="${i}" class="${q.due === dueKey(d) && q.time === m ? "on" : ""}">${l}<small>${hhmm(m)}</small></button>`).join("")}</div>`;
-      fondo = `<textarea class="qfnota" id="qdesc" rows="2" placeholder="${T("Descrizione", "Description")}">${esc(q.desc || "")}</textarea>${edit ? `<div class="qfdel"><button class="btn ghost danger" data-pdel>${T("Elimina", "Delete")}</button></div>` : ""}`;
+      fondo = `<div class="qfnota" id="qdescEd"></div>${edit ? `<div class="qfdel"><button class="btn ghost danger" data-pdel>${T("Elimina", "Delete")}</button></div>` : ""}`;
     }
     const lbl = prom ? T("Modifica promemoria", "Edit reminder") : T("Modifica azione", "Edit action");
     return `<div class="qftop"><button class="qfback" data-qfback aria-label="${T("Indietro", "Back")}">${ICO("al", 18, 2.2)}</button><span class="sp"></span><button class="btn main" data-qsave>${edit ? T("Salva", "Save") : T("Aggiungi", "Add")}</button></div>
@@ -9851,9 +10085,9 @@ function renderQuickAdd(){
         const scelte = inCal ? STMENU.filter(([k]) => k === "fatta" || k === "scartata") : STMENU;
         return `<div class="qlab">${T("Durata", "Duration")}${inCal && q.dur !== a0.dur ? ` <span>· ${T("il blocco in calendario resta com'è", "the block in the calendar stays as it is")}</span>` : ""}</div><div class="qchips">${DURS.map(([v, l]) => `<button data-qdur="${v}" class="${q.dur === v ? "on" : ""}">${l}</button>`).join("")}</div>
       <div class="qlab">${T("Stato", "Status")}${inCal ? ` <span>· ${T("è nel calendario", "it's in the calendar")}</span>` : st === "da_ripianificare" ? ` <span>· ${T("da ripianificare", "to reschedule")}</span>` : ""}</div><div class="qchips qst">${scelte.map(([k, l]) => `<button data-qst="${k}" class="${st === k ? "on" : ""}"><span class="ring ${ringCls({stato: k})}"></span>${l}</button>`).join("")}</div>
-      ${st === "in_attesa" ? `<input class="qsel" id="qnota" placeholder="${T("Cosa aspetti? Es. le foto da Anna", "What are you waiting for? E.g. the photos from Anna")}" value="${esc(q.nota || "")}" autocomplete="off">` : ""}`; })() : ""}`
+      <div class="qlab">${T("Nota", "Note")}</div><div class="nbsheet" id="qnotaEd"></div>`; })() : ""}`
     : q.type === "promemoria" ? `<input class="qin" id="qt" placeholder="${T("Cosa devi ricordarti?", "What should you remember?")}" value="${esc(q.t)}" autocomplete="off">
-      <textarea class="qsel qdesc" id="qdesc" rows="1" placeholder="${T("Descrizione", "Description")}">${esc(q.desc || "")}</textarea>
+      <div class="nbsheet" id="qdescEd"></div>
       <div class="qlab">${T("Quando", "When")}</div><div class="qchips">${promQuick().map(([l, d, m], i) => `<button data-qpq="${i}" class="${q.due === dueKey(d) && q.time === m ? "on" : ""}">${l}<small>${hhmm(m)}</small></button>`).join("")}</div>
       <button class="qdate ${q.due ? "set" : ""}" data-qpick>${ICO("bell", 17, 1.8)}<span>${q.due ? dueSummary(q) : T("Scegli giorno e ora", "Pick day and time")}</span>${ICO("chev", 15, 2)}</button>
       ${areaChips}`
@@ -9905,7 +10139,6 @@ function renderQuickAdd(){
     const qds = $("#qdurs"); if (qds) qds.onchange = e => { q.dur = +e.target.value || undefined; K.suono.scelta(1, 1.3); render(); };
     const qar = $("#qarea"); if (qar) qar.onchange = e => { q.area = e.target.value; K.suono.scelta(1, 1.3); render(); };
     const qlk = $("#qlink"); if (qlk) qlk.addEventListener("change", e => { q.link = e.target.value; K.suono.scelta(1, 1.3); render(); });   // la pillola dice subito di cosa fa parte
-    const qno2 = $("#qnota"); if (qno2) { const fitN = () => { qno2.style.height = "auto"; qno2.style.height = Math.max(qno2.scrollHeight, 60) + "px"; }; fitN(); qno2.addEventListener("input", fitN); }
   }
   // cambiando tipo resta quello che hai scritto
   $$("#qsheet [data-qtype]").forEach(b => b.onclick = () => { if (b.dataset.qtype === q.type) return; Object.assign(q, qDefaults(b.dataset.qtype), {t: q.t, area: q.area}); state.qfocus = true; K.suono.scelta(1, 1.3); render(); });
@@ -9920,11 +10153,11 @@ function renderQuickAdd(){
   const qj = $("#qjo"); if (qj) qj.onchange = e => { q.journey = e.target.value; };
   // 9 dicembre 2026: in Modifica anche durata e stato (e cosa aspetti, se è in attesa)
   $$("#qsheet [data-qdur]").forEach(b => b.onclick = () => { q.dur = +b.dataset.qdur; K.suono.scelta(1, 1.3); render(); });
-  $$("#qsheet [data-qst]").forEach(b => b.onclick = () => { q.stato = b.dataset.qst; K.suono.scelta(1, 1.3); render(); if (q.stato === "in_attesa") $("#qnota")?.focus(); });
-  const qno = $("#qnota"); if (qno) qno.oninput = e => { q.nota = e.target.value; };
-  // la descrizione del promemoria cresce col testo; Invio va a capo, Cmd/Ctrl+Invio salva
-  const qde = $("#qdesc"); if (qde) { const fit = () => { qde.style.height = "auto"; qde.style.height = qde.scrollHeight + "px"; }; fit();
-    qde.oninput = () => { q.desc = qde.value; fit(); }; qde.onkeydown = e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); save(); } }; }
+  $$("#qsheet [data-qst]").forEach(b => b.onclick = () => { q.stato = b.dataset.qst; K.suono.scelta(1, 1.3); render(); if (q.stato === "in_attesa") $("#qnotaEd textarea")?.focus(); });
+  // 15 dicembre 2026: la nota dell'azione e la descrizione del promemoria sono a blocchi (noteEditor)
+  const nEd = $("#qnotaEd"); if (nEd) noteEditor(nEd, q.nota || "", {memo: q, onChange: v => { q.nota = v; }, onSubmit: () => save(),
+    ph: q.stato === "in_attesa" ? T("Cosa aspetti? Es. le foto da Anna", "What are you waiting for? E.g. the photos from Anna") : T("Una nota, se serve", "A note, if you need one")});
+  const dEd = $("#qdescEd"); if (dEd) noteEditor(dEd, q.desc || "", {memo: q, ph: T("Descrizione", "Description"), onChange: v => { q.desc = v; }, onSubmit: () => save()});
   $$("#qsheet [data-qpq]").forEach(b => b.onclick = () => { const [, d, m] = promQuick()[+b.dataset.qpq]; q.due = dueKey(d); q.time = m; K.suono.scelta(1, 1.3); render(); });
   const pdel = sh.querySelector("[data-pdel]"); if (pdel) pdel.onclick = () => { const p = PR(q.edit); if (p) reminders.splice(reminders.indexOf(p), 1); state.qadd = null; render(); toast(T("Promemoria eliminato", "Reminder deleted")); };
   function save(andOpen){
@@ -9953,8 +10186,7 @@ function renderQuickAdd(){
       const st = q.stato;
       if (st !== a.stato && !["pianificata", "da_ripianificare"].includes(st)) {
         if (st === "fatta") fattaAzione(a); else if (st === "scartata") { unschedule(a); a.stato = "scartata"; } else a.stato = st; }
-      if (q.full) a.nota = (q.nota || "").trim() || undefined;   // 14 dicembre 2026: nella pagina intera la nota è di tutte le azioni
-      else if (a.stato === "in_attesa") a.nota = (q.nota || "").trim() || undefined;   // fuori da «in attesa» la nota resta com'era (14 dicembre 2026)
+      a.nota = (q.nota || "").trim() || undefined;   // la nota è di tutte le azioni, nella pagina intera e nel foglio del Mac (14 e 15 dicembre 2026)
       state.qadd = null; K.suono.premi(); render(); toast(q.unplan ? T("Tolta dal calendario", "Removed from the calendar") : T("Azione aggiornata", "Action updated")); return; }
     if (q.type === "azione") {
       const off = !q.link || q.link.startsWith("off:");
@@ -10068,7 +10300,7 @@ function bindProm(){
   $$("#main [data-pedit]").forEach(r => r.onclick = e => { if (e.target.closest("[data-pdone], [data-pcopy]")) return; openPromEdit(r.dataset.pedit); });
   // il tassello della descrizione: un tocco la copia (10 dicembre 2026)
   $$("#main [data-pcopy]").forEach(b => b.onclick = e => { e.stopPropagation(); const p = PR(b.dataset.pcopy); if (!p || !p.desc) return;
-    copyText(p.desc); K.suono.premi(); toast(T("Descrizione copiata", "Description copied")); });
+    copyText(mdPiano(p.desc)); K.suono.premi(); toast(T("Descrizione copiata", "Description copied")); });
 }
 function renderActions(onlyRip){
   const vis = actions.filter(a => okArea(areaOf(a)) && a.stato !== "scartata");
@@ -10086,7 +10318,7 @@ function renderActions(onlyRip){
   const plusLbl = `${I.calIn}${T("oggi", "today")}`;
   const row = (a, prev, o={}) => { const drag = a.stato !== "fatta" && a.stato !== "pianificata";
     return `<div class="rw ${o.nog?"nog":""} ${a.stato}" data-a="${a.id}" data-ar="${linkOf(a)[0] || ""}">${o.nog ? "" : (o.gut || gut(a, prev))}<span class="ring ${ringCls(a)}" ${a.stato !== "fatta" ? `data-done="${a.id}" role="checkbox" aria-checked="false" aria-label="${T("Segna come fatta", "Mark as done")}"` : ""}></span>
-      <div><div class="tt">${esc(a.t)}</div>${o.nota && a.nota ? `<div class="anote">${esc(a.nota)}</div>` : ""}${gl(a)}</div>
+      <div><div class="tt">${esc(a.t)}</div>${o.nota && a.nota ? `<div class="anote">${esc(notaPrima(a.nota) || mdPiano(a.nota).split("\n").find(l => l.trim()) || "")}</div>` : ""}${gl(a)}</div>
       <span class="du">${dur(a.dur)}</span>
       <div class="en">${drag && !o.noplus ? `<button class="go" data-oggi="${a.id}" title="${firstFree(a, TODAY) != null ? T("Nel primo spazio libero di oggi", "In today's first free slot") : T("Oggi non c'è più posto: va nel primo spazio libero da domani", "No room left today: it goes in the first free slot from tomorrow")}">${plusLbl}</button><button class="go2" data-when="${a.id}" title="${T("Scegli giorno e ora", "Pick day and time")}">${ICO("clock", 13, 2)}${T("Quando…", "When…")}</button>` : ""}</div>
       ${areaOf(a) ? `<span class="aico" aria-hidden="true">${AICON(areaOf(a), 88)}</span>` : ""}</div>`; };
