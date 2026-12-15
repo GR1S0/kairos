@@ -11,7 +11,7 @@
 <link rel="icon" href="/favicon.png?v=13" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=13">
 <script>window.KAIROS_APP = "kai"; window.KAIROS_OTHER = "https://calendar.francescogrisoni.com/";</script>
-<script>window.KAIROS_VER = "50cd3bf35995";</script>
+<script>window.KAIROS_VER = "ae63ee0a6eea";</script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2008,13 +2008,14 @@ body.light .qpill.vuota{border-color:var(--faint)}
 /* 15 dicembre 2026: la nota a blocchi (noteEditor; mockup/note-a-blocchi.html, «C»). Nella pagina intera dentro .qfnota (15 px), nel foglio del Mac dentro .nbsheet (14 px) */
 .nbsheet{border-radius:10px;background:var(--col);padding:10px 12px;font-size:14px;line-height:1.45;min-height:44px}
 .nbx{display:flex;flex-direction:column;gap:5px}
-.nb{position:relative;display:flex;align-items:flex-start;gap:10px;min-width:0}
-.nb textarea,.nb input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--ink);font:inherit;font-size:inherit;line-height:1.45;resize:none;padding:0;margin:0;overflow:hidden;display:block}
-.nb textarea::placeholder,.nb input::placeholder{color:var(--faint);font-weight:400}
+/* la classe del blocco è .nbl, non .nb: .nb è la pagina con la barra in alto (.kapp.nb, .capp.nb, .fapp.nb). Il 15 dicembre 2026 il nome in comune aveva rotto la griglia delle tre facce */
+.nbl{position:relative;display:flex;align-items:flex-start;gap:10px;min-width:0}
+.nbl textarea,.nbl input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--ink);font:inherit;font-size:inherit;line-height:1.45;resize:none;padding:0;margin:0;overflow:hidden;display:block}
+.nbl textarea::placeholder,.nbl input::placeholder{color:var(--faint);font-weight:400}
 .nb-h1{margin-top:8px} .nb-h1 textarea{font-size:20px;font-weight:700;letter-spacing:-.01em;line-height:1.3}
 .nb-h2{margin-top:6px} .nb-h2 textarea{font-size:17px;font-weight:700;line-height:1.3}
 .nb-h3{margin-top:4px} .nb-h3 textarea{font-weight:700}
-.nbx > .nb:first-child{margin-top:0}
+.nbx > .nbl:first-child{margin-top:0}
 .nb-c{width:17px;height:17px;border-radius:5px;box-shadow:inset 0 0 0 1.6px var(--faint);flex:none;margin-top:.2em;display:grid;place-items:center;color:var(--bg);padding:0}
 .nb-c.si{background:var(--muted);box-shadow:none}
 .nb-ck.si textarea{color:var(--faint);text-decoration:line-through}
@@ -9903,7 +9904,7 @@ function noteEditor(box, val, {onChange, onSubmit, ph = "", memo = null} = {}){
     const ul = bs[bs.length - 1]; if (!ul || ul.t === "hr" || (ul.t === "link" && !ul.ed)) bs.push({t: "p", x: ""});
     bs.forEach((b, i) => {
       n = b.t === "ol" ? (i && bs[i - 1].t === "ol" ? n + 1 : 1) : 0;
-      const row = el("div", "nb nb-" + b.t + (b.t === "ck" && b.c ? " si" : "")); row.dataset.i = i;
+      const row = el("div", "nbl nb-" + b.t + (b.t === "ck" && b.c ? " si" : "")); row.dataset.i = i;
       if (b.t === "hr") { row.append(el("span", "nb-hrl")); box.append(row); return; }
       if (b.t === "link") {
         if (b.ed || !b.u) { if (b._u == null) b._u = b.u || "";
@@ -9931,7 +9932,7 @@ function noteEditor(box, val, {onChange, onSubmit, ph = "", memo = null} = {}){
       if (b.t === "ck") { const c = el("button", "nb-c" + (b.c ? " si" : "")); c.type = "button"; c.setAttribute("role", "checkbox"); c.setAttribute("aria-checked", !!b.c); c.setAttribute("aria-label", T("Spunta", "Tick"));
         if (b.c) c.innerHTML = ICO("nbsi", 11, 3.4);
         c.onpointerdown = e => e.preventDefault();   // la tastiera resta dov'è
-        c.onclick = () => { b.c = !b.c; const f = document.activeElement, dentro = box.contains(f) ? +f.closest(".nb").dataset.i : null, p0 = dentro != null ? f.selectionStart : null;
+        c.onclick = () => { b.c = !b.c; const f = document.activeElement, dentro = box.contains(f) ? +f.closest(".nbl").dataset.i : null, p0 = dentro != null ? f.selectionStart : null;
           disegna(dentro, p0); if (dentro == null) document.activeElement?.blur?.(); salva(); if (typeof K !== "undefined") K.suono.scelta(1, 1.3); };
         row.append(c); }
       else if (b.t === "ul") row.append(el("span", "nb-pt", "•"));
@@ -10011,8 +10012,8 @@ function noteEditor(box, val, {onChange, onSubmit, ph = "", memo = null} = {}){
     if (t === "link") { const nl = {t: "link", x: "", u: "", ed: true, _u: ""}; if (!b.x) bs[i] = nl; else bs.splice(i + 1, 0, nl); disegna(!b.x ? i : i + 1, 0); salva(); return; }
     b.t = t; if (t === "ck") b.c = !!b.c; disegna(i, pos); salva(); mostraRiq(i);
   }
-  box.addEventListener("click", e => { if (e.target !== box) return; const tt = box.querySelectorAll(".nb textarea"); const l = tt[tt.length - 1]; if (!l) return;
-    l.focus(); l.setSelectionRange(l.value.length, l.value.length); mostraRiq(+l.closest(".nb").dataset.i); });
+  box.addEventListener("click", e => { if (e.target !== box) return; const tt = box.querySelectorAll(".nbl textarea"); const l = tt[tt.length - 1]; if (!l) return;
+    l.focus(); l.setSelectionRange(l.value.length, l.value.length); mostraRiq(+l.closest(".nbl").dataset.i); });
   box.addEventListener("focusout", () => setTimeout(() => {
     if (!box.isConnected) return;   // la pagina si è ridisegnata: memo.nf riporta il cursore
     if (!box.contains(document.activeElement)) { chiudiRiq(); if (memo) memo.nf = null; } }, 0));
