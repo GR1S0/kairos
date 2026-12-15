@@ -11,7 +11,7 @@
 <link rel="icon" href="/favicon.png?v=13" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=13">
 <script>window.KAIROS_APP = "kai"; window.KAIROS_OTHER = "https://calendar.francescogrisoni.com/";</script>
-<script>window.KAIROS_VER = "bb0b527b3c08";</script>
+<script>window.KAIROS_VER = "5a7b7f8b66fd";</script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2006,6 +2006,8 @@ body.light .qpill.vuota{border-color:var(--faint)}
 .qfnota::placeholder{color:var(--faint)}
 .qfdel{padding:4px 12px} .qfdel .btn.ghost.danger{display:inline-flex;width:auto;border:0;background:transparent;color:var(--warn);padding:0 8px;font-weight:600;font-size:14px;height:36px}
 .qfdel .btn.ghost.danger:hover{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px} body.light .qfdel .btn.ghost.danger{color:#D72114}
+.qfdel.gvia{padding:0;margin:20px 0 0 -8px} .mbox .qfdel.gvia,.hsel .qfdel.gvia{margin-top:6px} .mbox .gvia .btn.ghost.danger,.hsel .gvia .btn.ghost.danger{font-size:12.5px;height:30px}   /* 15 dicembre 2026: in fondo alla cosa aperta */
+.qfdel .btn.ghost.danger:hover{background:transparent}
 /* 15 dicembre 2026: la nota a blocchi (noteEditor; mockup/note-a-blocchi.html, «C»). Nella pagina intera dentro .qfnota (15 px), nel foglio del Mac dentro .nbsheet (14 px) */
 .nbsheet{border-radius:10px;background:var(--col);padding:10px 12px;font-size:14px;line-height:1.45;min-height:44px}
 .nbx{display:flex;flex-direction:column;gap:5px}
@@ -3188,6 +3190,10 @@ body .exconfa.big.xl .btn{height:36px;padding:0 16px;border-radius:10px}
   body .evx .exf .btn.big{height:40px;padding:0 18px}
   body .exconfa .btn{height:34px} body .exconfa.big .btn{height:38px} body .exconfa.big.xl .btn{height:42px;border-radius:12px}
 }
+/* 15 dicembre 2026: la domanda di una cosa nuova è degli Obiettivi: Salva è pieno in testo-primario, come nella finestra Aggiungi, non viola */
+body #qask .exconfa .btn.main{background:var(--ink);color:var(--bg);--bh:var(--ink);--bha:55%} body.light #qask .exconfa .btn.main{--bh:#787887}
+#qask .exconfa .btn:focus-visible:not([data-kf]),#delask .exconfa .btn:focus-visible:not([data-kf]){outline-color:var(--ink)}
+@media (hover:hover){ body #qask .exconfa .btn.main:hover{box-shadow:0 0 0 4px color-mix(in srgb,var(--bh) var(--bha),transparent)} }
 .exconfb.cdel{width:min(420px,calc(100vw - 32px));padding:22px 22px 18px}
 .exconfb.cdel b,.mvask .exconfb b{font-size:19px;line-height:1.3}
 .exconfb.cdel p,.mvask .exconfb p{font-size:14px;margin:8px 0 0}
@@ -5073,6 +5079,9 @@ body.light .btn.pr:not(:disabled):active{box-shadow:inset 0 1px 0 rgba(255,255,2
   body.light .btn.pr:not(:disabled):hover{box-shadow:inset 0 1px 0 rgba(255,255,255,var(--fin-hi)),inset 0 -1px 0 rgba(0,0,0,.18),0 0 0 4px rgba(255,186,36,.7)}
   .acts .btn[data-x]:hover{background:transparent;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px;text-decoration-color:currentColor}
 }
+/* 15 dicembre 2026: la domanda di una spesa o di un'entrata nuova («Salvare la spesa?»): Elimina è solo testo rosso, senza il filo del secondo livello; Salva è il pieno d'oro */
+#fask .btn.txt,#fask .btn.txt:hover{background:transparent;box-shadow:none}
+#fask .btn:focus-visible:not([data-kf]){outline-color:var(--fin)}
 #ftip{position:fixed;z-index:999;pointer-events:none;padding:6px 9px;border-radius:7px;background:var(--hover);color:var(--ink);font:500 12px/1.3 var(--fui);white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.06);opacity:0;transform:translateY(2px);transition:opacity 90ms,transform 90ms}
 #ftip.on{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.fapx.veil.ff .sheet{animation:none}}
@@ -6058,16 +6067,41 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
     q("[data-sdom]").forEach(b => b.onclick = () => { if (E.dom === b.dataset.sdom) return; E.dom = b.dataset.sdom; E.cat = [...new Set(R.filter(x => x.dom === E.dom).map(x => x.cat))][0] || ""; E.catNew = !E.cat; drawScheda(); });
     // passando a «Varia» una spesa che ha già la sua data (non quella proposta a una spesa nuova), il budget parte da quel mese
     q("[data-varia]").forEach(b => b.onclick = () => { E.varia = b.dataset.varia === "1"; if (E.varia && !E.bm && E.data && (E.id != null || E.ytouched)) E.bm = E.data.slice(0, 7); drawScheda(); });
-    q("[data-x]").forEach(b => b.onclick = chiudi);
+    q("[data-x]").forEach(b => b.onclick = esci);
     q("[data-save]").forEach(b => b.onclick = salva);
     q("[data-arch]").forEach(b => b.onclick = () => { const r = byId(E.id); if (r) r.arch = true; persist(); chiudi(); render(); });
     q("[data-del]").forEach(b => b.onclick = () => { if (!E.sure) { E.sure = true; drawScheda(); return; }
       const i = R.findIndex(x => x.id === E.id); if (i >= 0) { R.splice(i, 1); persist(); }   // 13 dicembre 2026: se la voce non c'è più (tolta da un altro dispositivo) non si tocca niente: prima spariva l'ultima della lista
       chiudi(); render(); });
-    v.onclick = e => { if (e.target === v) chiudi(); };
+    v.onclick = e => { if (e.target === v) esci(); };
     if (first && E.id == null) v.querySelector("[data-f=t]").focus();
+    if (first) passi();
   }
-  function chiudi() { const v = document.getElementById("fveil"); if (v) { v.classList.remove("on", "ff"); v.style.padding = ""; v.innerHTML = ""; } E = null; EE = null; }
+  /* 15 dicembre 2026 (Francesco): uscire da una spesa o da un'entrata nuova chiede se eliminarla o salvarla, come in Goals (qEsci in
+     index.html). Vale per la ×, Annulla, un tocco fuori, Esc e Indietro del telefono. Se non hai scritto niente chiude e basta; a domanda
+     aperta, un tocco fuori, Esc e Indietro tornano alla scheda, che resta com'era. Aprire una voce che c'è già non cambia */
+  const scritta = () => { const pieno = (...x) => x.some(v => String(v ?? "").trim());
+    return E ? pieno(E.t, E.val === "usd" ? E.usd : E.c, E.con, E.link, E.nota, E.catNew && E.cat) || !!E.ytouched
+      : EE ? pieno(EE.cl, EE.t, EE.c) || EE.d !== EE.d0 : false; };
+  const passi = () => { if (H && H.passi) H.passi(); };   // sul telefono la scheda aperta è un passo nella cronologia: Indietro esce da lei, non dall'app
+  function esci() {
+    const a = document.getElementById("fask"), x = E || EE;
+    if (a) { a.remove(); passi(); return; }
+    if (!x || x.id != null || !scritta()) { chiudi(); return; }
+    const v = veil(), f = document.activeElement; if (f && v.contains(f)) f.blur();   // via il cursore: sul telefono si chiude la tastiera
+    const nome = String(E ? E.t : EE.cl).trim(), cifra = num(E ? (E.val === "usd" ? E.usd : E.c) : EE.c) > 0;
+    v.insertAdjacentHTML("beforeend", `<div class="exconf" id="fask" role="alertdialog" aria-labelledby="faskt"><div class="exconfb cdel"><b id="faskt">${E ? "Salvare la spesa?" : "Salvare l'entrata?"}</b>
+      ${!nome ? `<p>${E ? "Manca il nome" : "Manca il cliente"}: con Salva torni a scriverlo.</p>` : !cifra ? "<p>Manca la cifra: con Salva torni a scriverla.</p>"
+        : `<p class="exn"><span>Se elimini, perdi «</span><span class="nt">${esc(nome)}</span><span>».</span></p>`}
+      <div class="exconfa big xl"><button class="btn txt" data-fask="del">Elimina</button><span class="sp"></span><button class="btn pr" data-fask="save">Salva</button></div></div></div>`);
+    const d = document.getElementById("fask"), si = d.querySelector("[data-fask=save]"); if (typeof fitExn === "function") fitExn(d);
+    d.onclick = e => { if (e.target === d) esci(); };
+    d.querySelector("[data-fask=del]").onclick = chiudi;
+    si.onclick = () => { d.remove(); passi(); v.querySelector("[data-save], [data-esave]").click(); };   // se manca qualcosa la scheda resta aperta, sul campo che manca
+    if (typeof kFocus === "function") kFocus(si); else si.focus();
+    passi();
+  }
+  function chiudi() { const v = document.getElementById("fveil"); if (v) { v.classList.remove("on", "ff"); v.style.padding = ""; v.innerHTML = ""; } E = null; EE = null; passi(); }
   function salva() {
     const t = String(E.t).trim(); if (!t) { const n = document.querySelector("#fveil [data-f=t]"); n.focus(); n.placeholder = "Serve un nome"; return; }
     const r = E.id == null ? {id: nid("s")} : byId(E.id);
@@ -6096,6 +6130,7 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
   function schedaEnt(id) {
     const e = id == null ? null : ENT.find(x => x.id === id);
     EE = e ? {...e, at: e.at || "it", sure: false} : {id: null, dom: "B", d: iso(TODAY), cl: "", t: "", c: "", at: S.attDef, sure: false};
+    EE.d0 = EE.d;
     drawEnt(true);
   }
   function calcEnt() { const c = num(EE.c); return c > 0 ? `≈ ${eur(c * fisco(100, EE.at).tot / 100, 0)} da mettere da parte` : ""; }
@@ -6114,7 +6149,7 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
     v.classList.add("on");
     const q = sel => v.querySelectorAll(sel);
     q("[data-g]").forEach(i => i.oninput = () => { EE[i.dataset.g] = i.value; if (i.dataset.g === "c") v.querySelector("#calc2").textContent = calcEnt(); });
-    q("[data-x]").forEach(b => b.onclick = chiudi);
+    q("[data-x]").forEach(b => b.onclick = esci);
     q("[data-gat]").forEach(b => b.onclick = () => { EE.at = b.dataset.gat; drawEnt(); });
     q("[data-edel]").forEach(b => b.onclick = () => { if (!EE.sure) { EE.sure = true; drawEnt(); return; }
       const i = ENT.findIndex(x => x.id === EE.id); if (i >= 0) { ENT.splice(i, 1); persist(); }   // come per le spese: mai l'ultima della lista al posto di una che non c'è più
@@ -6126,8 +6161,9 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
       const c = num(EE.c); if (!(c > 0)) { serveCifra(v.querySelector("[data-g=c]")); return; }   // 13 dicembre 2026: senza una cifra vera non si salva
       Object.assign(r, {cl, t: String(EE.t).trim(), dom: "B", at: EE.at || "it", c, d: EE.d || iso(TODAY)});
       if (nuova) ENT.push(r); persist(); chiudi(); render(); });
-    v.onclick = e => { if (e.target === v) chiudi(); };
+    v.onclick = e => { if (e.target === v) esci(); };
     if (first && nuova) v.querySelector("[data-g=cl]").focus();
+    if (first) passi();
   }
 
   /* ---------- suggerimenti subito, senza l'attesa di quelli del browser ---------- */
@@ -6137,7 +6173,7 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
     TIP.textContent = t.dataset.ftip; const r = t.getBoundingClientRect(), w = TIP.offsetWidth;
     TIP.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px"; TIP.style.top = (r.top - TIP.offsetHeight - 8) + "px"; TIP.classList.add("on"); });
   addEventListener("scroll", () => TIP && TIP.classList.remove("on"), true);
-  addEventListener("keydown", e => { if (e.key === "Escape" && (E || EE || document.querySelector("#fveil.on"))) { e.stopPropagation(); chiudi(); } }, true);
+  addEventListener("keydown", e => { if (e.key === "Escape" && (E || EE || document.querySelector("#fveil.on"))) { e.stopPropagation(); esci(); } }, true);
 
   return {
     get ICONA() { return ICONA(); },
@@ -6148,6 +6184,7 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
     remote(d) { load(d); if ((E && E.id != null && !byId(E.id)) || (EE && EE.id != null && !ENT.some(x => x.id === EE.id))) chiudi(); if (H && !E && !EE) render(); },
     get open() { return !!(E || EE); },
     close: chiudi,
+    esci,
     get loaded() { return loaded; },
     avvisi,
     num,   // per la prova: node app/dev/prova-finanza.mjs
@@ -6549,6 +6586,19 @@ const goalOf = a => a.goal ? G(a.goal) : (a.ms && M(a.ms).goal ? G(M(a.ms).goal)
 const areaOf = a => a.area || (a.ms && M(a.ms) ? (M(a.ms).goal ? G(M(a.ms).goal).area : M(a.ms).area) : a.goal && G(a.goal) ? G(a.goal).area : "P");
 const isOff = a => !a.ms && !a.goal;
 const C = id => clients.find(x => x.id === id);
+/* 15 dicembre 2026: da quando si può eliminare, un altro dispositivo può avere ancora un legame con una cosa che non c'è più (un blocco messo
+   dal telefono mentre il Mac eliminava l'azione, un'azione spostata in un traguardo eliminato). Un blocco senza azione se ne va (e con lui il suo
+   evento su Google: ORFANI, letta da gsyncRun), un traguardo senza obiettivo anche; le azioni restano, senza quel legame. Si chiama quando i dati
+   arrivano (apertura, KAIROS_REMOTE) e dopo aver eliminato: senza, la pagina si fermava su un'azione o un obiettivo che non trovava */
+const ORFANI = [];
+function legami(){
+  for (let i = milestones.length - 1; i >= 0; i--) if (milestones[i].goal && !G(milestones[i].goal)) milestones.splice(i, 1);
+  milestones.forEach(m => { if (m.cliente && !C(m.cliente)) m.cliente = undefined; if (m.journey && !J(m.journey)) m.journey = undefined; });
+  actions.forEach(a => { if (a.ms && !M(a.ms)) { a.ms = undefined; a.fase = undefined; } if (a.goal && !G(a.goal)) a.goal = undefined; });
+  const solo = b => { if (A(b.a)) return true; if (b.gid && b.gcal) ORFANI.push([b.gcal, b.gid, "", 1]); return false; };
+  blocks = blocks.filter(solo); for (let i = FUT.length - 1; i >= 0; i--) if (!solo(FUT[i])) FUT.splice(i, 1);
+}
+legami();
 const hh24 = m => `${String(Math.floor(m/60)).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;   // per i campi ora e i conti
 const ap = m => Math.floor(m / 60) % 24 < 12 ? "AM" : "PM", h12 = m => (Math.floor(m / 60) + 11) % 12 + 1;
 const hhmm = m => ORE.v === "12" ? `${h12(m)}:${String(m % 60).padStart(2, "0")} ${ap(m)}` : hh24(m);
@@ -6771,7 +6821,7 @@ const FIN_KAI = KMARK("kairos", "K");   // 9 dicembre 2026: il sorriso è privat
    sinistra e l'asta dell'1 pesa a destra. Prima c'era un quadrato intorno (7 dicembre 2026) */
 const FIN_31 = KMARK("cal31", "31");   // 9 dicembre 2026: privato anche il 31 (risorse/personali.json)
 const FINBTN = () => `<button class="ibtn ntk ntf" data-fin title="${T("Apri Kairos Finance", "Open Kairos Finance")}" aria-label="${T("Apri Kairos Finance", "Open Kairos Finance")}">${KF.ICONA}</button>`;
-const FINHOST = {render: () => render(), face: f => goFace(f), tema: () => TEMA.v,
+const FINHOST = {render: () => render(), face: f => goFace(f), passi: () => histSync(), tema: () => TEMA.v,
   setTema: k => { if (TEMA.v === k) return; TEMA.v = k; try { localStorage.setItem("kairos-tema", k); } catch (e) {} K.suono.premi(); state.light = temaLight(); renderBar(); render(true); },
   PANEL: (l, o, px) => PANEL(l, o, px), get FIC() { return FIC; }, KAI: FIN_KAI, CAL31: FIN_31, get PLUS() { return ICO("plus", 22, 2.4); },
   // 10 dicembre 2026: le notifiche di Finance su questo dispositivo (Impostazioni › Notifiche di Finance). az: "on", "off" o niente
@@ -6923,7 +6973,7 @@ function backFields(k){
   el.scrollTop = k.top; if (k.sel && k.sel[0] != null) try { el.setSelectionRange(k.sel[0], k.sel[1], k.sel[2] || "none"); } catch (e) {}
 }
 function render(rebuild){
-  promoteMs();
+  delPulisci(); promoteMs();
   const exOld = state.evDraft ? null : document.getElementById("evx"), exOldR = exOld && exOld.getBoundingClientRect(), exOldRef = render.exRef;   // 7 dicembre 2026: per l'uscita della scheda
   render.exRef = state.evDraft ? state.evDraft.ref : null;
   if (!state.evDraft) { state.exMenu = null; state.dpM = null; }   // 7 dicembre 2026: prima il menu chiuso con la scheda si riapriva con la scheda nuova
@@ -6940,6 +6990,7 @@ function render(rebuild){
   }
   $("#lg").title = state.face === "cal" ? T("Gira: Obiettivi", "Flip: Goals") : T("Gira: Calendario", "Flip: Calendar");
   if (state.face === "cal") renderCalFace(); else if (state.face === "fin") renderFinFace(); else renderKaiFace();
+  renderDelAsk();
   if (state.toast) $("#face").insertAdjacentHTML("beforeend", `<div class="toast">${esc(state.toast)}</div>`);
   if (state.gLogin && KG.on) { $("#face").insertAdjacentHTML("beforeend", `<button class="glogin" id="glogin">${ICO("calchk", 16, 1.8)}${T("Collega Google Calendar", "Connect Google Calendar")}</button>`); $("#glogin").onclick = () => KG.login(); }
   if (!$("#ksync")) document.body.insertAdjacentHTML("beforeend", `<i id="ksync" data-s="${window.KAIROS_SYNC || ""}" title="${T("Sincronizzazione", "Sync")}"></i>`);
@@ -9090,6 +9141,7 @@ function projDash(m, page){
     <div class="fcols">${cols}${state.newFase === m.id
       ? `<section class="fcol fnew"><input class="fi" id="fnt" placeholder="${hasF ? T("La fase, in breve", "The phase, in short") : T("La prima fase (prende le azioni che ci sono)", "The first phase (takes the existing actions)")}" autocomplete="off"><label>${T("fino al", "until")} <input class="fi" type="date" id="fna" value="${iso(end || addD(TD, 28))}"></label><div class="mnb"><button class="btn ann" data-fnx>${T("Annulla", "Cancel")}</button><button class="btn main" data-fnok>${T("Aggiungi", "Add")}</button></div></section>`
       : `<button class="fadd" data-newfase="${m.id}">${T("Nuova fase", "New phase")}${hasF ? `<small>${T("dopo", "after")} "${esc(fasi[fasi.length-1].t)}"</small>` : `<small>${T("per dividere le azioni", "to split up the actions")}</small>`}</button>`}</div>
+    ${viaBtn("progetto", m.id)}
   </div>`;
 }
 function bindProj(){
@@ -9152,7 +9204,7 @@ function hTimeline(g, ms, curId, selId){
   return `<div class="htl" style="--a:${areaColor(g.area)}"><div class="hmonths">${months}</div>
     <div class="hlanes" style="height:${lanes.length*H - 6}px">${bars}<div class="hnow" style="left:${hpos(TD)}%"><i>${T("oggi", "today")}</i></div></div>
     <div class="hweeks">${Array.from({length:SN}, (_, i) => `<span class="${i===SEASON.settimana-1?"cur":""}">${T("S", "W")}${i+1}</span>`).join("")}</div></div>
-    <div class="hsel"><div class="mh2"><b>${esc(sel.titolo)}</b>${msLabel(sel)}</div><div class="md">${showD(sel.da)} → ${showD(sel.a)}${sel.futuro?"":` · ${md}/${mt} ${esc(mu)}`}</div>${msActs(sel)}</div>`;
+    <div class="hsel"><div class="mh2"><b>${esc(sel.titolo)}</b>${msLabel(sel)}</div><div class="md">${showD(sel.da)} → ${showD(sel.a)}${sel.futuro?"":` · ${md}/${mt} ${esc(mu)}`}</div>${msActs(sel)}${viaBtn("traguardo", sel.id)}</div>`;
 }
 function goalDetail(g){
   const [d,t,u] = goalProgress(g), ms = milestones.filter(m => m.goal === g.id);
@@ -9179,9 +9231,10 @@ function goalDetail(g){
       return `<div class="mn ${m.stato} ${cur?"cur":""} ${open?"open":""} ${m.futuro?"fut":""}"><span class="node"></span><div class="mbox">
         <div class="mh2" data-ms="${m.id}"><b>${esc(m.titolo)}</b>${msLabel(m)}</div>
         <div class="md">${showD(m.da)} → ${showD(m.a)}${m.futuro?"":` · ${md}/${mt} ${esc(mu)}`}</div>
-        ${open ? msActs(m) : ""}</div></div>`; }).join("")}${newMs(ms, g)}</div>`}
+        ${open ? msActs(m) + viaBtn("traguardo", m.id) : ""}</div></div>`; }).join("")}${newMs(ms, g)}</div>`}
     ${!ms.length || state.tl === "h" ? `<div style="margin-top:12px">${newMsBox(ms, g)}</div>` : ""}
-    ${(() => { const free = actions.filter(a => a.goal === g.id && !a.ms && OPEN.includes(a.stato)); return free.length ? `<div class="sect">${T("Azioni senza traguardo", "Actions without a milestone")}</div><div class="acts">${free.map(actRow).join("")}</div>` : ""; })()}`;
+    ${(() => { const free = actions.filter(a => a.goal === g.id && !a.ms && OPEN.includes(a.stato)); return free.length ? `<div class="sect">${T("Azioni senza traguardo", "Actions without a milestone")}</div><div class="acts">${free.map(actRow).join("")}</div>` : ""; })()}
+    ${viaBtn("obiettivo", g.id)}`;
 }
 function msDetail(m){
   const [d,t,u] = msProgress(m), cl = m.cliente && C(m.cliente);
@@ -9190,7 +9243,7 @@ function msDetail(m){
     <h2>${esc(m.titolo)}</h2><p class="why">${showD(m.da)} → ${showD(m.a)}</p>
     ${m.cal ? `<p class="gcal">${T(`I blocchi vanno nel calendario <b>${esc(m.cal)}</b>`, `Blocks go in the <b>${esc(m.cal)}</b> calendar`)}</p>` : ""}
     <div class="stats"><div><b>${d}/${t}</b><span>${esc(u)}</span></div><div><b>${ore(minsOf(a => a.ms === m.id)/60)} h</b><span>${T("nel calendario questa settimana", "in the calendar this week")}</span></div><div><b>${showD(m.a)}</b><span>${T("consegna", "due")}</span></div></div>
-    <div class="sect">${T("Azioni", "Actions")}</div>${msActs(m)}`;
+    <div class="sect">${T("Azioni", "Actions")}</div>${msActs(m)}${viaBtn(m.goal ? "traguardo" : "progetto", m.id)}`;
 }
 function journeyDetail(j){
   const ps = milestones.filter(m => m.journey === j.id);
@@ -9200,7 +9253,8 @@ function journeyDetail(j){
     <h2 class="jh">${j.ico ? ICO(j.ico, 22, 1.8) : ""}${esc(j.nome)}</h2><p class="why">${T("Un percorso che porti avanti: i progetti che ne fanno parte.", "A path you are following: the projects that belong to it.")}</p>
     <div class="stats"><div><b>${ps.length}</b><span>${ps.length===1?T("progetto attivo", "active project"):T("progetti attivi", "active projects")}</span></div><div><b>${ore(week)} h</b><span>${T("nel calendario questa settimana", "in the calendar this week")}</span></div></div>
     <div class="sect">${T("Progetti", "Projects")}</div>
-    ${ps.map(m => { const [d,t,u] = msProgress(m); return `<button class="prow" data-g="${m.id}"><span><b>${esc(m.titolo)}</b><small>${T("entro", "by")} ${showD(m.a)} · ${d}/${t} ${esc(u)}</small></span>${st(m.stato, STATI_OB)}</button>`; }).join("") || `<p class="why">${T("Nessun progetto ancora.", "No projects yet.")}</p>`}`;
+    ${ps.map(m => { const [d,t,u] = msProgress(m); return `<button class="prow" data-g="${m.id}"><span><b>${esc(m.titolo)}</b><small>${T("entro", "by")} ${showD(m.a)} · ${d}/${t} ${esc(u)}</small></span>${st(m.stato, STATI_OB)}</button>`; }).join("") || `<p class="why">${T("Nessun progetto ancora.", "No projects yet.")}</p>`}
+    ${viaBtn("journey", j.id)}`;
 }
 function clientDetail(c){
   const ps = milestones.filter(m => m.cliente === c.id);
@@ -9211,7 +9265,8 @@ function clientDetail(c){
     <div class="stats"><div><b>${ps.length}</b><span>${ps.length===1?T("progetto attivo", "active project"):T("progetti attivi", "active projects")}</span></div><div><b>${ore(week)} h</b><span>${T("nel calendario questa settimana", "in the calendar this week")}</span></div><div><b>${ore(clientMonth(c))} h</b><span>${T("fatte a", "done in")} ${MESI[TD.getMonth()]}</span></div></div>
     <div class="sect">${T("Progetti", "Projects")}</div>
     ${ps.map(m => { const [d,t,u] = msProgress(m); return `<button class="prow" data-g="${m.id}"><span><b>${esc(m.titolo)}</b><small>${T("entro", "by")} ${showD(m.a)} · ${d}/${t} ${esc(u)}</small></span>${st(m.stato, STATI_OB)}</button>`; }).join("")}
-    <button class="ghost" style="margin-top:8px;font-size:13px;padding:10px 12px" data-newpcl="${esc(c.id)}">${T("Nuovo progetto per", "New project for")} ${esc(c.nome)}</button>`;
+    <button class="ghost" style="margin-top:8px;font-size:13px;padding:10px 12px" data-newpcl="${esc(c.id)}">${T("Nuovo progetto per", "New project for")} ${esc(c.nome)}</button>
+    ${viaBtn("cliente", c.id)}`;
 }
 
 /* ================= Telefono: Casa, "+" e Scadenze (2 dicembre 2026) ================= */
@@ -9253,9 +9308,12 @@ const LAYERS = () => { const ph = phoneMQ.matches;
     [!["home", "scadenze"].includes(state.screen), () => { state.screen = "home"; render(); }],
     [state.projOpen, () => closeProj()],
     [state.gopen && state.gsel, () => guardForm(closePanel)],
-    // 14 dicembre 2026: la pagina intera di un'azione o di un promemoria salva; dal selettore della data si torna alla pagina, come con la sua freccia
+    // 14 dicembre 2026: la pagina intera di un'azione o di un promemoria che c'è già salva (una nuova chiede, 15 dicembre 2026: qEsci); dal selettore della data si torna alla pagina, come con la sua freccia
     [state.qadd, () => { const q = state.qadd; if (q && q.full && q.pick) { Object.assign(q, q.prev || {}); q.prev = null; q.pick = false; q.dpScroll = null; render(); }
-      else if (q && q.full && qFullBack) qFullBack(); else { state.qadd = null; render(); } }]].filter(l => l[0]); };
+      else if (q && q.edit && q.full && qFullBack) qFullBack(); else qEsci(); }],
+    // 15 dicembre 2026: in Finance la scheda di una spesa o di un'entrata; Indietro la chiude, e se è nuova chiede (prima usciva dall'app)
+    [state.face === "fin" && KF.open, () => KF.esci()],
+    [state.delAsk, () => delChiudi()]].filter(l => l[0]); };
 const HS = {depth: 0, skip: 0};
 function histSync(){ const want = LAYERS().length;
   if (want > HS.depth) { try { while (HS.depth < want) { history.pushState({kairos: HS.depth + 1}, ""); HS.depth++; } } catch (e) {} }
@@ -10034,6 +10092,93 @@ function noteEditor(box, val, {onChange, onSubmit, ph = "", memo = null} = {}){
   return {valore: () => nbScrivi(bs)};
 }
 
+/* 15 dicembre 2026 (Francesco): uscire da una cosa nuova aperta dal + chiede se eliminarla o salvarla. Vale per tutti i tipi e per ogni
+   uscita: Indietro (anche il tasto di Android), un tocco fuori, Esc, Annulla. Se non hai scritto niente (qPulita) chiude e basta.
+   A domanda aperta, Indietro, Esc e un tocco fuori la chiudono e torni a scrivere; dal selettore della data si torna alla scheda.
+   Aprire una cosa che c'è già non cambia: sul telefono Indietro salva da solo (qFullBack), sul Mac si chiude senza salvare */
+function qEsci(){
+  const q = state.qadd; if (!q) return;
+  if (!q.edit) {
+    if (q.ask) { q.ask = false; render(); return; }
+    if (q.pick) { Object.assign(q, q.prev || {}); q.prev = null; q.pick = false; q.dpScroll = null; render(); return; }
+    if (!qPulita(q)) { const sh = $("#qsheet"), f = document.activeElement; if (f && sh && sh.contains(f)) f.blur();   // via il cursore: sul telefono si chiude la tastiera
+      q.ask = true; q.nf = null; q.scr = sh ? sh.scrollTop : 0; K.suono.premi(); render(); return; }
+  }
+  state.qadd = null; render();
+}
+const QASK = {azione: T("Salvare l'azione?", "Save this action?"), promemoria: T("Salvare il promemoria?", "Save this reminder?"), traguardo: T("Salvare il traguardo?", "Save this milestone?"),
+  obiettivo: T("Salvare l'obiettivo?", "Save this goal?"), progetto: T("Salvare il progetto?", "Save this project?"), journey: T("Salvare il journey?", "Save this journey?")};
+function qAskHtml(q){
+  const riga = !q.t.trim() ? `<p>${T("Manca il titolo: con Salva torni a scriverlo.", "The title is missing: Save takes you back to write it.")}</p>`
+    : q.type === "promemoria" && !q.due ? `<p>${T("Manca il giorno: con Salva lo scegli.", "The day is missing: Save lets you pick it.")}</p>`
+    : q.type === "progetto" && !q.due ? `<p>${T("Manca la consegna: con Salva la scegli.", "The due date is missing: Save lets you pick it.")}</p>`
+    : `<p class="exn"><span>${T("Se elimini, perdi «", "If you delete, you lose “")}</span><span class="nt">${esc(q.t.trim())}</span><span>${T("».", "”.")}</span></p>`;
+  return `<div class="exconf" id="qask" role="alertdialog" aria-labelledby="qaskt"><div class="exconfb cdel"><b id="qaskt">${QASK[q.type]}</b>${riga}
+    <div class="exconfa big xl"><button class="btn txt" data-qask="del">${T("Elimina", "Delete")}</button><span class="sp"></span><button class="btn main" data-qask="save">${T("Salva", "Save")}</button></div></div></div>`;
+}
+/* 15 dicembre 2026 (Francesco): «metti anche un pulsante elimina per togliere qualcosa di creato». Elimina c'è per tutto quello che si crea in Goals
+   (il promemoria, gli eventi e Finance l'avevano già) e chiede sempre conferma, come «Eliminare l'evento?». Un'azione sparisce con tutti i suoi
+   blocchi, anche passati (senza l'azione non si disegnano), e gsync toglie i loro eventi da Google. Un traguardo, un obiettivo e un progetto portano
+   via le loro azioni allo stesso modo (deciso da Francesco: «spariscono insieme»), un obiettivo anche i suoi traguardi; un journey o un cliente lascia i progetti.
+   state.delAsk = {k, id}; i pulsanti hanno data-via="k:id" */
+const DELK = {
+  azione: [A, T("Eliminare l'azione?", "Delete this action?"), T("Azione eliminata", "Action deleted"), T("Elimina", "Delete")],
+  traguardo: [M, T("Eliminare il traguardo?", "Delete this milestone?"), T("Traguardo eliminato", "Milestone deleted"), T("Elimina il traguardo", "Delete milestone")],
+  obiettivo: [G, T("Eliminare l'obiettivo?", "Delete this goal?"), T("Obiettivo eliminato", "Goal deleted"), T("Elimina l'obiettivo", "Delete goal")],
+  progetto: [M, T("Eliminare il progetto?", "Delete this project?"), T("Progetto eliminato", "Project deleted"), T("Elimina il progetto", "Delete project")],
+  journey: [J, T("Eliminare il journey?", "Delete this journey?"), T("Journey eliminato", "Journey deleted"), T("Elimina il journey", "Delete journey")],
+  cliente: [C, T("Eliminare il cliente?", "Delete this client?"), T("Cliente eliminato", "Client deleted"), T("Elimina il cliente", "Delete client")]};
+const viaBtn = (k, id) => `<div class="qfdel gvia"><button class="btn ghost danger" data-via="${k}:${esc(id)}">${DELK[k][3]}</button></div>`;
+/* le azioni che spariscono: lei, o tutte quelle della cosa eliminata (anche fatte e scartate) */
+const delAz = (k, id) => k === "azione" ? actions.filter(a => a.id === id) : k === "traguardo" || k === "progetto" ? actions.filter(a => a.ms === id) : k === "obiettivo" ? actions.filter(a => goalOf(a) === G(id)) : [];
+/* cosa sparisce (dopo il nome, sulla stessa riga) e la riga sotto: i blocchi che escono dal calendario, o i progetti che restano */
+function delDice(k, id){
+  const via = new Set(delAz(k, id).map(a => a.id)), n = via.size, b = allBlocks().filter(x => via.has(x.a)).length, pr = milestones.filter(m => m[k] === id).length;
+  if (k === "azione") return [b ? T(` sparisce, con ${b === 1 ? "il suo blocco" : `i suoi ${b} blocchi`} nel calendario.`, ` will be deleted, with its ${b === 1 ? "block" : `${b} blocks`} on the calendar.`) : T(" sparisce.", " will be deleted."), ""];
+  if (k === "journey" || k === "cliente") return [T(" sparisce.", " will be deleted."), pr ? T(pr === 1 ? "Il suo progetto resta." : `I suoi ${pr} progetti restano.`, pr === 1 ? "Its project stays." : `Its ${pr} projects stay.`) : ""];
+  const ms = k === "obiettivo" ? milestones.filter(m => m.goal === id).length : 0;
+  const con = [ms && T(ms === 1 ? "il suo traguardo" : `i suoi ${ms} traguardi`, ms === 1 ? "its milestone" : `its ${ms} milestones`), n && T(n === 1 ? "la sua azione" : `le sue ${n} azioni`, n === 1 ? "its action" : `its ${n} actions`)].filter(Boolean).join(T(" e ", " and "));
+  return [con ? T(` sparisce, con ${con}.`, ` will be deleted, with ${con}.`) : T(" sparisce.", " will be deleted."),
+    b ? T(b === 1 ? "Dal calendario esce 1 blocco." : `Dal calendario escono ${b} blocchi.`, b === 1 ? "1 block leaves the calendar." : `${b} blocks leave the calendar.`) : ""];
+}
+function delFai(k, id){
+  const via = new Set(delAz(k, id).map(a => a.id));
+  actions = actions.filter(a => !via.has(a.id));   // i blocchi li toglie qui, così gsync vede che mancano (bKnown) e cancella gli eventi
+  blocks = blocks.filter(b => !via.has(b.a)); for (let i = FUT.length - 1; i >= 0; i--) if (via.has(FUT[i].a)) FUT.splice(i, 1);
+  const arr = {traguardo: milestones, progetto: milestones, obiettivo: goals, journey: journeys, cliente: clients}[k];
+  if (arr) arr.splice(arr.findIndex(x => x.id === id), 1);
+  legami();   // i traguardi di un obiettivo, e i progetti di un journey o di un cliente
+}
+function delChiudi(){ state.delAsk = null; render(); }
+/* le schede aperte su una cosa che non c'è più (eliminata qui o da un altro dispositivo) si chiudono */
+function delPulisci(){
+  const q = state.qadd, d = state.delAsk;
+  if (q && q.edit && !A(q.edit) && !PR(q.edit)) state.qadd = null;
+  if (d && !DELK[d.k][0](d.id)) state.delAsk = null;
+  if (state.projOpen && !M(state.projOpen)) { state.projOpen = null; state.addTo = null; }
+  if (state.gsel && !String(state.gsel).startsWith("__") && !G(state.gsel) && !M(state.gsel) && !J(state.gsel) && !C(state.gsel)) { state.gsel = null; state.gopen = false; state.addTo = null; }
+  if (state.newFase && !M(state.newFase)) state.newFase = null;
+  if (state.stWait && !A(state.stWait)) state.stWait = null;
+}
+function renderDelAsk(){
+  const d = state.delAsk; if (!d || state.face !== "kai") return;
+  const x = DELK[d.k][0](d.id), [via, resta] = delDice(d.k, d.id);
+  const q = state.qadd, nome = q && q.edit === d.id && q.t.trim() || x.t || x.titolo || x.nome;   // col titolo che vedi nella scheda, anche se non l'hai ancora salvato
+  $("#face").insertAdjacentHTML("beforeend", `<div class="exconf" id="delask" role="alertdialog" aria-labelledby="delaskt"><div class="exconfb cdel"><b id="delaskt">${DELK[d.k][1]}</b>
+    <p class="exn"><span>${T("«", "“")}</span><span class="nt">${esc(nome)}</span><span>${T("»", "”")}</span><span class="rest">${via}</span></p>${resta ? `<p>${resta}</p>` : ""}
+    <div class="exconfa big xl"><span class="sp"></span><button class="btn ntxt" data-del2="no">${T("Annulla", "Cancel")}</button><button class="btn danger dmain" data-del2="si">${T("Elimina", "Delete")}</button></div></div></div>`);
+  const el = $("#delask"), si = el.querySelector("[data-del2=si]"); fitExn(el);
+  el.onclick = e => { e.stopPropagation(); if (e.target === el) delChiudi(); };
+  el.querySelector("[data-del2=no]").onclick = e => { e.stopPropagation(); delChiudi(); };
+  si.onclick = e => { e.stopPropagation(); delFai(d.k, d.id); state.delAsk = null; K.suono.scelta(-1, 2); toast(DELK[d.k][2]); };   // le schede aperte le chiude delPulisci, nel ridisegno di toast
+  requestAnimationFrame(() => { if (si.isConnected) kFocus(si); });
+}
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-via]"); if (!b || state.face !== "kai") return;
+  e.preventDefault(); e.stopPropagation();
+  const [k, ...id] = b.dataset.via.split(":"), q = state.qadd, sh = $("#qsheet"), f = document.activeElement;
+  if (q) { if (f && sh && sh.contains(f)) f.blur(); q.nf = null; q.scr = sh ? sh.scrollTop : 0; }   // via il cursore: sul telefono si chiude la tastiera
+  state.delAsk = {k, id: id.join(":")}; K.suono.premi(); render(); }, true);
+document.addEventListener("keydown", e => { if (state.delAsk && e.key === "Escape") { e.preventDefault(); e.stopPropagation(); delChiudi(); } }, true);
 let qFullBack = null;   // Indietro nella pagina intera di un'azione o di un promemoria (renderQuickAdd): salva, se c'è qualcosa da salvare
 function renderQuickAdd(){
   const q = state.qadd, msOpen = milestones.filter(m => (!["raggiunto","abbandonato"].includes(m.stato) && !m.futuro || m.id === q?.link) && (m.goal ? G(m.goal) : m.da));   // in Modifica c'è anche il traguardo dell'azione, se è già raggiunto (9 dicembre 2026)
@@ -10041,7 +10186,7 @@ function renderQuickAdd(){
      un'azione e un promemoria, quando li apri e quando li crei, sono una pagina intera. In alto Indietro e Salva (o Aggiungi); sotto
      l'anello e il titolo grande (24 px); poi ogni campo è una pillola che si tocca per cambiarlo, piena con un valore, tratteggiata se
      è vuota; gli altri stati in una fila; una riga sottile e la nota (la descrizione nel promemoria) a tutta larghezza.
-     Scelte di Francesco: Indietro salva da solo (anche il tasto Indietro di Android); l'anello spunta solo una cosa che c'è già (quando la
+     Scelte di Francesco: Indietro salva da solo (anche il tasto Indietro di Android; dal 15 dicembre 2026 solo una cosa che c'è già: su una nuova chiede, vedi qEsci); l'anello spunta solo una cosa che c'è già (quando la
      crei si vede ma non fa niente); il promemoria cambia insieme. I campi e il salvataggio sono quelli del foglio: cambia la disposizione.
      Il Mac resta col foglio. Scegliendo un altro tipo mentre crei (traguardo, obiettivo…) si torna al foglio */
   const full = phoneMQ.matches && (q.type === "azione" || q.type === "promemoria"); q.full = full;
@@ -10069,7 +10214,7 @@ function renderQuickAdd(){
       if (q.unplan) mid += `<p class="qfnote">${T("Quando salvi esce dal calendario e resta tra le azioni, con la sua scadenza.", "When you save, it leaves the calendar and stays with your actions, keeping its deadline.")}</p>`;
       if (edit) { const scelte = (inCal ? STMENU.filter(([k]) => k === "scartata") : STMENU.filter(([k]) => k !== "fatta"));
         mid += `<div class="qchips qst qfst">${scelte.map(([k, l]) => `<button data-qst="${k}" class="${st === k ? "on" : ""}"><span class="ring ${ringCls({stato: k})}"></span>${l}</button>`).join("")}</div>`; }
-      fondo = `<div class="qfnota" id="qnotaEd"></div>`;   // la nota a blocchi (noteEditor, 15 dicembre 2026)
+      fondo = `<div class="qfnota" id="qnotaEd"></div>${edit ? `<div class="qfdel"><button class="btn ghost danger" data-via="azione:${q.edit}">${T("Elimina", "Delete")}</button></div>` : ""}`;   // la nota a blocchi (noteEditor, 15 dicembre 2026)
     } else {
       ring = `<span class="ring qfring ${edit && q.fatto ? "done" : ""}" ${edit ? `data-qring role="checkbox" aria-checked="${!!q.fatto}" aria-label="${T("Segna come fatto", "Mark as done")}"` : `aria-hidden="true"`}></span>`;
       pills = `<button class="qpill data${vuota(q.due)}" data-qpick>${ICO("bell", 16, 1.8)}${q.due ? `${dayName(dueDate(q.due))} · ${hhmm(q.time != null ? q.time : 540)}` : T("Quando", "When")}</button>
@@ -10121,7 +10266,7 @@ function renderQuickAdd(){
         : `<div class="qlab">Journey</div><select class="qsel" id="qjo"><option value="">${T("Nessun journey", "No journey")}</option>${journeys.map(j => `<option value="${j.id}" ${q.journey === j.id ? "selected" : ""}>${esc(j.nome)}</option>`).join("")}</select>`}
       <div class="qlab">${T("Consegna", "Due date")}</div><button class="qdate ${q.due ? "set" : ""}" data-qpick>${ICO("calchk", 17, 1.8)}<span>${q.due ? dueSummary(q) : T("Scegli la data di consegna", "Pick the due date")}</span>${ICO("chev", 15, 2)}</button>`;
   const foot = big ? `<button class="btn ann" data-qx>${T("Annulla", "Cancel")}</button><span class="sp"></span><button class="btn alt" data-qopen>${T("Salva e apri", "Save and open")}</button><button class="btn main" data-qsave>${T("Salva", "Save")}</button>`
-    : `${q.edit && q.type === "promemoria" ? `<button class="btn ghost danger" data-pdel>${T("Elimina", "Delete")}</button><span class="sp"></span>` : ""}<button class="btn ann" data-qx>${T("Annulla", "Cancel")}</button><button class="btn main" data-qsave>${q.edit ? T("Salva", "Save") : T("Aggiungi", "Add")}</button>`;
+    : `${q.edit && q.type === "promemoria" ? `<button class="btn ghost danger" data-pdel>${T("Elimina", "Delete")}</button><span class="sp"></span>` : q.edit ? `<button class="btn ghost danger" data-via="azione:${q.edit}">${T("Elimina", "Delete")}</button><span class="sp"></span>` : ""}<button class="btn ann" data-qx>${T("Annulla", "Cancel")}</button><button class="btn main" data-qsave>${q.edit ? T("Salva", "Save") : T("Aggiungi", "Add")}</button>`;
   const editLbl = q.type === "promemoria" ? T("Modifica promemoria", "Edit reminder") : T("Modifica azione", "Edit action");
   if (full) $("#face").insertAdjacentHTML("beforeend", `<div class="qsheet qfull" id="qsheet" role="dialog" aria-label="${q.edit ? editLbl : T("Aggiungi", "Add")}">${fullHtml()}</div>`);
   else $("#face").insertAdjacentHTML("beforeend", `<div class="qback" id="qback"></div><div class="qsheet" id="qsheet" role="dialog" aria-label="${q.edit ? editLbl : T("Aggiungi", "Add")}">
@@ -10133,14 +10278,13 @@ function renderQuickAdd(){
   state.qanim = false;
   const t = $("#qt"); if (t) { t.oninput = () => { q.t = t.value; }; t.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); save(e.metaKey || e.ctrlKey); } }; if (state.qfocus) { requestAnimationFrame(() => t.focus()); state.qfocus = false; } }
   const close = () => { state.qadd = null; render(); };
-  const qb = $("#qback"); if (qb) qb.onclick = close; const qx = sh.querySelector("[data-qx]"); if (qx) qx.onclick = close;
-  /* Indietro non ti tiene mai dentro: salva se si può; se no chiude e dice perché (senza titolo, o un promemoria nuovo senza giorno) */
-  qFullBack = full ? () => { const prom = q.type === "promemoria";
-    if (q.edit ? qPulita(q) : !q.t.trim() && !(q.nota || q.desc || "").trim()) return close();
-    if (!q.t.trim()) { close(); toast(q.edit ? T("Senza titolo resta com'era", "Without a title it stays as it was")
-      : prom ? T("Promemoria non aggiunto: mancava il titolo", "Reminder not added: it had no title") : T("Azione non aggiunta: mancava il titolo", "Action not added: it had no title")); return; }
-    if (prom && !q.due) { close(); toast(T("Promemoria non aggiunto: mancava il giorno", "Reminder not added: it had no day")); return; }
-    save(false); } : null;
+  const qb = $("#qback"); if (qb) qb.onclick = qEsci; const qx = sh.querySelector("[data-qx]"); if (qx) qx.onclick = qEsci;
+  /* Indietro, su una cosa che c'è già, salva da solo e non ti tiene mai dentro: senza titolo chiude e lo dice. Su una nuova chiede (qEsci) */
+  qFullBack = !full ? null : !q.edit ? qEsci : () => {
+    if (qPulita(q)) return close();
+    if (!q.t.trim()) { close(); toast(T("Senza titolo resta com'era", "Without a title it stays as it was")); return; }
+    if (q.type === "promemoria" && !q.due) { close(); toast(T("Senza giorno resta com'era", "Without a day it stays as it was")); return; }
+    save(false); };
   if (full) {
     // il titolo va a capo e cresce col testo; Invio salva (qui sopra)
     const fitT = () => { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }; fitT(); t.addEventListener("input", fitT);
@@ -10237,6 +10381,15 @@ function renderQuickAdd(){
   }
   sh.querySelector("[data-qsave]").onclick = () => save(false);
   const qo = sh.querySelector("[data-qopen]"); if (qo) qo.onclick = () => save(true);
+  if (q.scr) { sh.scrollTop = q.scr; if (!q.ask && !state.delAsk) q.scr = 0; }   // la pagina resta dov'era, sotto la domanda e dopo
+  if (q.ask) {
+    $("#face").insertAdjacentHTML("beforeend", qAskHtml(q)); const qa = $("#qask"); fitExn(qa);
+    qa.onclick = e => { if (e.target === qa) qEsci(); };
+    qa.querySelector("[data-qask=del]").onclick = () => { K.suono.scelta(-1, 2); close(); };
+    // se manca qualcosa non si salva: si torna alla scheda, sul titolo o nel selettore del giorno
+    const si = qa.querySelector("[data-qask=save]"); si.onclick = () => { q.ask = false; save(false); if (state.qadd === q && !q.pick) { state.qfocus = !q.t.trim(); render(); } };
+    requestAnimationFrame(() => { if (si.isConnected) kFocus(si); });
+  }
 }
 
 /* --- Azioni: per scadenza ---
@@ -10597,7 +10750,8 @@ async function gsyncRun(){
     const now = allBlocks();
     // i blocchi tolti qui: il loro evento va in coda con le cancellazioni (prima, senza rete, restava su Google per sempre)
     { const ids = new Set(now.map(b => b.id));
-      for (const [id, [gid, cal, t]] of [...bKnown]) if (!ids.has(id)) { if (gid && cal) GDEL.push([cal, gid, t || "", 1]); bKnown.delete(id); bRej.delete(id); } }
+      for (const [id, [gid, cal, t]] of [...bKnown]) if (!ids.has(id)) { if (gid && cal) GDEL.push([cal, gid, t || "", 1]); bKnown.delete(id); bRej.delete(id); }
+      while (ORFANI.length) { const o = ORFANI.shift(); if (!GDEL.some(x => x[1] === o[1])) GDEL.push(o); } }   // i blocchi rimasti senza azione (legami, 15 dicembre 2026)
     for (const b of now) {
       const a = A(b.a); if (!a) continue;
       const date = fromKey(b.date), sig = blockSig(b, date), calId = calIdOf(calOfAction(a));
@@ -10793,6 +10947,7 @@ window.KAIROS_REMOTE = D => {
   if (D.impostazioni && D.impostazioni.notifiche) Object.assign(NOT, D.impostazioni.notifiche);
   blocks = []; FUT.length = 0;
   D.blocchi.forEach(b => { const d = fromIso(b.date), i = baseIdx(d), {date, ...r} = b; if (i >= 0) blocks.push({...r, d: i}); else FUT.push({...r, date: key(d)}); });
+  legami();   // 15 dicembre 2026
   /* la stagione è cambiata su un altro dispositivo: si riparte. 13 dicembre 2026: solo dopo aver preso anche i blocchi. Prima la pagina si
      ricaricava coi blocchi vecchi ancora in mano e, chiudendosi, li salvava: quelli arrivati da fuori risultavano tolti */
   if (D.stagione && (D.stagione.da !== STG.da || (D.stagione.durata || 12) !== SN)) { location.reload(); return; }
@@ -10866,7 +11021,7 @@ document.addEventListener("click", e => {
   e.preventDefault(); e.stopPropagation(); evClose();
 }, true);
 document.addEventListener("keydown", e => { if (e.key !== "Escape") return;
-  if (state.qadd) { state.qadd = null; render(); }
+  if (state.qadd) qEsci();
   else if (state.face === "cal" && state.calScreen) { state.calScreen = null; render(); }
   else if (state.evDraft) evClose();
   else if (state.confirm) { state.confirm = null; render(); }
@@ -10884,7 +11039,8 @@ renderBar(); render();
    niente di quello che hai scritto si perde. ?apri esce dall'indirizzo appena si legge params (più in alto), così un ricaricamento non la riapre */
 /* una scheda aperta e non toccata (anche quella della notifica di prima) si può sostituire; una dove hai cambiato qualcosa no */
 const qPulita = q => { if (!q) return true; if (q.pick || q.unplan) return false; const t = (q.t || "").trim();
-  if (!q.edit) return !t && !q.due && !(q.desc || "").trim();
+  if (!q.edit) return !t && q.due === qDefaults(q.type).due && !((q.type === "azione" ? q.nota : q.type === "promemoria" ? q.desc : "") || "").trim()
+    && !(q.type === "obiettivo" && q.mis === "numero" && (q.num || q.unita.trim()));   // nuova: niente di scritto e nessun giorno scelto (il traguardo nasce già con un giorno)
   if (q.type === "azione") { const a = A(q.edit); return !!a && t === (a.t || "").trim() && q.due === q.due0 && q.rep === q.rep0 && q.stato === q.stato0
     && q.dur === a.dur && (q.nota || "") === (a.nota || "") && q.link === linkKey(a) && (q.rem || "") === (a.rem || "") && q.time === (a.time != null ? a.time : null); }
   if (q.type === "promemoria") { const p = PR(q.edit); return !!p && t === (p.t || "").trim() && q.due === q.due0 && q.rep === q.rep0
