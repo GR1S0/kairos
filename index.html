@@ -11,7 +11,7 @@
 <link rel="icon" href="/favicon.png?v=13" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=13">
 <script>window.KAIROS_APP = "kai"; window.KAIROS_OTHER = "https://calendar.francescogrisoni.com/";</script>
-<script>window.KAIROS_VER = "5a7b7f8b66fd";</script>
+<script>window.KAIROS_VER = "273801425f49";</script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1404,6 +1404,14 @@ body.light .evx .dpg i{box-shadow:inset 0 -1px 0 rgba(0,0,0,.08)}
 .evx .esug button{height:32px;padding:0 9px;gap:9px;line-height:18px}
 .evx .esug button > i{flex:none;width:22px;height:22px;display:grid;place-items:center} .evx .esug button > i svg{display:block}
 .evx .esug button b{flex:0 1 auto} .evx .esug button span{flex:0 1 auto;line-height:18px}
+/* 15 dicembre 2026: la tendina dei luoghi ha più aria e non taglia niente: nome e sotto l'indirizzo, che vanno a capo se serve */
+.evx #exlsug{padding:6px} .evx #exlsug:empty{padding:0} .evx #exlsug .sgh{padding:8px 10px 6px}
+.evx #exlsug button{display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:10px;row-gap:2px;height:auto;padding:9px 10px;align-items:start}
+.evx #exlsug button > i{height:20px} .evx #exlsug button :is(b,span){grid-column:2;max-width:none;margin:0;white-space:normal;overflow:visible;overflow-wrap:anywhere}
+.evx #exlsug button b{font-size:14px;line-height:20px} .evx #exlsug button span{font-size:13px;line-height:18px;color:var(--muted)}
+.evx #exlsug hr{border:0;height:1px;margin:5px 10px;background:var(--faint);opacity:.3}
+.evx #exlsug .gmaps{margin:0;padding:6px 10px 5px;text-align:right;font-size:12px;font-weight:400;line-height:16px;letter-spacing:normal;white-space:nowrap;color:#A9A9B2} body.light .evx #exlsug .gmaps{color:#5E5E5E}
+@media (max-width:720px){ .evx #exlsug button{padding:11px 10px} .evx #exlsug button b{font-size:15px} .evx #exlsug button span{font-size:14px;line-height:19px} }
 .evx .elk .xb{gap:7px} .evx .elk .lki{flex:none;width:16px;height:16px;display:grid;place-items:center;font-style:normal;color:var(--muted)} .evx .elk .lki svg{display:block}
 .evx .elk .xb{background:var(--col);text-decoration:none;min-width:0;max-width:calc(100% - 34px)} .evx .elk .xb:hover{background:var(--hover)}
 .evx .elk .lkt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -8359,12 +8367,22 @@ function renderEvEditor(){
   const mp = $("#exmaps"); li.oninput = () => { dr.loc = li.value; mp.hidden = !dr.loc.trim(); if (dr.loc.trim()) mp.href = MAPS(dr.loc); };
   const lb = (v, main, sec) => `<button data-pick="${esc(v)}"><i class="pin">${ICO("pin", 13, 1.8)}</i><b>${esc(main)}</b>${sec ? `<span>${esc(sec)}</span>` : ""}</button>`;
   let gm = {q: null, list: []}, lT = null, lSeq = 0; dr._ls = dr._ls || (crypto.randomUUID ? crypto.randomUUID() : newId("l"));
-  const showL = sugList(li, lsug, q => { const n = normq(q), hits = LUOGHI().filter(l => l !== dr.loc && (!n || normq(l).includes(n))).slice(0, n ? 3 : 5), g = gm.q === q ? gm.list : [];
-    return (hits.length ? `<b class="sgh">${n ? T("Già usati", "Used before") : T("Recenti", "Recent")}</b>` + hits.map(l => lb(l, l)).join("") : "") + (g.length ? `<b class="sgh">Google Maps</b>` + g.map(x => lb(x.testo || x.nome, x.nome, x.dove)).join("") : ""); },
+  // la scheda scorre da sola quanto basta perché la tendina si veda fino in fondo, senza far uscire il campo in cui scrivi
+  const vediL = () => requestAnimationFrame(() => { const sc = lsug.closest(".exb"); if (!sc || !lsug.childElementCount) return;
+    const r = sc.getBoundingClientRect(), giu = Math.min(lsug.getBoundingClientRect().bottom + 8 - r.bottom, li.getBoundingClientRect().top - 8 - r.top);
+    if (giu > 0) sc.scrollBy({top: giu, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); });
+  const showL = sugList(li, lsug, q => { const n = normq(q), hits = LUOGHI().filter(l => l !== dr.loc && (!n || normq(l).includes(n))).slice(0, n ? 3 : 5), g = (gm.q === q ? gm.list : []).filter(x => !hits.includes(x.testo || x.nome));
+    // 15 dicembre 2026 (Francesco): i posti di Google senza il titoletto "Google Maps", e ogni luogo si legge per intero: il nome, e sotto
+    // l'indirizzo. Un luogo già usato è una riga sola di testo: si divide alla prima virgola. Se ci sono tutti e due, li separa un filo.
+    // In fondo, piccola, resta la scritta "Google Maps": la chiedono le regole di Google quando i suoi posti si mostrano senza una mappa
+    // (developers.google.com/maps/documentation/places/web-service/policies: non tradotta, su una riga, da 12 a 16 px, peso 400, leggibile)
+    const used = l => { const k = l.indexOf(", "); return k > 0 ? lb(l, l.slice(0, k), l.slice(k + 2)) : lb(l, l); };
+    return (hits.length ? `<b class="sgh">${n ? T("Già usati", "Used before") : T("Recenti", "Recent")}</b>` + hits.map(used).join("") : "") + (hits.length && g.length ? `<hr>` : "") + (g.length ? g.map(x => lb(x.testo || x.nome, x.nome, x.dove)).join("") + `<p class="gmaps" translate="no">Google Maps</p>` : ""); },
     v => { dr.loc = li.value = v; lsug.innerHTML = ""; dr._ls = null; mp.hidden = false; mp.href = MAPS(v); });
   li.addEventListener("input", () => { clearTimeout(lT); const q = li.value.trim(); if (q.length < 2 || !KG.on) return;
     lT = setTimeout(async () => { const my = ++lSeq, r = await KG.wk("/luoghi", {q, s: dr._ls}).catch(() => null);
-      if (my !== lSeq || !r || li.value.trim() !== q || document.activeElement !== li) return; gm = {q, list: r.luoghi || []}; showL(); }, 250); });
+      if (my !== lSeq || !r || li.value.trim() !== q || document.activeElement !== li) return; gm = {q, list: r.luoghi || []}; showL(); vediL(); }, 250); });
+  li.addEventListener("focus", vediL);
   // link e allegati: incolla e Invio
   const lk = $("#exlink"), ksug = $("#exksug"), kTit = new Map(); let dv = {q: null, list: [], no: false}, kT = null, kSeq = 0;
   const addLink = (t, u) => { if (!dr.links.some(l => l[1] === u)) dr.links.push([t, u]); render(); requestAnimationFrame(() => $("#exlink") && $("#exlink").focus()); };
