@@ -11,7 +11,7 @@
 <link rel="icon" href="/favicon.png?v=13" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=13">
 <script>window.KAIROS_APP = "kai"; window.KAIROS_OTHER = "https://calendar.francescogrisoni.com/";</script>
-<script>window.KAIROS_VER = "70a084dac35a";</script>
+<script>window.KAIROS_VER = "fde283d43337";</script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2060,7 +2060,7 @@ body.light .qfoot .btn.ghost.danger{color:#D72114}
 .kprom b{font-weight:600;font-variant-numeric:tabular-nums;flex:none}
 .kprom::after{content:"";flex:1;min-width:6px;border-top:1px dashed var(--faint);margin-left:4px}
 body.light .kprom span{box-shadow:0 1px 3px rgba(20,20,32,.14)}
-.kprom.fatto{opacity:.5} .kprom.fatto i{font-style:normal;text-decoration:line-through} .kprom i{font-style:normal;overflow:hidden;text-overflow:ellipsis}
+.kprom i{font-style:normal;overflow:hidden;text-overflow:ellipsis}
 /* barra laterale del Mac: le impostazioni in fondo */
 .rail .nav.set{margin-top:auto}
 /* avatar sotto l'ingranaggio: porta al Profilo (3 dicembre 2026). Senza foto, l'iniziale su un corallo; la foto va in img/profilo.jpg */
@@ -7301,10 +7301,10 @@ function timeline(d, H, opts={}){
     const a = A(b.a), h = Math.max(EVMIN, b.dur/60*H - 1), kc = CMODE.v === "aree" ? areaColor(areaOf(a)) : calCol(calOfAction(a));
     return `<div class="ev k ${b.dur <= 45 ? "sh" : ""} ${a.stato} ${isOff(a)?"off":""} ${state.sel===i?"sel":""} cc" draggable="true" data-b="${i}" title="${esc(calOfAction(a))}" data-fam="${calFam(calOfAction(a))}" style="top:${(b.s-START*60)/60*H + 1}px;height:${h}px;z-index:${Math.round(b.s/15)};--c:${kc}">${evIn(emo(a) + esc(a.t), b.s, b.dur, h)}</div>`;
   }).join("");
-  // i promemoria (9 dicembre 2026): un segno all'ora, senza durata; non occupano tempo e non vanno su Google
+  // i promemoria (9 dicembre 2026): un segno all'ora, senza durata; non occupano tempo e non vanno su Google.
+  // Solo quelli da fare (Francesco, 15 dicembre 2026): spuntati spariscono da qui e stanno nell'Archivio di Scadenze; prima restavano barrati
   const dt = addD(WEEK0, d), kp = (p, m, cls) => `<div class="kprom ${cls}" style="top:${(m - START*60)/60*H}px" title="${esc(p.t)} · ${hhmm(m)}"><span>${ICO("bell", 11, 2)}<b>${hhmm(m)}</b><i>${esc(p.t)}</i></span></div>`;
-  const pr = reminders.filter(p => promOpen(p) && okArea(p.area || "P") && promOn(p, dt)).map(p => kp(p, promMin(p), promAtD(p, dt) < Date.now() && sameD(dt, promDay(p)) ? "late" : "")).join("")
-    + reminders.filter(p => okArea(p.area || "P")).flatMap(p => (p.fatti || []).filter(f => f.due === iso(dt)).map(f => kp(p, f.time, "fatto"))).join("");
+  const pr = reminders.filter(p => promOpen(p) && okArea(p.area || "P") && promOn(p, dt)).map(p => kp(p, promMin(p), promAtD(p, dt) < Date.now() && sameD(dt, promDay(p)) ? "late" : "")).join("");
   const hrs = opts.labels ? Array.from({length:END-START},(_,i) => `<div class="hr" style="top:${i*H}px"><span>${hhL((START+i)*60)}</span></div>`).join("") : "";
   const fut = d >= 0 && d < 7 ? "" : FUT.filter(f => f.date === key(dt) && A(f.a) && !calHidden(calOfAction(A(f.a)))).map(f => { const a = A(f.a), c = calOfAction(a);
     return `<div class="ev k cc pianificata" data-fam="${calFam(c)}" style="top:${(f.s-START*60)/60*H + 1}px;height:${Math.max(EVMIN, f.dur/60*H-1)}px;--c:${calCol(c)}">${evIn(emo(a) + esc(a.t), f.s, f.dur, Math.max(EVMIN, f.dur/60*H-1))}</div>`; }).join("");
@@ -10426,7 +10426,7 @@ const dueDate = pDay;
    10 dicembre 2026: spuntato non si cancella più. Ogni volta fatta va in p.fatti ({due, time, at}), che restano per l'archivio
    delle cose fatte; uno che non si ripete prende anche p.fatto (quando). Spuntato esce dalle liste e si ritrova nell'Archivio di Scadenze. Non entra nel Piano, nelle Azioni, nelle ore né
    tra quelle da ripianificare: se lo ignori resta tra le scadute di Scadenze finché non lo spunti.
-   Si vede in Scadenze (telefono), nella colonna di destra delle Azioni (Mac) e nel Calendario, come un segno all'ora. */
+   Si vede in Scadenze (telefono), nella colonna di destra delle Azioni (Mac) e nel Calendario, come un segno all'ora, finché non lo spunti. */
 const PR = id => reminders.find(p => p.id === id);
 const promDay = p => p.due ? fromIso(p.due) : null;
 const promMin = p => p.time != null ? p.time : 540;
