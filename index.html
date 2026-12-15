@@ -11,7 +11,7 @@
 <link rel="icon" href="/favicon.png?v=13" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=13">
 <script>window.KAIROS_APP = "kai"; window.KAIROS_OTHER = "https://calendar.francescogrisoni.com/";</script>
-<script>window.KAIROS_VER = "273801425f49";</script>
+<script>window.KAIROS_VER = "70a084dac35a";</script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -4307,20 +4307,22 @@ window.KG = (() => {
 
   /* ---------- Google Drive: i file da collegare agli eventi (5 dicembre 2026). Serve il permesso drive.metadata.readonly:
      senza, Google risponde 403 e qui diventa "nodrive" ---------- */
-  async function driveFind(q) {
-    const t = await token(), s = String(q).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  async function driveFind(q, nuovo) {
+    const t = await token(nuovo), s = String(q).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
     const u = 'https://www.googleapis.com/drive/v3/files?pageSize=6&orderBy=' + enc('modifiedTime desc') + '&fields=' + enc('files(id,name,webViewLink,mimeType)')
       + '&q=' + enc(`name contains '${s}' and trashed = false`);
     let r; try { r = await fetch(u, {headers: {Authorization: 'Bearer ' + t}}); } catch (e) { throw fail('offline'); }
-    if (r.status === 401 || r.status === 403) throw fail('nodrive');
+    if (r.status === 401 || r.status === 403) { if (!nuovo) return driveFind(q, true); throw fail('nodrive'); }
     if (!r.ok) throw fail('google', {status: r.status});
     return ((await r.json()).files || []).filter(f => f.webViewLink).map(f => ({nome: f.name, url: f.webViewLink, tipo: f.mimeType}));
   }
 
   /* ---------- Google Contatti (People API): nome e foto di chi inviti (5 dicembre 2026). Tre fonti: i contatti salvati,
-     le persone con cui hai scritto (otherContacts) e la rubrica del Workspace. Senza nessun permesso: "nopeople" ---------- */
-  async function people() {
-    const t = await token(), h = {headers: {Authorization: 'Bearer ' + t}}, P = 'https://people.googleapis.com/v1/', m = {};
+     le persone con cui hai scritto (otherContacts) e la rubrica del Workspace. Senza nessun permesso: "nopeople".
+     15 dicembre 2026: le foto Google le dà solo chiedendo anche il profilo (sources=…PROFILE). E se rifiuta, si riprova una volta con un
+     accesso nuovo: nell'app del Mac il permesso si dà nel browser, e quello in memoria, dato prima, varrebbe ancora fino a un'ora ---------- */
+  async function people(nuovo) {
+    const t = await token(nuovo), h = {headers: {Authorization: 'Bearer ' + t}}, P = 'https://people.googleapis.com/v1/', m = {};
     let ok = 0, no = 0;
     const take = list => (list || []).forEach(p => {
       const foto = ((p.photos || []).find(f => !f.default) || {}).url, nome = ((p.names || [])[0] || {}).displayName;
@@ -4335,9 +4337,10 @@ window.KG = (() => {
       ok++; };
     await Promise.all([
       get('people/me/connections?pageSize=1000&personFields=names,emailAddresses,photos', 'connections'),
-      get('otherContacts?pageSize=1000&readMask=names,emailAddresses,photos', 'otherContacts'),
+      get('otherContacts?pageSize=1000&readMask=names,emailAddresses,photos&sources=READ_SOURCE_TYPE_CONTACT&sources=READ_SOURCE_TYPE_PROFILE', 'otherContacts'),
       get('people:listDirectoryPeople?pageSize=1000&readMask=names,emailAddresses,photos&sources=DIRECTORY_SOURCE_TYPE_DOMAIN_PROFILE', 'people')]);
-    if (!ok && no) throw fail('nopeople');
+    if (!ok && no && !nuovo) return people(true);
+    if (!ok) throw fail(no ? 'nopeople' : 'google');   // un guasto di Google non vale come "nessun contatto" per un giorno intero
     return m;
   }
 
@@ -7855,12 +7858,13 @@ const CONTATTI = (() => { const m = new Map();   // 4 dicembre 2026: le persone 
   return [...m.values()]; })();
 /* 5 dicembre 2026: le persone degli eventi più recenti (fino a oggi), e i luoghi già usati, i più recenti prima */
 /* 5 dicembre 2026: nomi e foto delle persone dai contatti di Google (People API, permessi contacts e directory in sola lettura).
-   Si caricano quando apri il campo Partecipanti e si tengono un giorno; senza permesso restano le iniziali */
-let PEOPLE = (() => { try { return JSON.parse(localStorage.getItem("kpeople") || "null"); } catch (e) { return null; } })(), peopleBusy = false;
+   Si caricano quando apri il campo Partecipanti e si tengono un giorno; senza permesso restano le iniziali e si riprova dopo 10 secondi.
+   kpeople2 (15 dicembre 2026): l'elenco salvato prima non aveva le foto */
+let PEOPLE = (() => { try { return JSON.parse(localStorage.getItem("kpeople2") || "null"); } catch (e) { return null; } })(), peopleBusy = false;
 async function loadPeople(done){ if (peopleBusy || !KG.on || !KG.people) return;
-  if (PEOPLE && Date.now() - PEOPLE.t < (PEOPLE.no ? 3e5 : 864e5)) return; peopleBusy = true;
+  if (PEOPLE && Date.now() - PEOPLE.t < (PEOPLE.no ? 1e4 : 864e5)) return; peopleBusy = true;
   try { PEOPLE = {t: Date.now(), m: await KG.people()}; } catch (e) { if (e.code === "nopeople") PEOPLE = {t: Date.now(), no: true, m: (PEOPLE && PEOPLE.m) || {}}; }
-  peopleBusy = false; try { localStorage.setItem("kpeople", JSON.stringify(PEOPLE)); } catch (e) {} if (done) done(); }
+  peopleBusy = false; try { localStorage.setItem("kpeople2", JSON.stringify(PEOPLE)); } catch (e) {} if (done) done(); }
 const pInfo = mail => (PEOPLE && PEOPLE.m && PEOPLE.m[String(mail).toLowerCase()]) || ["", ""];
 const pName = (n, mail) => (n && n !== mail ? n : "") || pInfo(mail)[0] || mail;   // il nome e cognome, se si conosce; se no l'email intera
 const pAv = (n, mail) => { const f = urlOk(pInfo(mail)[1], ""); return f ? `<i class="av"><img src="${esc(f)}" alt="" referrerpolicy="no-referrer" loading="lazy"></i>` : `<i>${esc(pName(n, mail).split(/[\s@.]/).filter(Boolean).map(w => w[0]).join("").slice(0, pName(n, mail).includes("@") ? 1 : 2).toUpperCase())}</i>`; };
