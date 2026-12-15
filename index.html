@@ -11,7 +11,7 @@
 <link rel="icon" href="/favicon.png?v=13" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=13">
 <script>window.KAIROS_APP = "kai"; window.KAIROS_OTHER = "https://calendar.francescogrisoni.com/";</script>
-<script>window.KAIROS_VER = "ae63ee0a6eea";</script>
+<script>window.KAIROS_VER = "bb0b527b3c08";</script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1986,7 +1986,8 @@ body.light .qsheet.qfull{background:var(--bg);box-shadow:none}
 .qfull .qtypes{margin:0 0 12px;padding:0 16px}
 .qftit{display:flex;gap:12px;align-items:flex-start;padding:4px 20px 0}
 .qftit .qfring{width:24px;height:24px;border-width:2px;margin-top:5px;flex:none}
-.qftit textarea{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--ink);font:inherit;font-size:24px;font-weight:600;line-height:1.25;letter-spacing:-.015em;resize:none;padding:0;overflow:hidden}
+.qftit textarea,.qftit .qfbt{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--ink);font:inherit;font-size:24px;font-weight:600;line-height:1.25;letter-spacing:-.015em;resize:none;padding:0;overflow:hidden}
+.qftit .qfbt{white-space:pre-wrap;overflow-wrap:break-word}   /* il titolo mentre si barra (15 dicembre 2026): un campo di testo non si può barrare riga per riga */
 .qftit textarea::placeholder{color:var(--faint);font-weight:500}
 .qftit.fatta textarea{color:var(--faint);text-decoration:line-through}
 .qpills{display:flex;flex-wrap:wrap;gap:8px;padding:16px 20px 0}
@@ -3536,9 +3537,11 @@ body .exconfa.big.xl .btn{height:36px;padding:0 16px;border-radius:10px}
     return { giu: giuMs, su: Math.round(su.ms) };
   }
 
-  /* Anello dell'azione: il contorno si chiude girando (m3.emphasizedDecelerate 170 ms), il pieno
-     si gonfia da dentro (kit.land, da 110 ms), la spunta si disegna per ultima (da 160 ms).
-     Totale 270 ms. Annullare è più rapido: 120 ms, kit.leave. */
+  /* Anello dell'azione (15 dicembre 2026, scelta «C · con l'alone» di Francesco, mockup/spunta-pagina-intera.html; prima il
+     contorno si chiudeva girando, poi il pieno e la spunta, 270 ms): si stringe all'80% (80 ms), il pieno si gonfia da dentro
+     (kit.land, da 70 ms) e torna su con una molla, la spunta si disegna (da 130 ms), un alone si allarga e svanisce (da 110 ms,
+     largo 2,3 volte l'anello). Circa 400 ms prima che la riga o la pagina possano andarsene.
+     Annullare è più rapido: 120 ms, kit.leave. */
   function preparaAnello(el) {
     if (el._km) return el._km;
     /* forma: cerchio (predefinita) o squircle, se l'elemento ha --km-forma: sq (Kairos, 2 dicembre 2026:
@@ -3558,28 +3561,31 @@ body .exconfa.big.xl .btn{height:36px;padding:0 16px;border-radius:10px}
       <circle class="km-arco" cx="10" cy="10" r="8.2" fill="none" stroke="var(--km-pieno, currentColor)" stroke-width="1.7" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 10 10)" style="stroke-dashoffset:100"/>
       <circle class="km-disco" cx="10" cy="10" r="9.05" fill="var(--km-pieno, currentColor)" style="transform-box:fill-box;transform-origin:center;transform:scale(0)"/>`;
     el.innerHTML = `<svg viewBox="0 0 20 20" width="100%" height="100%" style="display:block;overflow:visible" aria-hidden="true">
-      ${giro}
-      <path class="km-spunta" d="M6.1 10.3l2.6 2.6 5.2-5.6" fill="none" stroke="var(--km-segno, #18181C)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="100" style="stroke-dashoffset:100"/></svg>`;
+      <circle class="km-alone" cx="10" cy="10" r="22" fill="none" stroke="var(--km-pieno, currentColor)" stroke-width="2.5" style="transform-box:view-box;transform-origin:center;opacity:0;pointer-events:none"/>
+      <g class="km-tutto" style="transform-box:view-box;transform-origin:center">${giro}
+      <path class="km-spunta" d="M6.1 10.3l2.6 2.6 5.2-5.6" fill="none" stroke="var(--km-segno, #18181C)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="100" style="stroke-dashoffset:100"/></g></svg>`;
     const s = el.querySelector("svg");
-    el._km = { arco: s.querySelector(".km-arco"), disco: s.querySelector(".km-disco"), spunta: s.querySelector(".km-spunta"), fatto: false, sqr };
+    el._km = { arco: s.querySelector(".km-arco"), disco: s.querySelector(".km-disco"), spunta: s.querySelector(".km-spunta"), tutto: s.querySelector(".km-tutto"), alone: s.querySelector(".km-alone"), fatto: false };
     return el._km;
   }
   function anello(el, fatto = !preparaAnello(el).fatto, { suono = true } = {}) {
     const k = preparaAnello(el); k.fatto = fatto;
     el.setAttribute("aria-checked", String(fatto));
-    ferma(k.arco, k.disco, k.spunta);
+    ferma(k.arco, k.disco, k.spunta, k.tutto, k.alone); k.alone.style.opacity = 0;
     if (suono) { if (fatto) { SUONO.spunta(); vibra(8); } else SUONO.togli(); }
     if (ridotto()) {
       k.arco.style.strokeDashoffset = fatto ? 0 : 100; k.disco.style.transform = `scale(${fatto ? 1 : 0})`; k.spunta.style.strokeDashoffset = fatto ? 0 : 100;
       return 0;
     }
     if (fatto) {
-      // il quadrato ha più strada da fare del cerchio (quattro lati e quattro spigoli): un po' più tempo
-      anima(k.arco, [{ strokeDashoffset: 0 }], { ms: k.sqr ? 210 : 170, ease: "m3.emphasizedDecelerate" });
-      // fill "forwards": durante l'attesa il disco resta com'è (vuoto), non compare già al 35%
-      anima(k.disco, [{ transform: "scale(.35)", offset: 0 }, { transform: "scale(1)" }], { ms: 150, delay: k.sqr ? 150 : 110, ease: "kit.land", fill: "forwards" });
-      anima(k.spunta, [{ strokeDashoffset: 0 }], { ms: 110, delay: k.sqr ? 200 : 160, ease: "m3.emphasizedDecelerate" });
-      return k.sqr ? 310 : 270;
+      const su = molla({ risposta: .3, smorzamento: .55 }), giu = 80;
+      // giù e poi su in un'animazione dopo l'altra: la seconda parte quando la prima è finita e resta sopra
+      anima(k.tutto, [{ transform: "scale(1)" }, { transform: "scale(.8)" }], { ms: giu, ease: "m3.emphasizedDecelerate", fill: "forwards", tieni: false });
+      anima(k.tutto, [{ transform: "scale(.8)" }, { transform: "scale(1)" }], { ms: su.ms, delay: giu, ease: su.ease, fill: "forwards", tieni: false });
+      anima(k.disco, [{ transform: "scale(.3)" }, { transform: "scale(1)" }], { ms: 130, delay: 70, ease: "kit.land", fill: "forwards" });
+      anima(k.spunta, [{ strokeDashoffset: 100 }, { strokeDashoffset: 0 }], { ms: 160, delay: 130, ease: "kit.reveal" });
+      anima(k.alone, [{ transform: "scale(.4)", opacity: .7 }, { transform: "scale(1)", opacity: 0 }], { ms: 380, delay: 110, ease: "kit.reveal", fill: "forwards", tieni: false });
+      return Math.round(giu + su.ms * .7);
     }
     anima(k.disco, [{ transform: "scale(0)" }], { ms: 120, ease: "kit.leave" });
     anima(k.spunta, [{ strokeDashoffset: 100 }], { ms: 80, ease: "kit.leave" });
@@ -6994,6 +7000,13 @@ const clamp01 = v => Math.max(0, Math.min(1, v)), lerp = (a, b, t) => a + (b - a
 /* 13 dicembre 2026: tolta la riga dei dati del mockup che, a ogni apertura, faceva diventare serie settimanali fino a fine
    stagione tutte le azioni che cominciano con «Lungo» o «Ripetute», anche quelle vere */
 const FX = { volo:null, posa:null, bars:null, festa:null, panel:null, barra:null };
+/* la spunta, uguale nelle righe e nella pagina intera (15 dicembre 2026, scelta «C» di mockup/spunta-pagina-intera.html): l'anello
+   con l'alone (kit-micro.js), il titolo si barra e intanto si spegne. Restituisce i ms da aspettare prima di mandare via la riga o la pagina */
+function spuntaFatta(r, tt){
+  const t1 = K.anello(r, true), t2 = tt ? K.barrato(tt) : 0;
+  if (tt && !K.ridotto()) K.anima(tt, [{color: getComputedStyle(tt).color}, {color: getComputedStyle(document.body).getPropertyValue("--faint").trim()}], {ms: 260, delay: 120, ease: "m3.standard", fill: "forwards"});
+  return Math.max(t1, t2);
+}
 /* un'azione fatta; se era l'ultima del suo traguardo, il traguardo è raggiunto e il sorriso ride (una volta sola) */
 function fattaAzione(a){
   a.stato = "fatta"; a.fattaIl = Date.now();   // 10 dicembre 2026: per l'Archivio di Scadenze, che le mette nel giorno in cui le hai fatte
@@ -7147,9 +7160,9 @@ function bindCommon(){
      l'ultima azione di un traguardo lo chiude: il sorriso ride (livello 3, una volta sola) */
   $$("[data-done]").forEach(r => r.onclick = e => { e.stopPropagation(); const a = A(r.dataset.done); if (!a || a.stato === "fatta" || r._km) return;
     const row = r.closest(".act, .rw"); r.classList.add("km");
-    const t1 = K.anello(r, true), tt = row && row.querySelector(".t, .tt"), t2 = tt ? K.barrato(tt) : 0;
+    const ms = spuntaFatta(r, row && row.querySelector(".t, .tt"));
     const chiudi = () => { snapBars(); fattaAzione(a); render(); };
-    K.attendi(Math.max(t1, t2) + 180).then(() => row ? K.via(row, {togli:false}).then(chiudi) : chiudi());
+    K.attendi(ms + 180).then(() => row ? K.via(row, {togli:false}).then(chiudi) : chiudi());
   });
   $$("[data-go]").forEach(h => h.onclick = () => { const id = h.dataset.go; state.screen = "obiettivi";
     if (isProj(id)) { vt(1, "x", () => { state.gtab = "progetti"; state.gopen = false; state.projOpen = id; render(); }); return; }
@@ -10132,11 +10145,25 @@ function renderQuickAdd(){
     // il titolo va a capo e cresce col testo; Invio salva (qui sopra)
     const fitT = () => { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }; fitT(); t.addEventListener("input", fitT);
     sh.querySelector("[data-qfback]").onclick = () => { K.suono.premi(); qFullBack(); };
-    const rg = sh.querySelector("[data-qring]");   // l'anello: fatta (o fatto) e di nuovo da fare; si salva con Salva o con Indietro
-    if (rg) rg.onclick = () => { if (q.type === "promemoria") q.fatto = !q.fatto;
-      else q.stato = q.stato === "fatta" ? (q.stato0 && q.stato0 !== "fatta" ? q.stato0 : "da_fare") : "fatta";
-      const on = q.type === "promemoria" ? q.fatto : q.stato === "fatta"; if (on && typeof K !== "undefined" && K.anello) K.anello(rg, true);
-      K.suono.scelta(1, 1.3); setTimeout(render, on ? 260 : 0); };
+    /* l'anello. 15 dicembre 2026 (Francesco): spuntare chiude la pagina da solo, come nella lista: l'anello si riempie, il titolo si barra,
+       la pagina se ne va e si salva tutto, anche quello che avevi cambiato. Prima la pagina restava aperta fino a Salva o Indietro, e
+       l'anello si riempiva di bianco dentro il suo bordo (gli mancava la classe km, che gli dà misura e colori).
+       Su una cosa già fatta il tocco la rimette da fare e la pagina resta aperta */
+    const rg = sh.querySelector("[data-qring]");
+    if (rg) rg.onclick = () => { if (rg._km) return;
+      const pr = q.type === "promemoria";
+      if (pr ? q.fatto : q.stato === "fatta") { if (pr) q.fatto = false; else q.stato = q.stato0 && q.stato0 !== "fatta" ? q.stato0 : "da_fare"; K.suono.scelta(1, 1.3); return render(); }
+      if (pr) q.fatto = true; else q.stato = "fatta";
+      // senza titolo o senza giorno non si potrebbe salvare: restano quelli di prima
+      const x = pr ? PR(q.edit) : A(q.edit); if (x && !q.t.trim()) q.t = x.t; if (pr && !q.due) { q.due = q.due0; q.time = x ? promMin(x) : q.time; }
+      if (document.activeElement && sh.contains(document.activeElement)) document.activeElement.blur();   // la tastiera si abbassa
+      const bt = document.createElement("div"); bt.className = "qfbt"; bt.textContent = q.t; t.after(bt); t.style.display = "none";
+      rg.className = "ring qfring km"; sh.inert = true;
+      const viva = () => state.qadd === q;   // Indietro nel frattempo ha già salvato e chiuso
+      K.attendi(spuntaFatta(rg, bt) + 180).then(() => { if (!viva()) return;
+        const s2 = $("#qsheet"); if (!s2 || K.ridotto()) return save(false);
+        K.anima(s2, [{transform:"none", opacity:1}, {transform:"translateY(28px)", opacity:0}], {ms:160, ease:"kit.leave", tieni:false, fill:"forwards"});
+        K.attendi(150).then(() => { if (viva()) save(false); }); }); };
     const qds = $("#qdurs"); if (qds) qds.onchange = e => { q.dur = +e.target.value || undefined; K.suono.scelta(1, 1.3); render(); };
     const qar = $("#qarea"); if (qar) qar.onchange = e => { q.area = e.target.value; K.suono.scelta(1, 1.3); render(); };
     const qlk = $("#qlink"); if (qlk) qlk.addEventListener("change", e => { q.link = e.target.value; K.suono.scelta(1, 1.3); render(); });   // la pillola dice subito di cosa fa parte
@@ -10169,7 +10196,7 @@ function renderQuickAdd(){
       if (q.edit) { const p = PR(q.edit);
         if (p) Object.assign(p, {t: q.t.trim(), desc: (q.desc || "").trim() || undefined, due: q.due === q.due0 ? p.due : iso(d), time, area: q.area, rip: !q.rep ? undefined : q.rep !== q.rep0 || q.due !== q.due0 ? rip : p.rip});
         if (p && q.fatto) promDone(p);   // l'anello della pagina intera (14 dicembre 2026): come spuntarlo dalla lista
-        state.qadd = null; K.suono.premi(); render(); toast(p && q.fatto ? T("Fatto · è nell'Archivio di Scadenze", "Done · it's in the Deadlines archive") : T("Promemoria aggiornato", "Reminder updated")); return; }
+        state.qadd = null; if (!q.fatto) K.suono.premi(); render(); toast(p && q.fatto ? T("Fatto · è nell'Archivio di Scadenze", "Done · it's in the Deadlines archive") : T("Promemoria aggiornato", "Reminder updated")); return; }
       reminders.push({id: newId("p"), t: q.t.trim(), desc: (q.desc || "").trim() || undefined, due: iso(d), time, area: q.area, rip});
       state.qadd = null; render(); sorrisoMini(T("Promemoria aggiunto", "Reminder added"), `${dayName(d)} · ${hhmm(time)}`); return; }
     if (q.type === "azione" && q.edit) {
@@ -10184,11 +10211,11 @@ function renderQuickAdd(){
       else if (q.rep !== q.rep0 || q.due !== q.due0) a.rip = repFromKey(q.rep, dueDate(q.due));
       if (q.unplan) unschedule(a);
       if (q.dur) a.dur = q.dur;
-      const st = q.stato;
+      const st = q.stato, fatta = st === "fatta" && a.stato !== "fatta";
       if (st !== a.stato && !["pianificata", "da_ripianificare"].includes(st)) {
         if (st === "fatta") fattaAzione(a); else if (st === "scartata") { unschedule(a); a.stato = "scartata"; } else a.stato = st; }
       a.nota = (q.nota || "").trim() || undefined;   // la nota è di tutte le azioni, nella pagina intera e nel foglio del Mac (14 e 15 dicembre 2026)
-      state.qadd = null; K.suono.premi(); render(); toast(q.unplan ? T("Tolta dal calendario", "Removed from the calendar") : T("Azione aggiornata", "Action updated")); return; }
+      state.qadd = null; if (!fatta) K.suono.premi(); render(); toast(fatta ? T("Fatta · è nell'Archivio di Scadenze", "Done · it's in the Deadlines archive") : q.unplan ? T("Tolta dal calendario", "Removed from the calendar") : T("Azione aggiornata", "Action updated")); return; }
     if (q.type === "azione") {
       const off = !q.link || q.link.startsWith("off:");
       actions.push({id: "a" + (++uid), t: q.t.trim(), ms: !off && !q.link.startsWith("g:") ? q.link : undefined, goal: !off && q.link.startsWith("g:") ? q.link.slice(2) : undefined, area: off ? (q.link ? q.link.slice(4) : state.filter === "L" ? "L" : "P") : undefined, dur: q.dur || 30, stato: "da_fare", due: q.due || undefined, nota: (q.nota || "").trim() || undefined,
@@ -10292,9 +10319,9 @@ function openPromEdit(id){
 function bindProm(){
   $$("#main [data-pdone]").forEach(r => r.onclick = e => { e.stopPropagation(); const p = PR(r.dataset.pdone); if (!p || r._km) return;
     const row = r.closest(".drow, .rw"); r.classList.add("km");
-    const t1 = K.anello(r, true), tt = row && row.querySelector(".t, .tt"), t2 = tt ? K.barrato(tt) : 0;
+    const ms = spuntaFatta(r, row && row.querySelector(".t, .tt"));
     const chiudi = () => { promDone(p); render(); };
-    K.attendi(Math.max(t1, t2) + 180).then(() => row ? K.via(row, {togli:false}).then(chiudi) : chiudi()); });
+    K.attendi(ms + 180).then(() => row ? K.via(row, {togli:false}).then(chiudi) : chiudi()); });
   $$("#main [data-pundo]").forEach(r => r.onclick = e => { e.stopPropagation(); const p = PR(r.dataset.pundo); if (!p) return; promUndo(p); K.suono.premi(); render(); });
   $$("#main [data-darch]").forEach(b => b.onclick = () => { state.archFrom = state.screen; state.screen = "scadenze"; state.dueArch = true; state.dueQ = ""; K.suono.premi(); render(); });
   $$("#main [data-darx]").forEach(b => b.onclick = () => { state.dueArch = false; state.dueQ = ""; state.screen = phoneMQ.matches ? "scadenze" : state.archFrom || "azioni"; render(); });
