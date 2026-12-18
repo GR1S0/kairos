@@ -11,7 +11,7 @@
 <link rel="icon" href="/favicon.png?v=13" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=13">
 <script>window.KAIROS_APP = "kai"; window.KAIROS_OTHER = "https://calendar.francescogrisoni.com/";</script>
-<script>window.KAIROS_VER = "fde283d43337";</script>
+<script>window.KAIROS_VER = "f9d55e7f3eb7";</script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -159,7 +159,6 @@ main{min-width:0;display:flex;flex-direction:column;overflow:hidden;position:rel
 .act .d{font-size:11.5px;color:var(--faint);white-space:nowrap}
 .act .plus{display:none;align-items:center;gap:5px;font-size:11.5px;color:var(--acc);white-space:nowrap}
 .act .plus svg,.az .go svg{width:13px;height:13px}
-.more{font-size:12px;color:var(--faint);padding:5px 8px 0 31px;display:block}
 /* Pulsanti per aggiungere (1 dicembre 2026, prove in aggiungi.html): niente "+", il pulsante ha la forma
    di quello che crea. Un'azione è una riga con l'anello tratteggiato, la stessa che si apre per scriverla. */
 .add{display:flex;align-items:center;gap:10px;width:100%;font-size:13px;color:var(--faint);padding:6px 8px;border-radius:8px;transition:color .15s,background .15s,opacity .15s}
@@ -173,7 +172,6 @@ main{min-width:0;display:flex;flex-direction:column;overflow:hidden;position:rel
 .gbtn:hover{color:var(--ink);border-color:var(--faint)}
 .msr.gh .node,.msr.gh .ring{border-style:dashed}
 .btn svg{width:15px;height:15px;color:var(--muted)}
-.more:hover{color:var(--ink)}
 .w{color:var(--warn)}
 
 /* --- Piano --- */
@@ -205,7 +203,7 @@ main{min-width:0;display:flex;flex-direction:column;overflow:hidden;position:rel
 .pwtip::after{content:"";position:absolute;right:9px;bottom:-5px;width:8px;height:8px;background:var(--card);transform:rotate(45deg);border-right:1px solid var(--tipb);border-bottom:1px solid var(--tipb)}
 .board.nocol .pc .pch{z-index:2}
 .pch .bar,.pch .seg{margin-left:16px}
-.pcb{margin:12px 0 0;overflow-y:auto;min-height:0}
+.pcb{margin:12px -10px 0 0;padding-right:10px;overflow-y:auto;min-height:0}   /* 16 dicembre 2026: la barra di scorrimento sta nel margine, non sopra le durate */
 .pcb .act{align-items:flex-start} .pcb .act .t{white-space:normal;line-height:1.35} .pcb .act .ring,.pcb .act .d{margin-top:1px}
 /* la proposta nelle colonne senza blocchi (12 dicembre 2026, versione B di mockup/piano-colonne.html) */
 .pcb .act.pprop{background:color-mix(in srgb,var(--bg) 35%,transparent)}
@@ -336,6 +334,7 @@ main{min-width:0;display:flex;flex-direction:column;overflow:hidden;position:rel
 .az .rw .ring{margin-top:0}
 .az .rw.fatta .tt{color:var(--faint);text-decoration:line-through;text-decoration-thickness:1.5px}
 .az .gut{font-size:12px;line-height:1.35;color:var(--muted);padding-top:2px}
+.az .gut span{display:block;white-space:nowrap}
 .az .gut b{display:block;color:var(--ink);font-weight:600;font-size:13px}
 .az .gut .s{color:var(--warn)}
 .az .gut i{font-style:normal} .az .gut .sh{display:none}
@@ -579,6 +578,14 @@ body.light .capp :is(.wkb .tl.we,.wkb .tl.we.on,.wkad .adsep.we,.wkad .adsep.we.
 /* nuova azione dentro un traguardo o un progetto */
 .aadd{display:flex;gap:8px;align-items:center;padding:6px 0 2px 8px}
 .aadd .ring{border-style:dashed}
+/* la freccia dentro il campo: apre la creazione completa (16 dicembre 2026). Nelle colonne, strette, la durata va a capo sotto il campo */
+.aain{position:relative;flex:1;min-width:0;display:flex} .aain .fi{padding-right:34px}
+.aago{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:7px;display:grid;place-items:center;color:var(--muted)}
+.aago:active{background:var(--hover);color:var(--ink)}
+@media (hover:hover){ .aago:hover{background:var(--hover);color:var(--ink)} }
+:is(.pcb,.fcol) .aadd{flex-wrap:wrap;row-gap:6px} :is(.pcb,.fcol) .aain{flex:1 1 calc(100% - 40px)} :is(.pcb,.fcol) .aadd .dur{margin-left:26px}
+@media (max-width:720px){ .gside .aadd{flex-wrap:wrap;row-gap:8px} .gside .aain{flex:1 1 calc(100% - 40px)} .gside .aadd .dur{margin-left:24px}
+  .aadd .aain .fi{font-size:16px;height:40px;padding-right:44px} .aadd .dur{height:40px} .aago{width:36px;height:36px;right:2px} }
 .fi.dur{flex:none;width:96px}
 .hint3{font-size:11.5px;color:var(--faint);padding:4px 0 2px 31px}
 /* timeline dei traguardi */
@@ -1033,7 +1040,7 @@ body .ev.k.cc.da_ripianificare .tm{color:var(--muted);opacity:1}
 .aimg{display:block;object-fit:contain}
 .arow.rdf .head .obj{z-index:1}
 /* cronologia dei progetti */
-.cons2{position:relative;margin:4px 0 8px;padding:10px 56px 12px 0;border-radius:14px;background:#1D1D22;box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)}
+.cons2{position:relative;margin:4px 0 8px;padding:10px var(--fine,56px) 12px 0;border-radius:14px;background:#1D1D22;box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)}
 .cons2{--nw:196px}
 .cons2 .ch,.cons2 .rr{display:grid;grid-template-columns:var(--nw) 1fr;align-items:center}
 .cons2 .ch{height:22px;font-size:10.5px;color:var(--faint)}
@@ -1890,6 +1897,24 @@ body[data-azi=bordo] .az .rw:hover .aico,body[data-azi=fuori] .az .rw:hover .aic
 .hm .hdate{margin:-6px 2px 4px !important;font-size:14px !important;color:var(--muted)}
 /* il logo che sorride dopo "Aggiungi" */
 .kmini{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:12px;padding:10px 18px 10px 10px;border-radius:22px;background:rgba(32,32,38,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 18px 40px rgba(8,8,12,.5),inset 0 0 0 1px rgba(255,255,255,.06);pointer-events:none;max-width:calc(100vw - 40px)}
+/* 16 dicembre 2026 · lo stesso campo cambiato su due dispositivi: resta finché non lo chiudi (urtoDraw). Sul Mac in alto (in basso ci sono la scheda, il + e l'avviso breve), sul telefono sopra la barra. Fondo e ombra delle domande */
+/* 16 dicembre 2026 (dalla Bacheca) · tirare giù la pagina sul telefono la ricarica (#tira, la logica è in fondo al file). L'arco si chiude mentre
+   tiri: chiuso vuol dire che lasciando ricarica. Il gesto del browser è spento, così ce n'è uno solo */
+@media (max-width:720px){ html,body{overscroll-behavior-y:none} }
+#tira{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);z-index:58;width:38px;height:38px;margin-left:-19px;border-radius:50%;display:grid;place-items:center;background:var(--float);color:var(--faint);
+  box-shadow:0 6px 18px rgba(8,8,12,.35),inset 0 0 0 1px color-mix(in srgb,var(--ink) 8%,transparent);opacity:0;pointer-events:none}
+#tira.torna{transition:transform 200ms cubic-bezier(.2,0,0,1),opacity 200ms}
+#tira.ok{color:var(--acc)}
+#tira svg{display:block;transform:rotate(-90deg)} #tira circle{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+#tira.va svg{animation:tiragira .8s linear infinite} @keyframes tiragira{to{transform:rotate(270deg)}}
+@media (prefers-reduced-motion:reduce){ #tira.torna{transition:opacity 120ms} #tira.va svg{animation-duration:2.4s} }
+#urti{position:fixed;left:50%;top:60px;transform:translateX(-50%);z-index:320;box-sizing:border-box;width:min(400px,calc(100vw - 32px));max-height:min(340px,60vh);overflow-y:auto;overscroll-behavior:contain;padding:16px 18px 10px;border-radius:16px;background:#2C2C33;color:var(--ink);box-shadow:0 12px 32px rgba(8,8,12,.5),inset 0 0 0 1px rgba(255,255,255,.06)}
+#urti .ur + .ur{margin-top:14px} #urti b{display:block;font-size:14px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+#urti p{margin:4px 0 0;font-size:13px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere} #urti p em{font-style:normal;color:var(--ink);font-variant-numeric:tabular-nums}
+#urti .urt{margin:6px 0 0;padding:8px 10px;border-radius:8px;background:var(--hover);max-height:96px;overflow-y:auto;font-size:13px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+#urti .urf{display:flex;justify-content:flex-end;margin-top:6px}
+body.light #urti{background:#FDFDFE;box-shadow:0 12px 32px rgba(20,20,32,.13),0 1px 3px rgba(20,20,32,.08),inset 0 0 0 1px rgba(0,0,0,.05)}
+@media (max-width:720px){#urti{top:auto;bottom:calc(104px + env(safe-area-inset-bottom))}}
 .kmini .kf{flex:none;filter:drop-shadow(0 8px 14px rgba(240,84,79,.35))}
 .kmini .kt{display:flex;flex-direction:column;min-width:0} .kmini .kt b{font-size:15px;font-weight:600} .kmini .kt span{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* calendario sul telefono: il "+" che fluttua */
@@ -1911,6 +1936,10 @@ body[data-azi=bordo] .az .rw:hover .aico,body[data-azi=fuori] .az .rw:hover .aic
 .plist .goal{border:0 !important;border-radius:16px;padding:14px 14px 10px;margin-bottom:10px;background-color:var(--col)}
 .plist .goal[data-ar]{background-image:linear-gradient(145deg,color-mix(in srgb,var(--ac) 17%,transparent) 0%,color-mix(in srgb,var(--ac) 6%,transparent) 55%,transparent 100%)}
 .plist .goal .acts{margin:6px 0 0 0}
+/* 16 dicembre 2026: il titolo resta in cima mentre scorri le azioni del suo obiettivo (vedi titoli() nel Piano) */
+.plist .goal .pch{position:sticky;top:0;z-index:2;margin:-14px -14px 0;padding:14px 14px 10px;border-radius:16px 16px 0 0}
+.plist .goal.su .pch{border-radius:0;background:color-mix(in srgb,var(--ac) 13%,var(--col));box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 9%,transparent)}
+.plist .goal .pwarn{top:11px;right:14px}
 /* 14 dicembre 2026, sera (Francesco, mockup/piano-titolo-azioni.html, «A · più grande»): nel Piano sul telefono il titolo di un'azione
    è 15 px (era 13, più piccolo del nome dell'obiettivo), l'anello 18 (era 16), le righe 40 px (erano 31). Il Mac in elenco resta com'è */
 @media (max-width:720px){
@@ -1948,7 +1977,12 @@ body[data-azi=bordo] .az .rw:hover .aico,body[data-azi=fuori] .az .rw:hover .aic
 .dpr label span{display:flex;align-items:center;gap:10px;color:var(--ink)} .dpr label span svg{color:var(--muted)}
 .dpr select{background:transparent;border:0;color:var(--muted);font:inherit;font-size:14px;text-align:right;color-scheme:dark;max-width:58%} .dpr select:disabled{opacity:.4}
 .dpnote{margin:0;padding:8px 12px 10px;font-size:12px;color:var(--faint)}
+/* 18 dicembre 2026: l'ora già passata (qPassato), nel colore degli avvisi (stato-ripianificare); sotto il campo, come le altre note */
+.qpass{display:flex;gap:7px;align-items:flex-start;color:var(--warn)!important;line-height:1.45} .qpass svg{flex:none;margin-top:2px;color:var(--warn)}
+.qnote.qpass{margin:6px 2px 0;font-size:12.5px}
+body.light .qpass{color:var(--ink)!important}   /* in chiaro il corallo non regge il testo lungo (design system, Colore): solo il triangolo */
 .drow .dd .ico{vertical-align:-1px;margin-left:5px}
+.drow:has(.dd.yr) .dmain .t{white-space:normal;overflow:visible}   /* con l'anno la data è più lunga: il titolo va a capo invece di tagliarsi (16 dicembre 2026) */
 /* promemoria: lo stesso anello delle azioni (10 dicembre 2026, mockup/promemoria-segno-2.html, A; prima la campanella al posto
    dell'anello); la campanella sta nella riga sotto il titolo. Spuntato esce da Scadenze e va nell'Archivio (chiesto da Francesco il
    10 dicembre 2026: niente più barrato fino a mezzanotte), dove le cose fatte stanno per giorno e si cercano */
@@ -1982,7 +2016,7 @@ header.top .ibtn.dbk{margin-left:-6px}
 .az .gh .parch{margin-left:auto;display:inline-flex;align-items:center;gap:1px;align-self:center;font-size:12px;color:var(--faint)} .az .gh .parch:hover{color:var(--ink)} .az .gh .parch svg{flex:none}
 .az .du.late{color:var(--warn);font-weight:600}
 .az .du .ico{vertical-align:-1px;margin-left:5px}
-.az .card .pmore{font-size:12px;color:var(--faint);padding:6px 14px 8px}
+
 .qchips button small{color:var(--faint);font-size:11.5px;margin-left:6px;font-variant-numeric:tabular-nums}
 /* 14 dicembre 2026, sera: l'azione e il promemoria a pagina intera sul telefono (renderQuickAdd, mockup/azione-a-tutto-schermo.html, A) */
 .qsheet.qfull{top:0;border-radius:0;padding:calc(10px + env(safe-area-inset-top)) 0 calc(28px + env(safe-area-inset-bottom));background:var(--bg);box-shadow:none;gap:0;overflow-y:auto;display:block;z-index:62}
@@ -2322,7 +2356,7 @@ body[data-ptr=scuro] :is(.act[draggable="true"],.ev.k[draggable="true"],.rsi){cu
   .cons2w{margin:4px 0 8px;border-radius:14px;background:#1D1D22;box-shadow:inset 0 0 0 1px rgba(255,255,255,.04);
     overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x pan-y}
   .cons2w::-webkit-scrollbar{display:none}
-  .cons2w .cons2{--nw:132px;margin:0;width:680px;padding-right:56px;background:transparent;box-shadow:none}
+  .cons2w .cons2{--nw:132px;margin:0;width:680px;padding-right:var(--fine,56px);background:transparent;box-shadow:none}
   .cons2w .cons2 .ch .rt span:nth-child(even){color:inherit}
   .cons2w .cons2 .rdl{font-size:11px}
   .cons2w .cons2 .ch .rt span:first-child{transform:translateX(3px)}
@@ -4012,13 +4046,13 @@ body #qask .exconfa .btn.main{background:var(--ink);color:var(--bg);--bh:var(--i
 <script>
 // Kairos: i dati stanno in un file solo, dati.json, nel repository privato GR1S0/kairos-data, letto e scritto con
 // l'API di GitHub (come WiseMan). Copia in IndexedDB: l'app si apre subito e funziona offline; le modifiche partono
-// quando torna la rete. Mac e telefono possono modificare insieme: vince l'ultima modifica, cosa per cosa
-// (ogni obiettivo, traguardo, azione, blocco ha il suo segno _m; le cose cancellate restano in "tolti").
+// quando torna la rete. Mac e telefono possono modificare insieme: ogni obiettivo, traguardo, azione, blocco ha il suo segno _m, e le cose
+// cancellate restano in "tolti". Dal 16 dicembre 2026 si unisce campo per campo (vedi «unione»); prima vinceva tutta la cosa più recente.
 // 7 dicembre 2026: lo stesso meccanismo per due file, dati.json (Kairos) e finanza.json (Kairos Finance). Finance sta in un file
 // suo perché una vista per altri (il collaboratore) non possa mai portarsi dietro le cifre per sbaglio.
 const KS_MAKE = (FILE, KEY, COLL, ONE) => {
   const EMPTY = () => ({v: 1, tolti: {}, ...Object.fromEntries(ONE.map(k => [k, k === 'stagione' ? null : {}])), ...Object.fromEntries(COLL.map(c => [c, []]))});
-  let cfg = null, cur = null, base = null, sha = null, dirty = false, pushing = null, timer = null, onRemote = null, onState = null, onStale = null, onFlush = null;
+  let cfg = null, cur = null, base = null, sha = null, dirty = false, pushing = null, timer = null, onRemote = null, onState = null, onStale = null, onFlush = null, onUrto = null;
   // 13 dicembre 2026: ready = c'è una base vera (la copia buona sul dispositivo, o una lettura da GitHub riuscita). Vedi first()
   let ready = false, touched = false, firsting = null;
   // 10 dicembre 2026: le parti del file che questo codice conosce. Una parte che non conosce vuol dire che il file l'ha scritto
@@ -4049,18 +4083,25 @@ const KS_MAKE = (FILE, KEY, COLL, ONE) => {
   const b64dec = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, '')), c => c.charCodeAt(0)));
   async function gh(path, opt = {}) {
     let r;
+    // 16 dicembre 2026: una richiesta che non torna (il Mac che si sveglia, la rete che cambia) dopo 30 secondi si lascia perdere. Prima
+    // teneva occupata la scrittura, e finché non scadeva da sola non partiva più niente
+    const ac = new AbortController(), scade = setTimeout(() => ac.abort(), 30e3);
     try {
-      r = await fetch(`${api()}/repos/${cfg.repo}/${path}`, Object.assign({cache: 'no-store'}, opt, {headers: Object.assign({
+      r = await fetch(`${api()}/repos/${cfg.repo}/${path}`, Object.assign({cache: 'no-store', signal: ac.signal}, opt, {headers: Object.assign({
         Authorization: `Bearer ${cfg.token}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'}, opt.headers || {})}));
-    } catch (e) { throw fail('offline'); }
+    } catch (e) { throw fail('offline'); } finally { clearTimeout(scade); }
     if (r.status === 401 || r.status === 403) throw fail('auth', r.status);
     return r;
   }
-  async function getWithSha(path) {
-    const r = await gh('contents/' + path);
+  /* 16 dicembre 2026: seCambia chiede a GitHub «è cambiato da questa versione?» (ETag). Se no risponde 304, senza mandare il file: così si può
+     ricontrollare ogni 20 secondi. Solo quando l'etichetta è quella della versione che abbiamo in mano */
+  let tag = null;
+  async function getWithSha(path, seCambia) {
+    const r = await gh('contents/' + path, seCambia && tag && tag.sha === sha ? {headers: {'If-None-Match': tag.etag}} : {});
+    if (r.status === 304) return {sha, data: null};
     if (r.status === 404) return {sha: null, data: null};
     if (!r.ok) throw fail('net', r.status);
-    const j = await r.json();
+    const j = await r.json(), et = r.headers.get('ETag'); tag = et && j.sha ? {etag: et, sha: j.sha} : null;
     // oltre 1 MB l'API dei contenuti non manda il testo: si legge dal blob
     if (!j.content && j.sha) { const b = await gh('git/blobs/' + j.sha); const bj = await b.json(); return {sha: j.sha, data: JSON.parse(b64dec(bj.content))}; }
     return {sha: j.sha, data: JSON.parse(b64dec(j.content))};
@@ -4081,13 +4122,53 @@ const KS_MAKE = (FILE, KEY, COLL, ONE) => {
 
   /* ---------- unione ---------- */
   const fill = d => { d = Object.assign(EMPTY(), d || {}); COLL.forEach(c => { if (!Array.isArray(d[c])) d[c] = []; }); return d; };
-  const strip = o => { const {_m, ...x} = o; return JSON.stringify(x); };
+  /* 16 dicembre 2026 (Francesco, dalla Bacheca): la descrizione cambiata sul telefono e l'ora cambiata sul Mac restano tutte e due. Prima
+     l'unione teneva per intero la cosa col segno più recente, e l'altra modifica spariva. Ora ogni campo si confronta con base, l'ultima
+     versione che i due dispositivi avevano in comune: chi non l'ha cambiato cede. Se l'hanno cambiato tutti e due, e in modo diverso, vince
+     la modifica più recente e l'app lo dice (onUrto). Il formato dei dati non cambia: il Worker e goals.py continuano a scrivere solo _m */
+  const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+  const same = (x, y) => { if (x === y || (x == null && y == null)) return true;
+    if (Array.isArray(x) && Array.isArray(y)) return x.length === y.length && x.every((v, i) => same(v, y[i]));
+    if (!isObj(x) || !isObj(y)) return false;
+    return Object.keys({...x, ...y}).every(k => same(x[k], y[k])); };
+  const senzaM = o => { const {_m, ...x} = o; return x; };
+  // i campi che dicono una cosa sola insieme: si prendono tutti dalla stessa parte (il posto di un'azione, l'ora di un blocco e il suo giorno)
+  const INSIEME = {azioni: [['ms', 'goal', 'area', 'fase'], ['stato', 'fattaIl']], blocchi: [['date', 's'], ['gid', 'gcal', 'gsig']]};
+  const conId = l => Array.isArray(l) && l.length > 0 && l.every(x => isObj(x) && x.id != null);
+  /* un valore: a (dal file), b (di qui), o (in comune). bv: b è più recente. dentro: gli oggetti si uniscono chiave per chiave (le
+     impostazioni, le revisioni); nelle cose no, perché una ripetizione o una misura presa metà e metà non vorrebbe dire niente */
+  function unisci(a, b, o, bv, dentro, urto) {
+    if (same(a, b) || same(b, o)) return a;
+    if (same(a, o)) return b;
+    if (dentro && isObj(a) && isObj(b)) { const out = {};
+      Object.keys({...a, ...b}).forEach(k => { const v = unisci(a[k], b[k], isObj(o) ? o[k] : undefined, bv, true, urto); if (v !== undefined) out[k] = v; });
+      return out; }
+    if (conId(a) && conId(b) && conId(o)) {   // un elenco di cose con l'id (le fasi di un progetto): una per una
+      const di = l => new Map(l.map(x => [x.id, x])), A = di(a), B = di(b), O = di(o), prima = bv ? b : a, poi = bv ? a : b;
+      return [...new Set([...prima, ...poi].map(x => x.id))].map(id => { const x = A.get(id), y = B.get(id), z = O.get(id);
+        if (x && y) return unisciCosa(x, y, z, bv, [], () => urto && urto());
+        return z && same(x || y, z) ? null : x || y; }).filter(Boolean); }   // tolta da una parte e non toccata dall'altra: via
+    if (urto) urto();
+    return bv ? b : a;
+  }
+  function unisciCosa(a, b, o, bv, gruppi, urto) {
+    if (!o) return bv ? b : a;   // nata senza un'origine in comune: non si sa chi ha cambiato cosa
+    const out = {}, campi = Object.keys({...a, ...b}).filter(k => k !== '_m'), fatti = new Set();
+    campi.forEach(k => { if (fatti.has(k)) return;
+      const g = gruppi.find(x => x.includes(k));
+      if (g) { const t = x => g.map(f => x[f]); const v = unisci(t(a), t(b), t(o), bv, false, () => urto && urto(g[0], bv));
+        g.forEach((f, i) => { fatti.add(f); if (v[i] !== undefined) out[f] = v[i]; }); return; }
+      const v = unisci(a[k], b[k], o[k], bv, false, () => urto && urto(k, bv)); if (v !== undefined) out[k] = v; });
+    return out;
+  }
+  // il segno: quello più recente se il risultato è una delle due versioni, uno dopo se è un misto (così non si confonde con nessuna delle due)
+  const segno = (x, a, b, ma, mb) => Math.max(ma, mb) + (same(x, a) || same(x, b) ? 0 : 1);
   // segna _m su quello che è cambiato rispetto all'ultima versione salvata, e i tolti
   function stamp(next, prev) {
     const now = Date.now();
     COLL.forEach(c => {
       const old = new Map((prev[c] || []).map(x => [x.id, x]));
-      next[c].forEach(x => { const o = old.get(x.id); if (!o || strip(o) !== strip(x)) x._m = now; else x._m = o._m || 0; old.delete(x.id); });
+      next[c].forEach(x => { const o = old.get(x.id); if (!o || !same(senzaM(o), senzaM(x))) x._m = now; else x._m = o._m || 0; old.delete(x.id); });
       old.forEach((o, id) => { next.tolti[id] = now; });
     });
     ONE.forEach(k => {
@@ -4097,19 +4178,23 @@ const KS_MAKE = (FILE, KEY, COLL, ONE) => {
     Object.keys(next.tolti).forEach(id => { if (now - next.tolti[id] > 60 * 864e5) delete next.tolti[id]; });
     return next;
   }
-  function merge(a, b) {  // a e b: due versioni; vince la modifica più recente, cosa per cosa
+  // a: la versione del file. b: quella di qui. o: l'ultima in comune (senza, vince la cosa più recente, per intero). urti: i campi cambiati da tutte e due
+  function merge(a, b, o = null, urti = []) {
     const out = fill({});
     out.tolti = Object.assign({}, a.tolti, b.tolti);
     Object.keys(b.tolti || {}).forEach(id => { if ((a.tolti || {})[id] > b.tolti[id]) out.tolti[id] = a.tolti[id]; });
     COLL.forEach(c => {
-      const m = new Map();
-      [...(a[c] || []), ...(b[c] || [])].forEach(x => { const o = m.get(x.id); if (!o || (x._m || 0) > (o._m || 0)) m.set(x.id, x); });
+      const m = new Map((a[c] || []).map(x => [x.id, x])), com = new Map(((o && o[c]) || []).map(x => [x.id, x]));
+      (b[c] || []).forEach(y => { const x = m.get(y.id); if (!x) { m.set(y.id, y); return; }
+        const ma = x._m || 0, mb = y._m || 0, sa = senzaM(x), sb = senzaM(y), co = com.get(y.id);
+        const u = unisciCosa(sa, sb, co && senzaM(co), mb > ma, INSIEME[c] || [], (campo, qui) => urti.push({parte: c, id: y.id, campo, qui, mia: sb, altra: sa}));
+        m.set(y.id, {...u, _m: segno(u, sa, sb, ma, mb)}); });
       out[c] = [...m.values()].filter(x => !(out.tolti[x.id] > (x._m || 0)));
       if (out.tolti) out[c].forEach(x => { if (out.tolti[x.id] && out.tolti[x.id] <= (x._m || 0)) delete out.tolti[x.id]; });
     });
     ONE.forEach(k => {
       const ka = a['_m_' + k] || 0, kb = b['_m_' + k] || 0;
-      out[k] = kb > ka ? b[k] : a[k]; out['_m_' + k] = Math.max(ka, kb);
+      out[k] = o ? unisci(a[k], b[k], o[k], kb > ka, true) : kb > ka ? b[k] : a[k]; out['_m_' + k] = o ? segno(out[k], a[k], b[k], ka, kb) : Math.max(ka, kb);
     });
     // 9 dicembre 2026: le parti che questa versione non conosce (un tipo nuovo, come i promemoria) restano com'erano.
     // Prima un'app vecchia ancora aperta le buttava a ogni salvataggio
@@ -4122,6 +4207,8 @@ const KS_MAKE = (FILE, KEY, COLL, ONE) => {
   // 9 dicembre 2026: all'app sempre una copia. Se l'app tiene gli stessi oggetti di cur, le sue modifiche cambiano anche cur
   // e save() non le vede più (nessuna differenza da segnare): la modifica di un'azione arrivata da un altro dispositivo si perdeva
   const tell = d => { if (onRemote) onRemote(JSON.parse(JSON.stringify(d))); };
+  // dopo tell: l'app ha già i dati uniti quando riceve l'elenco dei campi cambiati da tutte e due le parti. qui: ha vinto la modifica di questo dispositivo
+  const dillo = u => { u = u.filter(x => cur[x.parte].some(y => y.id === x.id)); if (u.length && onUrto) try { onUrto(JSON.parse(JSON.stringify(u))); } catch (e) {} };
   // 13 dicembre 2026: prima di unire con quello che arriva da fuori, l'app consegna lo stato che ha in mano adesso (onFlush chiama save).
   // L'app salva con un attimo di ritardo, e quando riceve l'unione sostituisce tutto il suo stato: una modifica fatta in quell'attimo
   // (o arrivata mentre si leggeva da GitHub) non entrava nell'unione e spariva, qui e nel file. Tutto in fila, senza attese in mezzo
@@ -4164,8 +4251,12 @@ const KS_MAKE = (FILE, KEY, COLL, ONE) => {
           mine = cur;   // lo stato di adesso, non quello di prima della lettura: un save() arrivato nel frattempo entra nell'unione e nel file
           let next = mine;
           if (changed) {
-            next = merge(fill(remote.data), mine);
-            if (JSON.stringify(next) !== JSON.stringify(mine) && onRemote) { cur = next; tell(next); }
+            const r = fill(remote.data), urti = [];
+            next = merge(r, mine, base, urti);
+            // da qui in poi la versione in comune è quella appena letta: se la scrittura non riesce, il prossimo giro non riconta le stesse differenze
+            base = r; sha = remote.sha;
+            if (JSON.stringify(next) !== JSON.stringify(mine)) { cur = next; mine = next; tell(next); }
+            dillo(urti);
           }
           const newSha = await put(FILE, next, remote.sha, (KEY === 'dati' ? 'kairos: ' : 'finance: ') + new Date().toISOString().slice(0, 16));
           sha = newSha; base = next; if (cur === mine) cur = next; dirty = cur !== next;
@@ -4173,6 +4264,7 @@ const KS_MAKE = (FILE, KEY, COLL, ONE) => {
           status(dirty ? 'pending' : 'ok');
         } catch (e) {
           if (e.code === 'conflict') continue;
+          set(KEY, {cur, base, sha, dirty});   // l'unione fatta resta anche se la scrittura non è arrivata
           status(e.code === 'auth' ? 'auth' : 'offline');
           break;
         }
@@ -4184,21 +4276,21 @@ const KS_MAKE = (FILE, KEY, COLL, ONE) => {
     if (!cfg) return;
     if (!ready) return first(true);
     try {
-      const remote = await getWithSha(FILE);
+      const remote = await getWithSha(FILE, true);
       if (!remote.sha || remote.sha === sha) { status(dirty ? 'pending' : 'ok'); return; }
       if (stale(remote.data)) { status(dirty ? 'pending' : 'ok'); return; }
       flushApp();   // quello che l'app non aveva ancora consegnato entra nell'unione (e marca dirty)
-      const next = dirty ? merge(fill(remote.data), cur) : fill(remote.data);
+      const urti = [], next = dirty ? merge(fill(remote.data), cur, base, urti) : fill(remote.data);
       cur = next; base = fill(remote.data); sha = remote.sha;
+      tell(cur); dillo(urti);   // subito, senza attese in mezzo: un salvataggio dell'app qui ripartirebbe dai dati di prima
       await set(KEY, {cur, base, sha, dirty});
-      tell(cur);
       if (dirty) push(); else status('ok');
     } catch (e) { status(e.code === 'auth' ? 'auth' : 'offline'); }
   }
 
   return {
     async init(c, handlers = {}) {
-      cfg = c; onRemote = handlers.onRemote; onState = handlers.onState; onStale = handlers.onStale; onFlush = handlers.onFlush; const step = handlers.step || (() => {});
+      cfg = c; onRemote = handlers.onRemote; onState = handlers.onState; onStale = handlers.onStale; onFlush = handlers.onFlush; onUrto = handlers.onUrto; const step = handlers.step || (() => {});
       step('copia'); const loc = await get(KEY);
       // da parte, non una copia buona: salvata prima che GitHub avesse mai risposto («prima»; o, dal codice di prima del 13 dicembre 2026, senza sha e da mandare)
       const parte = !!(loc && loc.cur && (loc.prima || (!loc.sha && loc.dirty)));
@@ -4208,8 +4300,15 @@ const KS_MAKE = (FILE, KEY, COLL, ONE) => {
         step('rete'); await first(false);
       }
       addEventListener('online', sync);
-      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sync(); });
-      setInterval(() => { if (document.visibilityState === 'visible') sync(); }, 90e3);
+      /* 16 dicembre 2026 (Francesco, dalla Bacheca): le modifiche del telefono arrivano da sole sul Mac. Mancavano due cose.
+         Sul Mac: se la finestra resta in vista mentre usi un'altra app, tornandoci sopra la visibilità non cambia (provato con la finestra di
+         WebKit dell'app del Mac) e non partiva nessun controllo: si aspettava fino a 90 secondi. Ora conta anche il fuoco, e con la finestra in
+         vista si ricontrolla ogni 20 secondi. Sul telefono: la modifica partiva quasi 2 secondi dopo, e se intanto bloccavi lo schermo o
+         cambiavi app Android la fermava lì fino alla volta dopo. Ora parte subito quando l'app esce di vista */
+      let visto = 0; const guarda = () => { if (Date.now() - visto < 2000) return; visto = Date.now(); sync(); };   // fuoco e visibilità arrivano insieme: un controllo solo
+      addEventListener('focus', guarda);
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') guarda(); else { flushApp(); clearTimeout(timer); push(); } });
+      setInterval(() => { if (document.visibilityState === 'visible') sync(); }, 20e3);
       return JSON.parse(JSON.stringify(cur));
     },
     // l'app consegna lo stato intero dopo ogni modifica: qui si capisce cosa è cambiato
@@ -6022,13 +6121,42 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
 
   /* ---------- la scheda di una spesa ---------- */
   let E = null;
+  // i campi della scheda, letti dalla spesa com'è adesso
+  const carta = r => { const dt = prossima(r), pb = prossimoB(r);
+    return {...r, val: r.usd ? "usd" : "eur", data: dt ? iso(dt) : "", nod: !r.d, varia: r.tipo === "budget", bm: pb ? ymB(pb) : "", avviso: r.avviso || "def", con: r.con || "", link: r.link || "", nota: r.nota || ""}; };
+  const cartaE = e => ({...e, at: e.at || "it"});
+  /* 16 dicembre 2026: la scheda aperta quando un altro dispositivo cambia la stessa voce, come in Goals (qAggiorna in index.html). I campi che
+     non hai toccato prendono i valori nuovi, così Salva non rimette quelli vecchi; uno cambiato da tutte e due le parti resta il tuo e
+     compare l'avviso. Prima la scheda restava alla fotografia di quando l'avevi aperta, e Salva la riscriveva tutta */
+  const DETTI = ["t", "cl", "dom", "cat", "c", "usd", "ogni", "data", "varia", "bm", "avviso", "con", "link", "nota", "d", "at"];   // gli altri (m, y, tipo, nod) si ricavano da questi
+  function aggiorna(X, ora, nome) {
+    const o = X.o, s = v => v == null ? "" : typeof v === "number" ? String(v) : String(v).trim(), urti = []; let mosso = false;
+    const eq = (k, a, b) => ["c", "usd"].includes(k) ? (num(a) === num(b) || s(a) === s(b)) : s(a) === s(b);
+    new Set([...Object.keys(ora), ...Object.keys(o)]).forEach(k => { if (k.startsWith("_") || k === "id" || eq(k, ora[k], o[k])) return;
+      mosso = true;
+      if (eq(k, X[k], o[k])) X[k] = ora[k];
+      else if (DETTI.includes(k) && !eq(k, X[k], ora[k])) urti.push({id: X.id, nome, campo: k, scheda: true,
+        resta: urtoV(k, X[k]), altra: urtoV(k, ora[k])}); });
+    if ("cat" in ora && !X.catNew) X.catNew = !R.some(x => x.dom === X.dom && x.cat === X.cat);   // la categoria scritta qui non c'è tra quelle della parte arrivata da fuori
+    X.o = ora;
+    if (urti.length && typeof urtoAdd === "function") urtoAdd(urti);
+    return mosso;
+  }
+  const urtoV = (k, v) => v == null || v === "" ? "niente" : k === "dom" ? DOM[v].n : k === "at" ? ATT[v] : k === "c" ? eur(num(v)) : k === "usd" ? "$ " + String(v).replace(".", ",") : k === "ogni" ? (OGNI.find(x => x[0] === +v) || [])[1]
+    : ["data", "d"].includes(k) ? String(v).split("-").reverse().map(Number).join("/") : ["avviso", "bm", "varia"].includes(k) ? undefined : String(v);
+  // ridisegna la scheda senza perdere il campo in cui stai scrivendo
+  function ridisegna(f) {
+    const a = document.activeElement, v = veil(), k = a && v.contains(a) ? ["f", "g", "fs"].find(x => a.dataset[x]) : null, q = k && `[data-${k}="${a.dataset[k]}"]`;
+    let sel = null; if (q) try { sel = [a.selectionStart, a.selectionEnd]; } catch (e) {}
+    const sc = v.querySelector(".sheet"), top = sc ? sc.scrollTop : 0, fask = document.getElementById("fask"); if (fask) return;   // la domanda aperta sopra resta: solo per le voci nuove, che da fuori non cambiano
+    f(); const s2 = v.querySelector(".sheet"); if (s2) s2.scrollTop = top;
+    const n = q && v.querySelector(q); if (n) { n.focus({preventScroll: true}); if (sel && sel[0] != null) try { n.setSelectionRange(sel[0], sel[1]); } catch (e) {} }
+  }
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   function scheda(id, pre) {
     const r = id == null ? null : byId(id);
-    const t0 = new Date(TODAY); t0.setDate(t0.getDate() + 7);
-    const dt = r ? prossima(r) : t0;
-    const pb = r && prossimoB(r);
-    E = r ? {...r, val: r.usd ? "usd" : "eur", data: dt ? iso(dt) : "", nod: !r.d, varia: r.tipo === "budget", bm: pb ? ymB(pb) : "", avviso: r.avviso || "def", con: r.con || "", link: r.link || "", nota: r.nota || "", sure: false}
+    const dt = new Date(TODAY); dt.setDate(dt.getDate() + 7);   // una spesa nuova parte tra una settimana
+    E = r ? {...carta(r), o: carta(r), sure: false}
           : {id: null, dom: S.dom === "B" ? "B" : "G", cat: "", t: "", c: "", val: "eur", ogni: 1, data: iso(dt), varia: false, bm: "", avviso: "def", con: "", link: "", nota: "", sure: false};
     if (pre) Object.assign(E, pre);
     if (!E.cat) E.cat = [...new Set(attive().filter(x => x.dom === E.dom).map(x => x.cat))][0] || "";
@@ -6140,7 +6268,7 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
   let EE = null;
   function schedaEnt(id) {
     const e = id == null ? null : ENT.find(x => x.id === id);
-    EE = e ? {...e, at: e.at || "it", sure: false} : {id: null, dom: "B", d: iso(TODAY), cl: "", t: "", c: "", at: S.attDef, sure: false};
+    EE = e ? {...cartaE(e), o: cartaE(e), sure: false} : {id: null, dom: "B", d: iso(TODAY), cl: "", t: "", c: "", at: S.attDef, sure: false};
     EE.d0 = EE.d;
     drawEnt(true);
   }
@@ -6192,8 +6320,14 @@ body:not(.light) .fi,body:not(.light) .fld .in{color-scheme:dark}
     load,
     // dal server: un'altra copia (il telefono, il Mac) ha cambiato qualcosa
     // 13 dicembre 2026: se la voce aperta nella scheda non c'è più (l'hanno tolta altrove) la scheda si chiude: «Elimina» e «Salva» non hanno più su cosa lavorare
-    remote(d) { load(d); if ((E && E.id != null && !byId(E.id)) || (EE && EE.id != null && !ENT.some(x => x.id === EE.id))) chiudi(); if (H && !E && !EE) render(); },
+    remote(d) { load(d); if ((E && E.id != null && !byId(E.id)) || (EE && EE.id != null && !ENT.some(x => x.id === EE.id))) chiudi();
+      if (E && E.id != null && aggiorna(E, carta(byId(E.id)), E.t)) ridisegna(() => drawScheda());
+      if (EE && EE.id != null && aggiorna(EE, cartaE(ENT.find(x => x.id === EE.id)), EE.cl)) ridisegna(() => drawEnt());
+      if (H && !E && !EE) render(); },
     get open() { return !!(E || EE); },
+    // 16 dicembre 2026: ricaricando si resta nella pagina in cui eri (postoSegna in app/index.html). Senza argomenti dice dove sei, con un posto ci torna
+    posto(p) { const K = ["sez", "prev", "dom", "sp", "ev", "tv", "anno", "stab"]; if (!p) return S.sez ? Object.fromEntries(K.map(k => [k, S[k]])) : null;
+      if (![...SEZ.map(x => x[0]), "arch", "anni", "set", "prof"].includes(p.sez)) return; K.forEach(k => { if (p[k] != null) S[k] = p[k]; }); },
     close: chiudi,
     esci,
     get loaded() { return loaded; },
@@ -6272,10 +6406,12 @@ addEventListener("error", e => { if (KBOOT.ok) return; KBOOT.err = e.message || 
   const onStale = () => { const t = Date.now(); try { if (t - (+sessionStorage.getItem("kr-stale") || 0) < 10 * 60e3) return false; sessionStorage.setItem("kr-stale", String(t)); } catch (e) { return false; }
     const go = () => { const a = document.activeElement; if (a && a.closest && a.closest("input, textarea, select, [contenteditable]")) { setTimeout(go, 3000); return; } location.reload(); };
     setTimeout(go, 0); return true; };
-  const dati = await KS.init(cfg, {onRemote: d => window.KAIROS_REMOTE ? window.KAIROS_REMOTE(d) : (window.KAIROS_PENDING = d), onState: say, step: kStep, onStale,
+  // 16 dicembre 2026: i campi cambiati su due dispositivi. Se l'app non è ancora pronta restano da parte, come i dati (KAIROS_PENDING)
+  const onUrto = u => { if (window.KAIROS_URTO) window.KAIROS_URTO(u); else window.KAIROS_URTI = [...(window.KAIROS_URTI || []), ...u]; };
+  const dati = await KS.init(cfg, {onRemote: d => window.KAIROS_REMOTE ? window.KAIROS_REMOTE(d) : (window.KAIROS_PENDING = d), onState: say, step: kStep, onStale, onUrto,
     onFlush: () => { if (window.KAIROS_FLUSH) window.KAIROS_FLUSH(); }});   // 13 dicembre 2026: l'app consegna lo stato di adesso prima di un'unione (store.js)
   // 7 dicembre 2026: Kairos Finance ha il suo file privato (finanza.json) e non fa aspettare l'apertura di Kairos
-  KSF.init(cfg, {onRemote: d => { KF.remote(d); if (window.KAIROS_FIN_CHANGED) window.KAIROS_FIN_CHANGED(); }, onStale}).then(d => { KF.load(d); if (window.KAIROS_FIN_READY) window.KAIROS_FIN_READY(); if (window.KAIROS_FIN_CHANGED) window.KAIROS_FIN_CHANGED(); }).catch(e => console.error(e));
+  KSF.init(cfg, {onRemote: d => { KF.remote(d); if (window.KAIROS_FIN_CHANGED) window.KAIROS_FIN_CHANGED(); }, onStale, onUrto}).then(d => { KF.load(d); if (window.KAIROS_FIN_READY) window.KAIROS_FIN_READY(); if (window.KAIROS_FIN_CHANGED) window.KAIROS_FIN_CHANGED(); }).catch(e => console.error(e));
   KG.init(cfg);
   window.KAIROS_DATI = dati;
   kStep("gcal"); window.KAIROS_GCAL = (await KS.get("gcal")) || {cals: [], eventi: []};
@@ -6334,8 +6470,10 @@ const baseIdx = d => { const n = Math.round((new Date(d.getFullYear(), d.getMont
 const pDay = s => { if (!s) return null; if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(s)) return fromKey(s);
   const [d, mon] = String(s).split(" "); const mi = MS3_IT.findIndex(x => (mon || "").toLowerCase().startsWith(x)); if (mi < 0 || !+d) return null;
   const y = TD.getFullYear(); return [y - 1, y, y + 1].map(yy => new Date(yy, mi, +d)).sort((p, q) => Math.abs(p - TD) - Math.abs(q - TD))[0]; };
-const showD = s => { if (!s) return s; const y = /^\d{4}-/.test(s);   // 13 dicembre 2026: una data lontana è scritta con l'anno, e lo mostra
-  if (!EN && !y) return esc(s); const d = pDay(s); if (!d) return esc(s); return EN ? `${MS3[d.getMonth()]} ${d.getDate()}${y ? `, ${d.getFullYear()}` : ""}` : `${d.getDate()} ${MS3_IT[d.getMonth()]} ${d.getFullYear()}`; };
+/* 16 dicembre 2026 (Francesco, dalla Bacheca) · una data di un anno diverso da quello in corso, anche passato, mostra l'anno; una di quest'anno no */
+const annoD = d => d.getFullYear() === TD.getFullYear() ? "" : `${EN ? "," : ""} ${d.getFullYear()}`;
+const showD = s => { if (!s) return s; const d = pDay(s); if (!d) return esc(s);
+  return `${EN ? `${MS3[d.getMonth()]} ${d.getDate()}` : `${d.getDate()} ${MS3_IT[d.getMonth()]}`}${annoD(d)}`; };
 /* la stagione: 12 settimane dal giorno scelto in Impostazioni («Inizia il») */
 const STG = KD.stagione || {nome: T("Stagione 1", "Season 1"), da: iso(TD.getDay() === 1 || TD.getDay() === 2 ? WEEK0 : addD(WEEK0, 7))};
 const SN = STG.durata || 12, S0 = fromIso(STG.da), S1 = addD(S0, SN * 7 - 1);
@@ -6671,7 +6809,7 @@ const state = { view:"mac",   // 3 dicembre 2026: si apre sul Mac; "App telefono
   face: params.get("face") || (window.KAIROS_APP === "cal" ? "cal" : window.KAIROS_APP === "fin" ? "fin" : "kai"),   /* 8 dicembre 2026: il sito di Finance (finance.francescogrisoni.com) si apre su Finance */
   screen: params.get("screen") || "piano", pv: params.get("pv") || "colonne",
   filter:"tutto", day:TODAY, tint: !params.has("notint"), oldc: params.has("oldc"), light: params.has("light") || temaLight(), colbar: !params.has("coldot"), gtab:"obiettivi", right:true, turns: (params.get("face") || window.KAIROS_APP) === "cal" ? 1 : 0,
-  calView: ["giorno","settimana","mese","anno"].includes(params.get("cv")) ? params.get("cv") : phoneMQ.matches ? "giorno" : "settimana", cbar: ["a","c"].includes(params.get("cbar")) ? params.get("cbar") : "a", projOpen:null, projMode: params.get("pm") || "page", projDay:false, pScroll:0, pScrollFor:null, tl:"v", tls:"a", msSel:null, addTo:null, confirm:null, newProj:null, gdetFor:null, gdetScroll:0, anchor:new Date(TD), sel:null, gsel:null, gopen:false, peekSide:"right", peekIn:false, showDone:false, more:{}, rview:"sera", rev:{}, sera:{}, toast:"" };
+  calView: ["giorno","settimana","mese","anno"].includes(params.get("cv")) ? params.get("cv") : phoneMQ.matches ? "giorno" : "settimana", cbar: ["a","c"].includes(params.get("cbar")) ? params.get("cbar") : "a", projOpen:null, projMode: params.get("pm") || "page", projDay:false, pScroll:0, pScrollFor:null, tl:"v", tls:"a", msSel:null, addTo:null, confirm:null, newProj:null, gdetFor:null, gdetScroll:0, anchor:new Date(TD), sel:null, gsel:null, gopen:false, peekSide:"right", peekIn:false, showDone:false, rview:"sera", rev:{}, sera:{}, toast:"" };
 const okArea = a => state.face === "cal" || state.filter === "tutto" || state.filter === a;
 
 /* ================= Logica ================= */
@@ -6860,7 +6998,7 @@ const AZI = { v: "orlo" };   // 3 dicembre 2026: dentro il riquadro, contro l'or
 const CPAL = { v: "bc" };   // "Blu e caldi" scelto il 1 dicembre 2026
 /* suggerimento della barra dei calendari ridotta: sta fuori dalla parte che scorre, così non viene tagliato */
 document.addEventListener("mouseover", e => {
-  const t = e.target.closest && e.target.closest(".csb.min .csbs [data-tip]"); let tip = document.getElementById("ktip");
+  const t = e.target.closest && e.target.closest(".csb.min .csbs [data-tip], .aago[data-tip]"); let tip = document.getElementById("ktip");
   if (!t) { if (tip) tip.hidden = true; return; }
   if (!tip) { tip = document.createElement("div"); tip.id = "ktip"; tip.className = "ktip"; document.body.appendChild(tip); }
   const r = t.getBoundingClientRect(); tip.textContent = t.dataset.tip; tip.hidden = false;
@@ -7000,11 +7138,15 @@ function render(rebuild){
     $("#lg").onclick = flip;
   }
   $("#lg").title = state.face === "cal" ? T("Gira: Obiettivi", "Flip: Goals") : T("Gira: Calendario", "Flip: Calendar");
+  // 16 dicembre 2026: in Goals un ridisegno sulla stessa pagina (una spunta, i dati di un altro dispositivo, Google) non riporta più in cima le colonne e gli elenchi
+  const _qui = state.face === "kai" ? [navKey(), state.projOpen, state.pv, state.dueArch, state.rview, phoneMQ.matches].join("|") : "", _sc = _qui && _qui === render.qui ? scrPrendi() : null; render.qui = _qui;
   if (state.face === "cal") renderCalFace(); else if (state.face === "fin") renderFinFace(); else renderKaiFace();
+  scrRimetti(_sc);
   renderDelAsk();
   if (state.toast) $("#face").insertAdjacentHTML("beforeend", `<div class="toast">${esc(state.toast)}</div>`);
   if (state.gLogin && KG.on) { $("#face").insertAdjacentHTML("beforeend", `<button class="glogin" id="glogin">${ICO("calchk", 16, 1.8)}${T("Collega Google Calendar", "Connect Google Calendar")}</button>`); $("#glogin").onclick = () => KG.login(); }
   if (!$("#ksync")) document.body.insertAdjacentHTML("beforeend", `<i id="ksync" data-s="${window.KAIROS_SYNC || ""}" title="${T("Sincronizzazione", "Sync")}"></i>`);
+  urtoScheda();
   drops();
   fxRun();
   navInd();
@@ -7198,19 +7340,20 @@ function bindCommon(){
   const tr = $("#tr"); if (tr) tr.onclick = () => { state.right = !state.right; render(); };
   $$("[data-dayx]").forEach(b => b.onclick = () => { if (state.screen === "piano") state.right = false; else state.projDay = false; render(); });
   $$(".board .pc.hov").forEach(c => { const h = c.querySelector("h3[data-go]"); if (!h) return; c.classList.add("go");
-    c.onclick = e => { if (e.target.closest(".act,button,input,select,textarea,a,label,.aadd,.add,[data-go],[data-more],[data-addto],[data-done]")) return; h.click(); }; });
+    c.onclick = e => { if (e.target.closest(".act,button,input,select,textarea,a,label,.aadd,.add,[data-go],[data-addto],[data-done]")) return; h.click(); }; });
   bindDrops(); bindBlocks();
   $$("[data-plus]").forEach(b => b.onclick = e => { e.stopPropagation(); const a = A(b.dataset.plus);
     const row = b.closest(".act"), volo = row && {id: a.id, rect: row.getBoundingClientRect(), copia: row.cloneNode(true)};
     const r = putFirstFree(a, state.day); if (r && volo) FX.volo = volo;   // 14 dicembre 2026: se quel giorno non ha più posto va nel primo giorno che ne ha, e l'avviso dice quale
     toast(!r ? noRoom() : r.n ? `${a.t} · ${putWhen(r.date, r.s)}` : `${a.t} · ${state.day===TODAY?T("oggi", "today"):EN?GIORNI[state.day]:GIORNI[state.day].toLowerCase()}${T(" alle ", " at ")}${hhmm(r.s)}`); });
-  $$("[data-more]").forEach(b => b.onclick = () => { state.more[b.dataset.more] = true; render(); });
-  $$("[data-addplan]").forEach(b => b.onclick = e => { e.stopPropagation(); state.addTo = "plan:" + b.dataset.addplan; state.more[b.dataset.addplan] = true; render(); $("#pat")?.focus(); });
+  $$("[data-addplan]").forEach(b => b.onclick = e => { e.stopPropagation(); state.addTo = "plan:" + b.dataset.addplan; render(); $("#pat")?.focus(); });
   const pat = $("#pat");
   if (pat) { pat.onclick = e => e.stopPropagation(); $("#pad").onclick = e => e.stopPropagation();
     pat.onkeydown = e => { if (e.key === "Escape") { e.stopPropagation(); state.addTo = null; render(); return; }
       if (e.key !== "Enter") return; const t = pat.value.trim(); if (!t) return;
       planAdd(state.addTo.slice(5), t, +$("#pad").value); render(); $("#pat")?.focus(); }; }
+  // pointerdown fermo: il campo non perde il fuoco (sul telefono la tastiera non scende e risale)
+  $$("[data-aago]").forEach(b => { b.onpointerdown = e => e.preventDefault(); b.onclick = e => { e.stopPropagation(); azDettagli($("#" + b.dataset.aago)); }; });
   $$("[data-alt]").forEach(b => b.onclick = e => { e.stopPropagation(); state.altFor = state.altFor === b.dataset.alt ? null : b.dataset.alt; render(); });
   $$("[data-altgo]").forEach(b => b.onclick = e => { e.stopPropagation(); const a = A(state.altFor), [d, s] = b.dataset.altgo.split(":").map(Number);
     const row = $(`.ripbar [data-a="${a.id}"]`); if (row) FX.volo = {id: a.id, rect: row.getBoundingClientRect(), copia: row.cloneNode(true)};
@@ -7544,7 +7687,7 @@ const yearMonths = y => Array.from({length:12}, (_,mo) => {
     }
     return `<button class="ym ${y===TD.getFullYear()&&mo===TD.getMonth()?"cur":""}" data-cm="${y}-${mo}"><b>${MESI[mo]}</b><div class="yg">${L7.split("").map(c => `<i>${c}</i>`).join("")}${cells}</div></button>`;
   }).join("");
-const YLEG = () => `<div class="yleg"><i></i>${esc(SEASON.nome)}: ${showD(SEASON.da)} → ${showD(SEASON.a)}${S1.getFullYear() !== TD.getFullYear() ? T(" ", ", ") + S1.getFullYear() : ""}<i class="fu"></i>${T("i giorni che arrivano", "upcoming days")}</div>`;
+const YLEG = () => `<div class="yleg"><i></i>${esc(SEASON.nome)}: ${showD(SEASON.da)} → ${showD(SEASON.a)}<i class="fu"></i>${T("i giorni che arrivano", "upcoming days")}</div>`;
 const yearBlock = (y, head) => `${head ? `<div class="yhd">${y}</div>` : ""}${yearMonths(y)}`;
 function calYear(){
   const y = state.anchor.getFullYear();
@@ -8123,6 +8266,7 @@ function renderEvEditor(){
   const seg = (k, opts) => `<span class="eseg">${opts.map(([v, l]) => `<button data-es="${k}:${v}" class="${dr[k] === v ? "on" : ""}">${l}</button>`).join("")}</span>`;
   const ini = n => n.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
   const fam = calFam(dr.cal), shown = (dr.emoji || "").trim(); dr.links = dr.links || []; if (dr._o == null) dr._o = evDsig(dr);
+  if (dr.ref != null && !dr.o0 && gevents[dr.ref]) dr.o0 = evSnap(gevents[dr.ref]);   // 18 dicembre 2026: da dove sei partito (evAggiorna)
   const goalsOpt = goals.filter(g => g.stato !== "abbandonato").map(g => [`g:${g.id}`, g.breve || g.titolo]), projOpt = milestones.filter(m => m.da).map(m => [`m:${m.id}`, m.breve || m.titolo]);
   /* 5 dicembre 2026, come Notion Calendar: prima gli orari, poi il giorno (anche più giorni: inizio → fine), sotto "Tutto il giorno" e la ripetizione.
      Pochi selettori: valori scritti che si cliccano; quello che non ha un valore è più opaco */
@@ -8280,6 +8424,7 @@ function renderEvEditor(){
   grow(); requestAnimationFrame(grow); if (document.fonts) document.fonts.ready.then(() => t.isConnected && grow());
   t.oninput = () => { if (/\n/.test(t.value)) t.value = t.value.replace(/\n+/g, " "); grow(); dr.t = t.value; ghostN(); };
   const save = (notify = "all") => { K.suono.premi();   // 7 dicembre 2026: Salva (e Avvisa, Non avvisare) si sente
+    evAggiorna(true);   // 18 dicembre 2026: quello che è cambiato altrove mentre la scheda era aperta resta, nei campi che non hai toccato
     const x = {acc: calFam(dr.cal), t: dr.t.trim() || "Senza titolo", d: dr.d, s: dr.s, dur: dr.dur, cal: dr.cal, emoji: dr.emoji, allDay: dr.allDay, days: nD, rep: dr.rep, link: dr.link,
       guests: dr.guests, perm: dr.perm, meet: dr.meet, loc: dr.loc, desc: dr.desc, notif: dr.notif, busy: dr.busy, vis: dr.vis, links: dr.links, notify};
     if (SER && dr.nrep) x.nrep = dr.nrep;
@@ -8293,7 +8438,8 @@ function renderEvEditor(){
     if (sc !== "uno") {
       /* tutta la serie, o da qui in poi: su Google cambia l'evento principale (gsync, GSER); qui le altre volte cambiano subito */
       const o = gevents[dr.ref], old = {d: o.d, s: o.s, dur: o.dur, allDay: !!o.allDay, days: o.days || 1}, dd = x.d - old.d;
-      GSER.push({op: sc, calId: o.calId || calIdOf(o.cal), series: o.series, ost: ostOf(o), old, x: JSON.parse(JSON.stringify({...x, notify: undefined})), notify, hangout: o.hangout || ""});
+      const base = gBaseOf(o.id);   // 18 dicembre 2026: com'era questa volta su Google, per mandare solo quello che hai cambiato (serOp)
+      GSER.push({op: sc, calId: o.calId || calIdOf(o.cal), series: o.series, id: o.id, ost: ostOf(o), old, x: JSON.parse(JSON.stringify({...x, notify: undefined})), notify, hangout: o.hangout || "", ...(base ? {base: JSON.parse(JSON.stringify(base))} : {})});
       const same = ({t, emoji, cal, acc, guests, perm, meet, loc, desc, notif, busy, vis, links}) => JSON.parse(JSON.stringify({t, emoji, cal, acc, guests, perm, meet, loc, desc, notif, busy, vis, links}));
       if (x.nrep) gevents = gevents.filter(e => e === o || e.series !== o.series || (sc === "seguenti" && e.d < old.d));
       else gevents.forEach(e => { if (e === o || e.series !== o.series || (sc === "seguenti" && e.d < old.d)) return;
@@ -8311,7 +8457,7 @@ function renderEvEditor(){
   };
   /* 7 dicembre 2026: da invitato Salva tiene il titolo solo per te (per tutta la serie; vuoto torna quello di Google), e manda a Google
      solo la tua risposta e occupato/libero (gsync). Niente domande su serie o avvisi: non cambi niente per gli altri */
-  const saveGuest = () => { K.suono.premi(); const o = gevents[dr.ref]; if (!o) { state.evDraft = null; render(); return; }
+  const saveGuest = () => { K.suono.premi(); evAggiorna(true); const o = gevents[dr.ref]; if (!o) { state.evDraft = null; render(); return; }
     const k = titKey(o), nt = dr.t.trim(), ne = dr.emoji || "";
     if (!nt || (nt === o.gt && ne === (o.gemoji || ""))) TIT.delete(k); else TIT.set(k, {id: k, t: nt, emoji: ne});
     gevents = gevents.map(e => e.guest && titKey(e) === k ? withTit(e) : e);
@@ -8452,7 +8598,7 @@ function renderEvEditor(){
       if (!x) { state.evDraft = null; render(); return; }
       let msg;   // 7 dicembre 2026: prima si chiude la scheda, poi l'avviso (che ridisegna); prima l'avviso ridisegnava con la finestra Elimina ancora aperta e andava premuto due volte
       if (sc === "tutti") { GDEL.push([x.calId || calIdOf(x.cal), x.series, x.t]); gevents = gevents.filter(e => e.series !== x.series); msg = T("Serie eliminata", "Series deleted"); }
-      else if (sc === "seguenti") { GSER.push({op: "tronca", calId: x.calId || calIdOf(x.cal), series: x.series, ost: ostOf(x), notify: "all"});
+      else if (sc === "seguenti") { GSER.push({op: "tronca", calId: x.calId || calIdOf(x.cal), series: x.series, id: x.id, ost: ostOf(x), notify: "all"});
         const from = x.d, gone = e => e.series === x.series && (e.d != null ? e.d : dOff(fromIso(e.date))) >= from;
         gevents = gevents.filter(e => !gone(e)); for (let i = GEV.length - 1; i >= 0; i--) if (gone(GEV[i])) GEV.splice(i, 1); msg = T("Eliminati questo e i successivi", "This and following events deleted"); }
       else { if (x.id) GDEL.push([x.calId || calIdOf(x.cal), x.id, x.t]); gevents.splice(dr.ref, 1); msg = RRULE(dr.rep, day) && x.id && !SER ? T("Serie eliminata", "Series deleted") : T("Evento eliminato", "Event deleted"); }
@@ -8542,17 +8688,30 @@ addEventListener("resize", () => { if ($("#day.gside")) placePeek(); });
 const dayBtn = () => `<button class="ibtn desk ${state.right?"on":""}" id="tr" title="${T("La giornata", "Your day")}">${PANEL(false, state.right)}</button>`;
 const altBtn = a => a.stato === "da_ripianificare" ? `<button class="plus alt" data-alt="${a.id}">${T("altro momento", "another time")}</button>` : "";
 const actRow = a => `<div class="act" draggable="true" data-a="${a.id}" title="${esc(mdRiga(a.nota))}"><span class="ring ${ringCls(a)}" data-done="${a.id}" role="checkbox" aria-checked="false" aria-label="${T("Segna come fatta", "Mark as done")}"></span><span class="t">${esc(a.t)}${a.stato==="in_attesa"?`<small>${T("in attesa", "waiting")}</small>`:""}</span><span class="d">${dur(a.dur)}</span><button class="plus" data-plus="${a.id}">${I.calIn}${state.day===TODAY?T("oggi", "today"):EN ? DAYS[state.day][0] : DAYS[state.day][0].toLowerCase()}</button></div>`;
-const actList = (key, open, max=3) => { const ex = state.more[key], shown = ex ? open : open.slice(0,max);
-  return `${shown.map(actRow).join("")}${open.length>max&&!ex?`<button class="more" data-more="${key}">${T(`altre ${open.length-max}`, `${open.length-max} more`)}</button>`:""}${state.addTo === "plan:" + key
-    ? `<div class="aadd"><span class="ring"></span><input class="fi" id="pat" placeholder="${T("Nuova azione", "New action")}" autocomplete="off"><select class="fi dur" id="pad">${DURS.map(([v, l]) => `<option value="${v}" ${v===60?"selected":""}>${l}</option>`).join("")}</select></div><div class="hint3">${T("Invio per aggiungerla · Esc per chiudere", "Enter to add it · Esc to close")}</div>`
+/* 16 dicembre 2026 (Francesco, dalla Bacheca: «tutte le azioni devono vedersi subito»): via il pulsante «altre 5». Prima se ne vedevano 3 o 4.
+   Sul Mac una colonna lunga scorre sotto il suo titolo; sul telefono il titolo resta in cima finché scorri le sue azioni (titoli) */
+/* 16 dicembre 2026 (Francesco, dalla Bacheca) · il campo di «Nuova azione» nelle colonne e nei riquadri: Invio aggiunge subito, la freccia in fondo
+   al campo apre la creazione completa col nome già scritto e l'obiettivo, il traguardo o la fase già scelti (azDettagli) */
+const aaIn = id => `<span class="aain"><input class="fi" id="${id}" placeholder="${T("Nuova azione", "New action")}" autocomplete="off"><button type="button" class="aago" data-aago="${id}" data-tip="${T("Apri i dettagli", "Open details")}" aria-label="${T("Apri i dettagli", "Open details")}">${ICO("ar", 15, 2)}</button></span>`;
+const aaDur = id => `<select class="fi dur" id="${id}" aria-label="${T("Durata", "Duration")}">${DURS.map(([v, l]) => `<option value="${v}" ${v===60?"selected":""}>${l}</option>`).join("")}</select>`;
+/* dove nasce un'azione scritta nella colonna «key»: obiettivo (va nel traguardo in corso, se c'è), progetto o «il resto» */
+const planLink = key => { if (key.startsWith("off")) return "off:" + (key.slice(4) || (state.filter === "L" || state.filter === "P" ? state.filter : "P"));
+  if (!G(key)) return key; const cur = milestones.find(m => m.goal === key && !["raggiunto","abbandonato"].includes(m.stato) && !m.futuro); return cur ? cur.id : "g:" + key; };
+function azDettagli(inp){
+  const piano = inp.id === "pat", sel = $(piano ? "#pad" : "#aad"), to = state.addTo || "", t = inp.value.trim(), d = +(sel && sel.value) || 60;
+  const [mid, fid] = piano ? [] : to.split(":"), rip = !piano && state.repDraftNew && state.repDraftNew.unit ? {...state.repDraftNew} : null;
+  const link = piano ? planLink(to.slice(5)) : mid;
+  const tip = $("#ktip"); if (tip) tip.hidden = true;
+  state.addTo = null; state.repFor = null; openQuick("azione");
+  Object.assign(state.qadd, {t, link, dur: d, rip0: rip, fase: fid && fid !== "_all" ? [mid, fid] : null}); render();
+}
+const actList = (key, open) => { return `${open.map(actRow).join("")}${state.addTo === "plan:" + key
+    ? `<div class="aadd"><span class="ring"></span>${aaIn("pat")}${aaDur("pad")}</div><div class="hint3">${T("Invio per aggiungerla · Esc per chiudere", "Enter to add it · Esc to close")}</div>`
     : `<button class="add" data-addplan="${key}"><span class="ring"></span>${T("Nuova azione", "New action")}</button>`}`; };
 /* 4 dicembre 2026: «Nuova azione» nel Piano scrive nella colonna in cui sta (obiettivo, progetto o senza obiettivo) */
 function planAdd(key, t, dur){
   const a = {id: "a" + (++uid), t, dur, stato: "da_fare"};
-  if (key.startsWith("off")) a.area = key.slice(4) || (state.filter === "L" || state.filter === "P" ? state.filter : "P");
-  else if (G(key)) { const cur = milestones.find(m => m.goal === key && !["raggiunto","abbandonato"].includes(m.stato) && !m.futuro);
-    if (cur) a.ms = cur.id; else a.goal = key; }
-  else a.ms = key;
+  const l = planLink(key); if (l.startsWith("off:")) a.area = l.slice(4); else if (l.startsWith("g:")) a.goal = l.slice(2); else a.ms = l;
   actions.push(a); return a;
 }
 
@@ -8568,7 +8727,7 @@ function planProp(gr){
   return sl ? {a, sl, c} : null;
 }
 const planPropRow = (gr, p) => `<div class="act pprop" draggable="true" data-a="${p.a.id}"><span class="ring ${ringCls(p.a)}" data-done="${p.a.id}" role="checkbox" aria-checked="false" aria-label="${T("Segna come fatta", "Mark as done")}"></span><span class="t">${p.c.length > 1 ? `<button class="ppick" data-ppick="${gr.key}" aria-label="${T("Un'altra azione", "Another action")}: ${esc(p.a.t)}">${esc(p.a.t)}${PGIU}</button>` : esc(p.a.t)}<span class="pwhen"><span class="pchip"><button data-pgo="${p.a.id}" data-at="${p.sl.d}:${p.sl.s}">${I.calIn}${whenTxt(p.sl.d, p.sl.s)}</button><button data-pmore="${p.a.id}" aria-label="${T("Altri momenti", "Other times")}">${PGIU}</button></span>${p.a.due ? `<span>${dueTxt(p.a, p.sl.d)}</span>` : ""}</span></span><span class="d">${dur(p.a.dur)}</span></div>`;
-const planBody = gr => { const p = planProp(gr); return p ? planPropRow(gr, p) + actList(gr.key, gr.open.filter(a => a !== p.a), 3) : actList(gr.key, gr.open, 4); };
+const planBody = gr => { const p = planProp(gr); return p ? planPropRow(gr, p) + actList(gr.key, gr.open.filter(a => a !== p.a)) : actList(gr.key, gr.open); };
 function bindPlanProp(){
   $$("#main [data-pgo]").forEach(b => b.onclick = e => { e.stopPropagation(); const a = A(b.dataset.pgo), [d, s] = b.dataset.at.split(":").map(Number);
     const row = b.closest(".act"); if (row) FX.volo = {id: a.id, rect: row.getBoundingClientRect(), copia: row.cloneNode(true)};
@@ -8608,6 +8767,9 @@ function planGroups(){
   });
   return ["L", "P"].flatMap(ar => [...out.filter(g => g.area === ar), ...res.filter(g => g.area === ar)]);
 }
+/* il titolo dell'obiettivo fermo in cima mentre scorri le sue azioni (telefono, ed elenco sul Mac). .su: è fermo, e prende un fondo pieno
+   perché le azioni ci passano sotto; al suo posto resta trasparente, com'era */
+const titoli = () => { const sc = $("#pscroll"); if (!sc) return; const y = sc.getBoundingClientRect().top; $$("#pscroll .goal").forEach(g => { const r = g.getBoundingClientRect(); g.classList.toggle("su", r.top < y - 1 && r.bottom > y); }); };
 function renderPlan(){
   state.propSel = state.propSel || {};
   const [tg, tr] = weekSplit();
@@ -8618,22 +8780,22 @@ function renderPlan(){
     ${gr.warn && !gr.off ? `<button class="pwarn" data-pw aria-label="${T("Nessun blocco questa settimana", "No blocks this week")}" data-tip="${T("Nessun blocco questa settimana", "No blocks this week")}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18.2A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></button>` : ""}<div class="pcm">${gr.meta}</div>${gr.off?"":segs(gr.n, gr.f, -1, gr.sc).replace(/^<span class="(seg|bar)/, `<span data-k="${gr.key}" class="pbar $1`)}`;   /* 3 dicembre 2026: segmenti come negli Obiettivi */
   const body = (state.pv === "elenco" || ph)
     ? `<div class="scroll" id="pscroll"><div class="plist"><button class="pseason" id="pseason"><b>${esc(SEASON.nome)}</b><span class="w">${Array.from({length:SN},(_,i)=>`<i class="${i<SEASON.settimana-1?"f":i===SEASON.settimana-1?"c":""}"></i>`).join("")}</span><em>${SEASON.settimana}/${SN} · ${T("obiettivi", "goals")} ›</em></button>${(false ? ["L","P","off"] : ["all"]).map(k => { const gs = k === "all" ? groups : k === "off" ? groups.filter(g => g.off) : groups.filter(g => !g.off && g.area === k); if (!gs.length) return "";
-      return `${k === "L" || k === "P" ? `<div class="pban"><div class="ph" style="${fotoBg(k)}"></div><b>${AREA[k]}</b></div>` : ""}${gs.map((gr, i) => `${ph && state.filter !== "L" && state.filter !== "P" && (i === 0 || gs[i - 1].area !== gr.area) ? `<div class="pgh"><i data-ar="${gr.area}"></i>${AREA[gr.area]}</div>` : ""}<section class="goal hov ${gr.off?"off":""}" data-ar="${gr.area}"><div class="pch">${head(gr)}</div><div class="acts">${actList(gr.key, gr.open, 3)}</div></section>`).join("")}`; }).join("")}</div></div>`
+      return `${k === "L" || k === "P" ? `<div class="pban"><div class="ph" style="${fotoBg(k)}"></div><b>${AREA[k]}</b></div>` : ""}${gs.map((gr, i) => `${ph && state.filter !== "L" && state.filter !== "P" && (i === 0 || gs[i - 1].area !== gr.area) ? `<div class="pgh"><i data-ar="${gr.area}"></i>${AREA[gr.area]}</div>` : ""}<section class="goal hov ${gr.off?"off":""}" data-ar="${gr.area}"><div class="pch">${head(gr)}</div><div class="acts">${actList(gr.key, gr.open)}</div></section>`).join("")}`; }).join("")}</div></div>`
     : false   // Piano con le foto: messo da parte il 1 dicembre 2026, da ripensare
     ? `<div class="board pfoto">${["L","P"].map(ar => { const gs = groups.filter(g => !g.off && g.area === ar); if (!gs.length) return "";
-        return `<div class="pgrp"><div class="ph" style="${fotoBg(ar, "linear-gradient(180deg,rgba(14,14,18,.10),rgba(14,14,18,.35) 40%,rgba(14,14,18,.80))")}"></div><div class="pgl"><b>${AREA[ar]}</b><span class="cn">${gs.length}</span></div><div class="pgc">${gs.map(gr => `<section class="pc hov"><div class="pch">${head(gr)}</div><div class="pcb">${actList(gr.key, gr.open, 4)}</div></section>`).join("")}</div></div>`; }).join("")}
-        ${groups.filter(g => g.off).map(gr => `<div class="pgrp off"><div class="pgc"><section class="pc hov off"><div class="pch">${head(gr)}</div><div class="pcb">${actList(gr.key, gr.open, 4)}</div></section></div></div>`).join("")}</div>`
-    : `<div class="board nocol">${groups.map(gr => `<section class="pc hov ${gr.off?"off":""}" data-ar="${gr.area}"><div class="pch">${head(gr)}</div><div class="pcb">${planBody(gr)}</div>${gr.off ? "" : `<div class="pcico" title="${AREA[gr.area]}">${AICON(gr.area, 220)}</div>`}</section>`).join("")}</div>`;
+        return `<div class="pgrp"><div class="ph" style="${fotoBg(ar, "linear-gradient(180deg,rgba(14,14,18,.10),rgba(14,14,18,.35) 40%,rgba(14,14,18,.80))")}"></div><div class="pgl"><b>${AREA[ar]}</b><span class="cn">${gs.length}</span></div><div class="pgc">${gs.map(gr => `<section class="pc hov"><div class="pch">${head(gr)}</div><div class="pcb">${actList(gr.key, gr.open)}</div></section>`).join("")}</div></div>`; }).join("")}
+        ${groups.filter(g => g.off).map(gr => `<div class="pgrp off"><div class="pgc"><section class="pc hov off"><div class="pch">${head(gr)}</div><div class="pcb">${actList(gr.key, gr.open)}</div></section></div></div>`).join("")}</div>`
+    : `<div class="board nocol">${groups.map(gr => `<section class="pc hov ${gr.off?"off":""}" data-ar="${gr.area}"><div class="pch">${head(gr)}</div><div class="pcb" data-col="${gr.key}">${planBody(gr)}</div>${gr.off ? "" : `<div class="pcico" title="${AREA[gr.area]}">${AICON(gr.area, 220)}</div>`}</section>`).join("")}</div>`;
   $("#main").innerHTML = `
-    <header class="top"><h1>${T("Questa settimana", "This week")}</h1>${hmeta(EN ? `${MS3[WEEK0.getMonth()]} ${DAYS[0][1]} – ${WEEK0.getMonth() !== addD(WEEK0, 6).getMonth() ? MS3[addD(WEEK0, 6).getMonth()] + " " : ""}${DAYS[6][1]}` : `${DAYS[0][1]}${WEEK0.getMonth() !== addD(WEEK0, 6).getMonth() ? " " + MS3[WEEK0.getMonth()] : ""} – ${DAYS[6][1]} ${MS3[addD(WEEK0, 6).getMonth()]}`, SEASON.settimana ? T(`Settimana ${SEASON.settimana} di ${SN}`, `Week ${SEASON.settimana} of ${SN}`) : T(`${esc(SEASON.nome)} dal ${SEASON.da}`, `${esc(SEASON.nome)} from ${showD(SEASON.da)}`))}<span class="sp"></span>
+    <header class="top"><h1>${T("Questa settimana", "This week")}</h1>${hmeta(EN ? `${MS3[WEEK0.getMonth()]} ${DAYS[0][1]} – ${WEEK0.getMonth() !== addD(WEEK0, 6).getMonth() ? MS3[addD(WEEK0, 6).getMonth()] + " " : ""}${DAYS[6][1]}${annoD(addD(WEEK0, 6))}` : `${DAYS[0][1]}${WEEK0.getMonth() !== addD(WEEK0, 6).getMonth() ? " " + MS3[WEEK0.getMonth()] : ""} – ${DAYS[6][1]} ${MS3[addD(WEEK0, 6).getMonth()]}${annoD(addD(WEEK0, 6))}`, SEASON.settimana ? T(`Settimana ${SEASON.settimana} di ${SN}`, `Week ${SEASON.settimana} of ${SN}`) : T(`${esc(SEASON.nome)} dal ${showD(SEASON.da)}`, `${esc(SEASON.nome)} from ${showD(SEASON.da)}`))}<span class="sp"></span>
       <span class="hrs desk"><b>${ore(tg/60)} h</b> ${T("obiettivi", "goals")} · <b>${ore(tr/60)} h</b> ${T("altro", "other")}</span>${phoneMQ.matches ? ordBtn("piano") : ""}${pills()}${state.right ? "" : dayBtn()}</header>
     ${rip.length && phoneMQ.matches ? `<button class="ripban" data-s="ripianifica"><span class="ri">${I.calIn}</span><b>${T("Da ripianificare", "To reschedule")}</b><i class="n">${rip.length}</i><span class="sp"></span>${ICO("chev", 16, 2)}</button>` : rip.length ? `<div class="ripbar"><b>${T("Da ripianificare", "To reschedule")}</b>${rip.map(a => actRow(a).replace('</span><span class="d">', `${a.rip && a.rip.unit ? `<small class="once">↻ ${T("solo questa volta", "just this once")}</small>` : ""}</span><span class="d">`).replace(/<\/div>$/, altBtn(a) + "</div>")).join("")}</div>` : ""}
     ${state.altFor && A(state.altFor) && A(state.altFor).stato === "da_ripianificare" ? `<div class="altpop"><span>${esc(A(state.altFor).t)}${T(", quando?", ", when?")}</span>${slotsFor(A(state.altFor)).map(x => `<button data-altgo="${x.d}:${x.s}">${whenTxt(x.d, x.s)}${x.band ? `<small>${x.band.n}</small>` : ""}</button>`).join("")}<button data-altx style="background:transparent;color:var(--faint)">${T("Annulla", "Cancel")}</button></div>` : ""}
     ${body}`;
-  bindPlanProp();
+  bindPlanProp(); { const sc = $("#pscroll"); if (sc) { sc.onscroll = titoli; titoli(); } }
   if (ph) {   // la stagione sta sopra il bordo: compare solo tirando giù dalla cima
     const sc = $("#pscroll"), ps = $("#pseason");
-    if (sc && ps) { sc.scrollTop = state.planScroll ?? (ps.offsetHeight + 10); sc.onscroll = () => { state.planScroll = sc.scrollTop; };
+    if (sc && ps) { sc.scrollTop = state.planScroll ?? (ps.offsetHeight + 10); titoli(); sc.onscroll = () => { state.planScroll = sc.scrollTop; titoli(); };
       ps.onclick = () => { state.screen = "obiettivi"; state.gtab = "obiettivi"; state.planScroll = null; render(); }; }
   }
 }
@@ -8656,14 +8818,14 @@ const stPill = k => k === "in_linea" ? "" : `<span class="pill ${k}">${k==="ragg
    con scelte rapide già pronte. Su Google Calendar diventa una serie (RRULE). */
 const GIORNI_L = ["il lunedì","il martedì","il mercoledì","il giovedì","il venerdì","il sabato","la domenica"];
 const UNITS = EN ? [["giorno","Days","days","day"],["settimana","Weeks","weeks","week"],["mese","Months","months","month"],["anno","Years","years","year"]] : [["giorno","Giorni","giorni","giorno"],["settimana","Settimane","settimane","settimana"],["mese","Mesi","mesi","mese"],["anno","Anni","anni","anno"]];
-const FINO = [["stagione",T(`Fine stagione · ${SEASON.a}`, `End of season · ${showD(SEASON.a)}`)],["traguardo",T("Fine traguardo", "End of milestone")],["sempre",T("Sempre", "Forever")],["data",T("Una data…", "A date…")]];
+const FINO = [["stagione",T(`Fine stagione · ${showD(SEASON.a)}`, `End of season · ${showD(SEASON.a)}`)],["traguardo",T("Fine traguardo", "End of milestone")],["sempre",T("Sempre", "Forever")],["data",T("Una data…", "A date…")]];
 const repNew = d => ({unit:null, n:1, days:[d ?? TODAY], fino:"stagione"});
 function repText(r, s){
   if (!r || !r.unit) return T("Non si ripete", "Doesn't repeat");
   const u = UNITS.find(x => x[0] === r.unit), ogni = r.n === 1 ? (r.unit === "settimana" ? T("Ogni settimana", "Every week") : r.unit === "giorno" ? T("Ogni giorno", "Every day") : `${T("Ogni", "Every")} ${u[3]}`) : `${T("Ogni", "Every")} ${r.n} ${u[2]}`;
   const quando = r.unit === "settimana" && r.days.length ? (EN ? `, on ${r.days.map(d => GIORNI[d]).join(", ").replace(/, ([^,]*)$/, " and $1")}` : `, ${r.days.map(d => GIORNI_L[d]).join(" e ")}`) : "";
   const ora = s != null ? `${T(" alle ", " at ")}${hhmm(s)}` : "";
-  const fino = r.fino === "stagione" ? T(`, fino al ${SEASON.a}`, `, until ${showD(SEASON.a)}`) : r.fino === "traguardo" ? T(", fino alla fine del traguardo", ", until the end of the milestone") : r.fino === "data" ? T(", fino a una data", ", until a date") : T(", senza fine", ", with no end date");
+  const fino = r.fino === "stagione" ? T(`, fino al ${showD(SEASON.a)}`, `, until ${showD(SEASON.a)}`) : r.fino === "traguardo" ? T(", fino alla fine del traguardo", ", until the end of the milestone") : r.fino === "data" ? T(", fino a una data", ", until a date") : T(", senza fine", ", with no end date");
   return ogni + quando + ora + fino;
 }
 const repShort = r => !r || !r.unit ? T("Mai", "Never") : r.n === 1 ? (r.unit === "settimana" && r.days.length === 1 ? `${T("ogni", "every")} ${EN ? GG[r.days[0]] : GG[r.days[0]].toLowerCase()}` : `${T("ogni", "every")} ${UNITS.find(x=>x[0]===r.unit)[3]}`) : `${T("ogni", "every")} ${r.n} ${UNITS.find(x=>x[0]===r.unit)[2]}`;
@@ -8859,7 +9021,7 @@ function consegne(list){
     const st = m.stato === "da_correggere" ? "w" : m.stato === "fuori_strada" ? "r" : "";
     return `<div class="rr" data-g="${m.id}" data-ar="${m.area}"><span class="rn">${esc(m.breve || m.titolo)}</span><span class="rt">${sq ? "" : `<span class="rstart" style="left:${l}%"></span>`}<span class="rb ${sq ? "cl" : ""}" style="left:${l}%;width:${r - l}%">${clipped ? `<span class="rbl">${T(`dal ${showD(m.da)}`, `from ${showD(m.da)}`)}</span>` : ""}<span class="done" style="width:${Math.max(0, Math.min(100, (x(TD) - l) / Math.max(1, r - l) * 100))}%"></span></span><span class="rd ${st}" style="left:${r}%"></span><span class="rdl" style="left:${r}%">${showD(m.a)}</span></span></div>`;
   }).join("");
-  return `<div class="cons2w"><div class="cons2" style="--rows:${list.length}"><div class="ch"><span class="rn">${T("Consegne", "Due dates")}</span><span class="rt">${head}</span></div>${rows}<span class="tnow" style="left:calc(var(--nw) + (100% - var(--nw) - 56px) * ${x(TD) / 100})"></span></div></div>`;
+  return `<div class="cons2w"><div class="cons2" style="--rows:${list.length}${list.some(m => pD(m.a) && annoD(pD(m.a))) ? ";--fine:84px" : ""}"><div class="ch"><span class="rn">${T("Consegne", "Due dates")}</span><span class="rt">${head}</span></div>${rows}<span class="tnow" style="left:calc(var(--nw) + (100% - var(--nw) - var(--fine,56px)) * ${x(TD) / 100})"></span></div></div>`;
 }
 function renderGoals(){
   state.propSel = state.propSel || {};
@@ -8895,7 +9057,7 @@ function renderGoals(){
       <span class="sp"></span>${pills()}</header>
     <div class="scroll"><div class="gwrap">
       ${tab === "obiettivi" ? `
-      <div class="season"><b>${esc(SEASON.nome)}</b><span>${showD(SEASON.da)} → ${showD(SEASON.a)}</span><span class="weeks">${Array.from({length:SN},(_,i)=>`<span class="${i<SEASON.settimana-1?"past":i===SEASON.settimana-1?"cur":""}"></span>`).join("")}</span><span>${SEASON.settimana ? (SN - SEASON.settimana === 1 ? T("manca 1 settimana", "1 week left") : T(`mancano ${SN - SEASON.settimana} settimane`, `${SN - SEASON.settimana} weeks left`)) : TD < S0 ? T(`comincia il ${SEASON.da}`, `starts ${showD(SEASON.da)}`) : T("finita", "ended")}</span></div>
+      <div class="season"><b>${esc(SEASON.nome)}</b><span>${showD(SEASON.da)} → ${showD(SEASON.a)}</span><span class="weeks">${Array.from({length:SN},(_,i)=>`<span class="${i<SEASON.settimana-1?"past":i===SEASON.settimana-1?"cur":""}"></span>`).join("")}</span><span>${SEASON.settimana ? (SN - SEASON.settimana === 1 ? T("manca 1 settimana", "1 week left") : T(`mancano ${SN - SEASON.settimana} settimane`, `${SN - SEASON.settimana} weeks left`)) : TD < S0 ? T(`comincia il ${showD(SEASON.da)}`, `starts ${showD(SEASON.da)}`) : T("finita", "ended")}</span></div>
       ${["L","P"].filter(okArea).map(ar => { const gs = active.filter(g => g.area === ar); return gs.length ? rowWrap(ar, gs.length, gs.length === 1 ? T("obiettivo", "goal") : T("obiettivi", "goals"), gs.map(card).join("")) : ""; }).join("")}
       ${ab.length ? `<div class="gh2">${T("Lasciati andare", "Let go")}</div><div class="gcards">${ab.map(card).join("")}</div>` : ""}`
       : (projBody ? consegne(sola) + projBody : `<p class="why" style="margin-top:12px">${T("Nessun progetto in quest'area.", "No projects in this area.")}</p>`)}
@@ -8958,8 +9120,8 @@ function renderNewGoal(){
   $("#day").innerHTML = `<div class="shd"><button class="ibtn" id="gx" title="${T("Chiudi", "Close")}">${I.x}</button></div>
   <div class="gdet nf">
     <button class="back" id="bk">‹ ${T("Annulla", "Cancel")}</button>
-    <div class="gk">${T(`Nuovo obiettivo · ${esc(SEASON.nome)}, fino al ${SEASON.a}`, `New goal · ${esc(SEASON.nome)}, until ${showD(SEASON.a)}`)}</div>
-    <input class="tin" id="nt" placeholder="${T(`Cosa vuoi ottenere entro il ${SEASON.a}?`, `What do you want to achieve by ${showD(SEASON.a)}?`)}" value="${esc(n.titolo)}" autocomplete="off">
+    <div class="gk">${T(`Nuovo obiettivo · ${esc(SEASON.nome)}, fino al ${showD(SEASON.a)}`, `New goal · ${esc(SEASON.nome)}, until ${showD(SEASON.a)}`)}</div>
+    <input class="tin" id="nt" placeholder="${T(`Cosa vuoi ottenere entro il ${showD(SEASON.a)}?`, `What do you want to achieve by ${showD(SEASON.a)}?`)}" value="${esc(n.titolo)}" autocomplete="off">
     <p class="hint2">${T(`Un risultato, non un'attività: "Pubblicare 10 video", non "Fare video".`, `An outcome, not an activity: "Publish 10 videos", not "Make videos".`)}</p>
     <div class="row"><span class="lab">${T("Area", "Area")}</span>${seg("area", [["L", `${adot("L")}${AREA.L}`], ["P", `${adot("P")}${AREA.P}`]])}</div>
     <div class="row"><span class="lab">${T("Come lo misuri", "How you measure it")}</span>${seg("mis", [["traguardi", T("Con i traguardi", "With milestones")], ["numero", T("Con un numero", "With a number")]])}</div>
@@ -9114,7 +9276,7 @@ function msActs(m){
     return `<div class="act" ${OPEN.includes(a.stato)||a.stato==="da_ripianificare"?'draggable="true"':""} data-a="${a.id}"><span class="ring ${ringCls(a)}"></span><span class="t" ${a.stato==="fatta"?'style="color:var(--faint);text-decoration:line-through"':""}>${esc(a.t)}</span><span class="d" ${col?`style="color:${col}"`:""}>${meta}</span></div>`; };
   const adding = state.addTo === m.id;
   return `<div class="acts">${as.map(row).join("")}${adding
-    ? `<div class="aadd"><span class="ring"></span><input class="fi" id="aat" placeholder="${T("Nuova azione", "New action")}" autocomplete="off"><select class="fi dur" id="aad">${DURS.map(([v, l]) => `<option value="${v}" ${v===60?"selected":""}>${l}</option>`).join("")}</select><button class="repb ${state.repDraftNew && state.repDraftNew.unit ? "on" : ""}" data-repnew>↻ ${repShort(state.repDraftNew)}</button><button class="btn main" id="aaok">${T("Aggiungi", "Add")}</button></div>${state.repFor === "new" ? repPop(state.repDraftNew = state.repDraftNew || repNew(), null) : ""}<div class="hint3">${T("Invio per aggiungerla e scriverne un'altra · Esc per chiudere · la trovi subito anche nel Piano", "Enter to add it and write another · Esc to close · it shows up in the Plan right away")}</div>`
+    ? `<div class="aadd"><span class="ring"></span>${aaIn("aat")}${aaDur("aad")}<button class="repb ${state.repDraftNew && state.repDraftNew.unit ? "on" : ""}" data-repnew>↻ ${repShort(state.repDraftNew)}</button><button class="btn main" id="aaok">${T("Aggiungi", "Add")}</button></div>${state.repFor === "new" ? repPop(state.repDraftNew = state.repDraftNew || repNew(), null) : ""}<div class="hint3">${T("Invio per aggiungerla e scriverne un'altra · Esc per chiudere · la trovi subito anche nel Piano", "Enter to add it and write another · Esc to close · it shows up in the Plan right away")}</div>`
     : `<button class="add" style="opacity:1" data-addto="${m.id}"><span class="ring"></span>${T("Nuova azione", "New action")}</button>`}</div>`;
 }
 const isProj = id => { const m = M(id); return !!(m && !m.goal); };
@@ -9148,7 +9310,7 @@ function projDash(m, page){
     const cls = f.stato === "raggiunto" ? "raggiunto" : f.id === curF ? "cur" : "";
     return `<section class="fcol ${cls}"><h4>${f.stato === "raggiunto" ? "✓ " : ""}${esc(f.t)}<small>${dn}/${list.length}</small></h4><div class="fm">${showD(f.da)} → ${showD(f.a)}</div>
       ${list.map(actLine).join("")}
-      ${state.addTo === key ? `<div class="aadd"><span class="ring"></span><input class="fi" id="aat" placeholder="${T("Nuova azione", "New action")}" autocomplete="off"><select class="fi dur" id="aad">${DURS.map(([v, l]) => `<option value="${v}" ${v===60?"selected":""}>${l}</option>`).join("")}</select><button class="repb ${state.repDraftNew && state.repDraftNew.unit ? "on" : ""}" data-repnew>↻ ${repShort(state.repDraftNew)}</button></div>${state.repFor === "new" ? repPop(state.repDraftNew = state.repDraftNew || repNew(), null) : ""}<div class="hint3" style="padding-left:8px">${T("Invio per aggiungere · Esc per chiudere", "Enter to add · Esc to close")}</div>`
+      ${state.addTo === key ? `<div class="aadd"><span class="ring"></span>${aaIn("aat")}${aaDur("aad")}<button class="repb ${state.repDraftNew && state.repDraftNew.unit ? "on" : ""}" data-repnew>↻ ${repShort(state.repDraftNew)}</button></div>${state.repFor === "new" ? repPop(state.repDraftNew = state.repDraftNew || repNew(), null) : ""}<div class="hint3" style="padding-left:8px">${T("Invio per aggiungere · Esc per chiudere", "Enter to add · Esc to close")}</div>`
         : `<button class="add" style="opacity:1" data-addto="${key}"><span class="ring"></span>${T("Nuova azione", "New action")}</button>`}</section>`; }).join("");
   return `<div class="pd" style="--a:${areaColor(m.area)}">
     <div class="crumb"><button class="bk" data-pclose>‹ ${T("Progetti", "Projects")}</button><span class="sp"></span>${page ? state.projDay ? "" : `<button class="ibtn desk ${state.projDay?"on":""}" id="trp" title="${T("La giornata, per trascinare le azioni nel calendario", "The day, to drag actions into the calendar")}">${PANEL(false, state.projDay)}</button>` : `<button class="ibtn" data-pclose title="${T("Chiudi", "Close")}">${I.x}</button>`}</div>
@@ -9201,8 +9363,8 @@ function renderProjModal(){
 const newMsFrom = ms => { const last = ms.filter(m => m.stato !== "abbandonato").pop(), d = last && dueDate(last.a); return d ? addD(d, 1) : TD; };
 const newMsBox = (ms, g) => { const last = ms.filter(m => m.stato !== "abbandonato").pop(), f = newMsFrom(ms);
   if (state.newMsFor === g.id) { const def = addD(f, 27) > S1 && f < S1 ? S1 : addD(f, 27);
-    return `<div class="msnew"><input class="fi" id="mnt" placeholder="${T("Il traguardo, in breve", "The milestone, in short")}" autocomplete="off"><label>${T(`dal ${ddMon(f)} al`, `from ${showD(ddMon(f))} to`)} <input class="fi" type="date" id="mna" min="${iso(f)}" value="${iso(def)}"></label><div class="mnb"><button class="btn ann" data-mnx>${T("Annulla", "Cancel")}</button><button class="btn main" data-mnok>${T("Aggiungi", "Add")}</button></div></div>`; }
-  const from = last ? (f > S1 ? T("la stagione è coperta fino alla fine", "the season is covered to the end") : T(`dal ${ddMon(f)}`, `from ${showD(ddMon(f))}`)) : T("il primo della stagione", "the first of the season");
+    return `<div class="msnew"><input class="fi" id="mnt" placeholder="${T("Il traguardo, in breve", "The milestone, in short")}" autocomplete="off"><label>${T(`dal ${showD(ddMon(f))} al`, `from ${showD(ddMon(f))} to`)} <input class="fi" type="date" id="mna" min="${iso(f)}" value="${iso(def)}"></label><div class="mnb"><button class="btn ann" data-mnx>${T("Annulla", "Cancel")}</button><button class="btn main" data-mnok>${T("Aggiungi", "Add")}</button></div></div>`; }
+  const from = last ? (f > S1 ? T("la stagione è coperta fino alla fine", "the season is covered to the end") : T(`dal ${showD(ddMon(f))}`, `from ${showD(ddMon(f))}`)) : T("il primo della stagione", "the first of the season");
   return `<button class="ghost" data-newms="${g.id}">${T("Nuovo traguardo", "New milestone")}<small>${from}</small></button>`; };
 const newMs = (ms, g) => `<div class="mn new"><span class="node"></span><div class="mbox">${newMsBox(ms, g)}</div></div>`;
 function addMs(g){
@@ -9336,7 +9498,8 @@ const LAYERS = () => { const ph = phoneMQ.matches;
     // 15 dicembre 2026: in Finance la scheda di una spesa o di un'entrata; Indietro la chiude, e se è nuova chiede (prima usciva dall'app)
     [state.face === "fin" && KF.open, () => KF.esci()],
     [state.delAsk, () => delChiudi()]].filter(l => l[0]); };
-const HS = {depth: 0, skip: 0};
+// 16 dicembre 2026: dopo un ricaricamento i passi già nella cronologia ci sono ancora: si riparte da lì, così Indietro chiude la pagina ritrovata e non gira a vuoto
+const HS = {depth: +(history.state || {}).kairos || 0, skip: 0};
 function histSync(){ const want = LAYERS().length;
   if (want > HS.depth) { try { while (HS.depth < want) { history.pushState({kairos: HS.depth + 1}, ""); HS.depth++; } } catch (e) {} }
   else if (want < HS.depth) { const n = HS.depth - want; HS.depth = want; HS.skip++; history.go(-n); } }
@@ -9622,7 +9785,7 @@ function renderSettings(){
     <div class="sgh">${T("Stagione", "Season")}</div><div class="sgrp">
       ${row(T("Nome", "Name"), "", `<input class="fi" id="st-sn" value="${esc(SEASON.nome)}" autocomplete="off">`)}
       ${row(T("Inizia il", "Starts on"), "", `<input class="fi" type="date" id="st-si" value="${esc(SETS.inizio)}">`)}
-      ${row(T("Durata", "Length"), T(`Finisce ${GD3[fine.getDay()]} ${fine.getDate()} ${MS3[fine.getMonth()]}`, `Ends ${GG[(fine.getDay() + 6) % 7]}, ${MS3[fine.getMonth()]} ${fine.getDate()}`), sel("st-sd", [8,10,12,14,16].map(n => [n, n + T(" settimane", " weeks")]), SETS.durata))}
+      ${row(T("Durata", "Length"), T(`Finisce ${GD3[fine.getDay()]} ${fine.getDate()} ${MS3[fine.getMonth()]}${annoD(fine)}`, `Ends ${GG[(fine.getDay() + 6) % 7]}, ${MS3[fine.getMonth()]} ${fine.getDate()}${annoD(fine)}`), sel("st-sd", [8,10,12,14,16].map(n => [n, n + T(" settimane", " weeks")]), SETS.durata))}
       ${row(T("Revisione", "Review"), T("Il giorno in cui chiudi la settimana", "The day you close the week"), sel("st-sr", GSET.map((g, i) => [g, EN ? GIORNI[i] : g]), SETS.revisione))}
     </div>
     <div class="sgh">${T("Orario di lavoro", "Working hours")}</div><div class="sgrp">
@@ -9744,11 +9907,11 @@ function renderDue(){
   PX.forEach(x => x.days = Math.round((x.day - TD) / 864e5));
   const L = dueList(), grp = [[T("Scadute", "Overdue"), a => dueDays(a) < 0, x => x.late], [T("Oggi", "Today"), a => dueDays(a) === 0, x => !x.late && x.days === 0], [T("Domani", "Tomorrow"), a => dueDays(a) === 1, x => !x.late && x.days === 1], [T("Questa settimana", "This week"), a => dueDays(a) > 1 && dueDate(a.due) <= addD(WEEK0, 6), x => !x.late && x.days > 1 && x.day <= addD(WEEK0, 6)], [T("Più avanti", "Later"), a => dueDays(a) > 1 && dueDate(a.due) > addD(WEEK0, 6), x => !x.late && x.days > 1 && x.day > addD(WEEK0, 6)]];   // 14 dicembre 2026: di domenica quello che scade domani (lunedì) stava anche qui
   const inGrp = (fa, fp) => [...L.filter(fa).map(a => [dueDate(a.due).getTime() + (a.time || 0) * 60e3, row(a), 1]), ...PX.filter(fp).map(x => [x.at, x.html, x.fatto ? 0 : 1])].sort((x, y) => x[0] - y[0]);
-  const lbl = a => { const n = dueDays(a), d = dueDate(a.due); return n < 0 ? (EN ? `${-n} ${-n === 1 ? "day" : "days"} overdue` : `scaduta ${-n === 1 ? "ieri" : `da ${-n} giorni`}`) : n === 0 ? T("oggi", "today") : n === 1 ? T("domani", "tomorrow") : `${GD3[d.getDay()]} ${d.getDate()}`; };
+  const lbl = a => { const n = dueDays(a), d = dueDate(a.due); return n < 0 ? (EN ? `${-n} ${-n === 1 ? "day" : "days"} overdue` : `scaduta ${-n === 1 ? "ieri" : `da ${-n} giorni`}`) : n === 0 ? T("oggi", "today") : n === 1 ? T("domani", "tomorrow") : dayShort(d); };
   const row = a => { const [ar, link] = linkOf(a);
     return `<div class="act drow ${a.stato}" data-a="${a.id}" data-aedit="${a.id}"><span class="ring ${ringCls(a)}" data-done="${a.id}" role="checkbox" aria-checked="false" aria-label="${T("Segna come fatta", "Mark as done")}"></span>
       <span class="dmain"><span class="t">${esc(a.t)}</span><small><i style="background:${ar ? areaColor(ar) : "var(--faint)"}"></i>${esc(link)}</small></span>
-      <span class="dd ${dueDays(a) < 0 ? "late" : ""}">${lbl(a)}${a.time != null ? ` · ${hhmm(a.time)}` : ""}${a.rip && a.rip.unit ? ICO("rep", 11, 2.2) : ""}${a.rem ? ICO("bell", 11, 2.2) : ""}</span></div>`; };
+      <span class="dd ${dueDays(a) < 0 ? "late" : ""} ${dueDays(a) > 1 && annoD(dueDate(a.due)) ? "yr" : ""}">${lbl(a)}${a.time != null ? ` · ${hhmm(a.time)}` : ""}${a.rip && a.rip.unit ? ICO("rep", 11, 2.2) : ""}${a.rem ? ICO("bell", 11, 2.2) : ""}</span></div>`; };
   $("#main").innerHTML = `<header class="top"><h1>${T("Scadenze", "Deadlines")}</h1><span class="sp"></span>${pills()}</header><div class="dl">
     ${L.length || PX.length ? grp.map(([t, fa, fp]) => { const xs = inGrp(fa, fp), n = xs.reduce((s, x) => s + x[2], 0); return xs.length ? `<div class="dgh">${t}${n ? `<span>${n}</span>` : ""}</div><div class="dcard">${xs.map(x => x[1]).join("")}</div>` : ""; }).join("")
       : `<div class="dempty"><b>${T("Niente in scadenza", "Nothing due")}</b><span>${T("Le azioni con una data e i promemoria compaiono qui, anche quelli senza obiettivo.", "Actions with a date and reminders show up here, even those without a goal.")}</span></div>`}
@@ -9781,7 +9944,7 @@ function archHtml(){
   const days = new Map();
   xs.forEach(x => { const d = new Date(x.at); d.setHours(0, 0, 0, 0); const k = d.getTime(); if (!days.has(k)) days.set(k, []); days.get(k).push(x); });
   return [...days].map(([k, ys]) => { const d = new Date(k), n = Math.round((d - TD) / 864e5);
-    const lbl = n === 0 ? T("Oggi", "Today") : n === -1 ? T("Ieri", "Yesterday") : `${GD3[d.getDay()]} ${d.getDate()} ${MS3[d.getMonth()]}${d.getFullYear() !== TD.getFullYear() ? ` ${d.getFullYear()}` : ""}`;
+    const lbl = n === 0 ? T("Oggi", "Today") : n === -1 ? T("Ieri", "Yesterday") : `${GD3[d.getDay()]} ${d.getDate()} ${MS3[d.getMonth()]}${annoD(d)}`;
     return `<div class="dgh">${lbl}<span>${ys.length}</span></div><div class="dcard">${ys.map(archRow).join("")}</div>`; }).join("");
 }
 function renderArch(){
@@ -9817,12 +9980,31 @@ const repFromKey = (k, d) => ({g: {unit:"giorno", n:1, days:[]}, f: {unit:"setti
 const dueKey = d => `${d.getDate()} ${MS3_IT[d.getMonth()]}`;
 const promKey = d => sameD(pDay(dueKey(d)), d) ? dueKey(d) : iso(d);   // con l'anno quando «24 ott» si leggerebbe come un altro giorno (13 dicembre 2026)
 const nextMonday = () => { const d = new Date(TD); d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7)); return d; };
-const dayName = d => { const n = Math.round((d - TD) / 864e5); return n === 0 ? T("Oggi", "Today") : n === 1 ? T("Domani", "Tomorrow") : `${GIORNI[(d.getDay()+6)%7]} ${dM(d.getDate(), MS3[d.getMonth()])}${Math.abs(n) > 180 ? ` ${d.getFullYear()}` : ""}`; };   // lontano: con l'anno (13 dicembre 2026)
+const dayName = d => { const n = Math.round((d - TD) / 864e5); return n === 0 ? T("Oggi", "Today") : n === 1 ? T("Domani", "Tomorrow") : `${GIORNI[(d.getDay()+6)%7]} ${dM(d.getDate(), MS3[d.getMonth()])}${annoD(d)}`; };
+const dayShort = d => annoD(d) ? `${dM(d.getDate(), MS3[d.getMonth()])}${annoD(d)}` : `${GD3[d.getDay()]} ${d.getDate()}`;   // «gio 14»; in un altro anno «14 gen 2027»
 const dueSummary = q => !q.due ? T("Nessuna data", "No date") : [dayName(dueDate(q.due)), q.time != null ? hhmm(q.time) : "", q.rep ? REPS.find(r => r[0] === q.rep)[1].replace(/ \(.*\)/, "").toLowerCase() : "", q.rem ? T("avviso", "alert") : ""].filter(Boolean).join(" · ");   // 9 dicembre 2026: "avviso", la parola promemoria è del tipo nuovo
+/* 18 dicembre 2026 (Francesco, dalla Bacheca: «stavo selezionando le nove di mattina, ma ovviamente oggi le nove di mattina erano già
+   passate … non c'era nessun tipo di avviso»): un promemoria o una scadenza con giorno e ora già passati lo dicono subito, nel selettore
+   della data e nella scheda. Prima l'ora di un promemoria scelta nel passato cambiava da sola, in silenzio, nel prossimo quarto d'ora.
+   Non blocca il salvataggio (una scadenza passata può servire); non compare se apri una cosa già scaduta senza cambiarne giorno e ora */
+function qPassato(q){
+  if (!q || !q.due || (q.type !== "azione" && q.type !== "promemoria")) return "";
+  const d = dueDate(q.due); if (!d) return "";
+  const prom = q.type === "promemoria", t = prom ? (q.time != null ? q.time : 540) : q.time;
+  if (q.edit && q.o && q.o.due === q.due && (q.o.time == null ? null : q.o.time) === (q.time == null ? null : q.time)) return "";   // com'era quando l'hai aperta
+  if (t == null) return d < TD && !sameD(d, TD) ? T("Questo giorno è già passato. Scegli un altro giorno.", "This day has already passed. Pick another day.") : "";
+  if (new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, t).getTime() >= Date.now()) return "";
+  const g = sameD(d, TD) ? T("di oggi", "today") : sameD(d, addD(TD, -1)) ? T("di ieri", "yesterday") : `${T("di ", "on ")}${EN ? dayName(d) : dayName(d).toLowerCase()}`;
+  return prom ? T(`Le ${hhmm(t)} ${g} sono già passate: il promemoria non suonerebbe. Scegli un'ora più avanti o un altro giorno.`, `${hhmm(t)} ${g} has already passed: the reminder wouldn't ring. Pick a later time or another day.`)
+    : T(`Le ${hhmm(t)} ${g} sono già passate. Scegli un'ora più avanti o un altro giorno.`, `${hhmm(t)} ${g} has already passed. Pick a later time or another day.`);
+}
+// il triangolo è quello dei progetti senza blocchi (.pwarn): in chiaro il corallo regge solo il segno, il testo resta nel colore normale
+const qPassatoP = (q, cls) => { const m = qPassato(q); return m ? `<p class="${cls} qpass" role="status"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18.2A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>${esc(m)}</span></p>` : ""; };
 function renderDatePick(q){
   const prom = q.type === "promemoria", full = q.type === "azione" || prom;
-  // un promemoria ha sempre un'ora: se scegli solo il giorno, alle 9; oggi, se le 9 sono passate, il prossimo quarto d'ora
-  if (prom && q.due && (q.time == null || (sameD(dueDate(q.due), TD) && q.time <= NOW_MIN))) q.time = sameD(dueDate(q.due), TD) && NOW_MIN >= 540 ? Math.min(1425, Math.ceil((NOW_MIN + 1) / 15) * 15) : 540;
+  // un promemoria ha sempre un'ora: se scegli solo il giorno, alle 9; oggi, se le 9 sono passate, il prossimo quarto d'ora.
+  // 18 dicembre 2026: solo quando l'ora non c'è ancora. Un'ora scelta resta com'è, e se è passata lo dice qPassato
+  if (prom && q.due && q.time == null) q.time = sameD(dueDate(q.due), TD) && NOW_MIN >= 540 ? Math.min(1425, Math.ceil((NOW_MIN + 1) / 15) * 15) : 540;
   const ttl = prom ? T("Quando", "When") : full ? T("Scadenza", "Deadline") : q.type === "progetto" ? T("Consegna", "Due date") : T("Entro", "Due by");
   const quick = [["oggi", T("Oggi", "Today"), TD], ["domani", T("Domani", "Tomorrow"), addD(TD, 1)], ["lun", T("Prossima settimana", "Next week"), nextMonday()]].filter(([, , d]) => full || d > TD);
   if (!full) quick.push(["2w", T("Tra due settimane", "In two weeks"), addD(TD, 14)], ["1m", T("Tra un mese", "In a month"), addD(TD, 30)]);
@@ -9842,14 +10024,14 @@ function renderDatePick(q){
   const now15 = Math.ceil(NOW_MIN / 15) * 15 % 1440, times = Array.from({length: 96}, (_, i) => (now15 + i * 15) % 1440);
   const html = `<div class="dp">
     <div class="dph"><button class="ibtn" data-dpx aria-label="${T("Indietro senza salvare", "Back without saving")}">${ICO("al", 18, 2)}</button><b>${ttl}</b><button class="btn main" data-dpok>${T("Fatto", "Done")}</button></div>
-    <div class="dpq n${quick.length}">${quick.map(([k, l, d]) => `<button data-dpd="${dueKey(d)}" class="${q.due === dueKey(d) ? "on" : ""}"><span>${l}</span><small>${GD3[d.getDay()]} ${d.getDate()}</small></button>`).join("")}</div>
+    <div class="dpq n${quick.length}">${quick.map(([k, l, d]) => `<button data-dpd="${dueKey(d)}" class="${q.due === dueKey(d) ? "on" : ""}"><span>${l}</span><small>${dayShort(d)}</small></button>`).join("")}</div>
     <div class="dpgh">${L7.split("").map(c => `<i>${c}</i>`).join("")}</div>
     <div class="dps2" id="dps2">${cal}</div>
     ${full ? `<div class="dpr">
       <label><span>${ICO("clock", 17, 1.8)}${T("Ora", "Time")}</span><select id="dpt" ${q.due ? "" : "disabled"}>${prom ? "" : `<option value="">${T("Nessuna", "None")}</option>`}${times.map((t, i) => `<option value="${t}" ${q.time === t ? "selected" : ""}>${hhmm(t)}${i === 0 ? T(" · adesso", " · now") : ""}</option>`).join("")}</select></label>
       <label><span>${ICO("rep", 17, 1.8)}${T("Ripeti", "Repeat")}</span><select id="dpr" ${q.due ? "" : "disabled"}>${REPS.map(([v, l]) => `<option value="${v}" ${(q.rep || "") === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
       ${prom ? "" : `<label><span>${ICO("bell", 17, 1.8)}${T("Ricordamelo", "Remind me")}</span><select id="dpn" ${q.due ? "" : "disabled"}>${(q.time != null ? REMS_T : REMS_D).map(([v, l]) => `<option value="${v}" ${(q.rem || "") === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>`}
-      ${q.due ? "" : `<p class="dpnote">${prom ? T("Scegli prima un giorno: l'ora e la ripetizione partono da lì.", "Pick a day first: time and repeat start from there.") : T("Scegli prima un giorno: ora, ripetizione e promemoria partono da lì.", "Pick a day first: time, repeat and reminder start from there.")}</p>`}</div>` : ""}</div>`;
+      ${qPassatoP(q, "dpnote")}${q.due ? "" : `<p class="dpnote">${prom ? T("Scegli prima un giorno: l'ora e la ripetizione partono da lì.", "Pick a day first: time and repeat start from there.") : T("Scegli prima un giorno: ora, ripetizione e promemoria partono da lì.", "Pick a day first: time, repeat and reminder start from there.")}</p>`}</div>` : ""}</div>`;
   $("#face").insertAdjacentHTML("beforeend", `<div class="qback" id="qback"></div><div class="qsheet dps" id="qsheet" role="dialog" aria-label="${ttl}"><div class="qgrab"></div>${html}</div>`);
   placeSheet($("#qsheet"));
   const sc = $("#dps2");
@@ -9874,7 +10056,7 @@ function renderDatePick(q){
    Obiettivo e progetto si creano qui con il minimo (3 dicembre 2026): poi "Salva" resta dove sei, "Salva e apri" porta alla loro pagina. */
 const QTYPES = [["azione",T("Azione", "Action")],["promemoria",T("Promemoria", "Reminder")],["traguardo",T("Traguardo", "Milestone")],["obiettivo",T("Obiettivo", "Goal")],["progetto",T("Progetto", "Project")],["journey","Journey"]];   // gli eventi si aggiungono dal calendario (2 dicembre 2026)
 const QDIAL = [["progetto",T("Progetto", "Project"),T("un lavoro con una consegna", "work with a due date"),ICO("folder2", 18, 1.8)],["journey","Journey",T("un percorso personale", "a personal path"),ICO("route", 18, 1.8)],"-",
-  ["obiettivo",T("Obiettivo", "Goal"),T(`un risultato entro il ${SEASON.a}`, `a result by ${showD(SEASON.a)}`),ICO("target", 18, 1.8)],["traguardo",T("Traguardo", "Milestone"),T("una tappa di un obiettivo", "a step toward a goal"),ICO("flag", 18, 1.8)],["promemoria",T("Promemoria", "Reminder"),T("una cosa da ricordare a un'ora", "something to remember at a time"),ICO("bell", 18, 1.8)],["azione",T("Azione", "Action"),T("una cosa da fare", "something to do"),ICO("chk", 18, 1.8)]];   // dall'alto: l'azione resta la più vicina al "+"
+  ["obiettivo",T("Obiettivo", "Goal"),T(`un risultato entro il ${showD(SEASON.a)}`, `a result by ${showD(SEASON.a)}`),ICO("target", 18, 1.8)],["traguardo",T("Traguardo", "Milestone"),T("una tappa di un obiettivo", "a step toward a goal"),ICO("flag", 18, 1.8)],["promemoria",T("Promemoria", "Reminder"),T("una cosa da ricordare a un'ora", "something to remember at a time"),ICO("bell", 18, 1.8)],["azione",T("Azione", "Action"),T("una cosa da fare", "something to do"),ICO("chk", 18, 1.8)]];   // dall'alto: l'azione resta la più vicina al "+"
 const JICONS = ["route","compass","heart","leaf","plane","book","coin","bolt"];   // le icone tra cui scegliere per un journey
 const qDefaults = type => ({type, t:"", due: type === "traguardo" ? todayStr(14) : "", time:null, rep:"", rem:"", link: type === "azione" ? (state.filter === "L" ? "off:L" : "off:P") : "",
   goal: (goals.find(g => g.stato !== "abbandonato") || goals[0] || {}).id, area: state.filter === "P" ? "P" : "L", mis:"traguardi", num:"", unita:"", cliente:"", journey:"", jico:"route"});
@@ -9882,11 +10064,93 @@ const qDefaults = type => ({type, t:"", due: type === "traguardo" ? todayStr(14)
 const linkKey = a => a.ms ? a.ms : a.goal ? "g:" + a.goal : "off:" + areaOf(a);
 const repKeyOf = r => !r || !r.unit ? "" : r.unit === "giorno" ? "g" : r.unit === "mese" ? "m" : r.unit === "anno" ? "a"
   : r.unit === "settimana" ? (r.n === 2 ? "s2" : (r.days || []).length === 5 ? "f" : "s") : "";
+/* 16 dicembre 2026 (Francesco, dalla Bacheca): la scheda aperta non è più una fotografia del momento in cui l'hai aperta. Prima, se intanto
+   l'altro dispositivo cambiava la stessa cosa, la scheda mostrava ancora i valori vecchi e Salva li riscriveva tutti, anche quelli che non
+   avevi toccato: la modifica fatta altrove spariva. Ora q.o tiene i valori da cui sei partito. Quando arrivano dati da fuori (qAggiorna) i
+   campi che non hai toccato prendono quelli nuovi; uno che hai cambiato resta il tuo, e se è cambiato anche altrove l'app lo dice */
+const qDi = {
+  azione: a => { const d = a.due ? dueDate(a.due) : null; return {t: a.t, due: d ? promKey(d) : "", time: a.time != null ? a.time : null, rep: repKeyOf(a.rip),
+    rem: a.rem || "", link: linkKey(a), dur: a.dur, stato: a.stato, nota: a.nota || ""}; },
+  promemoria: p => { const d = promDay(p); return {t: p.t, desc: p.desc || "", due: d ? promKey(d) : "", time: promMin(p), rep: repKeyOf(p.rip), area: p.area || "P"}; }};
+function qAggiorna(){
+  const q = state.qadd; if (!q || !q.edit || !q.o) return;
+  const x = q.type === "azione" ? A(q.edit) : PR(q.edit); if (!x) return;
+  const ora = qDi[q.type](x), eq = (a, b) => a === b || (a == null && b == null), urti = [];
+  Object.keys(ora).forEach(k => { if (eq(ora[k], q.o[k])) return;
+    if (q.prev && k in q.prev && eq(q.prev[k], q.o[k])) q.prev[k] = ora[k];   // il selettore della data è aperto: anche Annulla torna al valore nuovo
+    if (eq(q[k], q.o[k])) q[k] = ora[k];
+    else if (!eq(q[k], ora[k])) urti.push({id: x.id, nome: q.t.trim() || x.t, campo: k, resta: urtoVal(k, q[k]), altra: urtoVal(k, ora[k]), scheda: true});
+    q.o[k] = ora[k]; });
+  q.due0 = q.o.due; q.rep0 = q.o.rep; if (q.type === "azione") q.stato0 = q.o.stato;
+  const sh = $("#qsheet"); if (sh && !q.pick) q.scr = sh.scrollTop;
+  if (urti.length) urtoAdd(urti);
+}
+/* ---------- lo stesso campo cambiato su due dispositivi (16 dicembre 2026) ----------
+   L'unione (store.js) tiene la modifica più recente e lo dice qui, con il valore che non è rimasto: niente sparisce in silenzio. L'avviso
+   resta finché non lo chiudi, anche se l'app si ricarica (copia sul dispositivo). Solo i campi che cambi tu: firme di Google, segni e
+   valori calcolati no. In una scheda ancora aperta dice che il tuo valore resta solo se salvi */
+const URTI_L = {t: T("Il titolo", "The title"), titolo: T("Il titolo", "The title"), nome: T("Il nome", "The name"), due: T("Il giorno", "The day"), time: T("L'ora", "The time"), rep: T("La ripetizione", "The repeat"), rip: T("La ripetizione", "The repeat"),
+  rem: T("Il promemoria", "The reminder"), link: T("Di cosa fa parte", "What it's part of"), ms: T("Di cosa fa parte", "What it's part of"), dur: T("La durata", "The duration"), stato: T("Lo stato", "The status"), nota: T("La nota", "The note"), desc: T("La descrizione", "The description"),
+  area: T("L'area", "The area"), perche: T("Il perché", "The why"), misura: T("La misura", "The measure"), cal: T("Il calendario", "The calendar"), da: T("L'inizio", "The start"), a: T("La fine", "The end"), date: T("Il momento in calendario", "The time in the calendar"),
+  quando: T("Il giorno e l'ora", "The day and time"), loc: T("Il luogo", "The location"), busy: T("Occupato o libero", "Busy or free"), vis: T("La visibilità", "The visibility"), ans: T("La tua risposta", "Your answer"),
+  emoji: "L'emoji", referente: T("Il referente", "The contact"), oreMese: T("Le ore al mese", "The hours per month"), cliente: T("Il cliente", "The client"), journey: T("Il journey", "The journey"),
+  c: "La cifra", usd: "La cifra in dollari", ogni: "Ogni quanto", dom: "Di chi è", cat: "La categoria", data: "La prossima volta", d: "La data", m: "Il mese", y: "L'anno", at: "L'attività", cl: "Il cliente", con: "Il modo di pagare", avviso: "L'avviso", arch: "Se la paghi ancora", varia: "Se varia", bm: "Il mese"};
+const URTI_LUNGHI = ["nota", "desc", "perche"];
+/* un valore scritto per essere letto; undefined: non si sa dire in una parola, e l'avviso nomina solo il campo */
+function urtoVal(k, v, x){
+  const niente = T("niente", "nothing");
+  if (k === "date") return x && x.date && x.s != null ? `${dayName(fromKey(x.date))} ${hhmm(x.s)}` : undefined;
+  if (k === "ms") { if (!x) return undefined; return urtoVal("link", linkKey(x)); }
+  if (k === "link") { if (String(v).startsWith("off:")) return AREA[String(v).slice(4)]; const y = String(v).startsWith("g:") ? G(String(v).slice(2)) : M(v); return y ? y.breve || y.titolo : undefined; }
+  if (v == null || v === "") return niente;
+  if (k === "due" || k === "da" || k === "a") { const d = pDay(v); return d ? (EN ? dayName(d) : dayName(d).toLowerCase()) : String(v); }
+  if (k === "time") return hhmm(v); if (k === "dur") return dur(v); if (k === "stato") return STATI_AZ[v];
+  if (k === "rep") { const r = REPS.find(y => y[0] === v); return r ? r[1] : undefined; } if (k === "rip") return repShort(v);
+  if (k === "rem") { const r = [...REMS_T, ...REMS_D].find(y => y[0] === v); return r ? r[1] : undefined; }
+  if (k === "area") return AREA[v]; if (k === "cliente") return (C(v) || {}).nome; if (k === "journey") return (J(v) || {}).nome;
+  if (URTI_LUNGHI.includes(k)) return mdPiano(v);
+  return typeof v === "object" || typeof v === "boolean" ? undefined : String(v);
+}
+let URTI = [];
+function urtoAdd(l){
+  l.forEach(u => { URTI = URTI.filter(x => !(x.id === u.id && x.campo === u.campo)); URTI.push(u); }); URTI = URTI.slice(-8);
+  KS.set("urti", URTI); urtoDraw();
+}
+// «Se salvi, resta…» vale finché la scheda è aperta: chiusa (salvata o no), quell'avviso se ne va
+function urtoScheda(){ const q = state.qadd, n = URTI.length; if (!URTI.some(u => u.scheda) || (window.KF && KF.open)) return;
+  const ev = state.evDraft && state.evDraft.ref != null ? gevents[state.evDraft.ref] : null;   // 18 dicembre 2026: anche la scheda di un evento
+  URTI = URTI.filter(u => !u.scheda || (q && q.edit === u.id) || (ev && ev.id === u.id)); if (URTI.length !== n) { KS.set("urti", URTI); urtoDraw(); } }
+function urtoDraw(){
+  let el = $("#urti"); if (!URTI.length) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement("div"); el.id = "urti"; el.setAttribute("role", "status"); document.body.append(el); }
+  const per = new Map(); URTI.forEach(u => per.set(u.id, [...(per.get(u.id) || []), u]));
+  const riga = u => { const l = URTI_L[u.campo], lungo = URTI_LUNGHI.includes(u.campo), sa = u.resta != null && u.altra != null && !lungo;
+    const frase = u.g ? (u.scheda ? (sa ? T(`intanto è arrivata un'altra modifica: <em>${esc(u.altra)}</em>. Se salvi, resta <em>${esc(u.resta)}</em>.`, `meanwhile another change arrived: <em>${esc(u.altra)}</em>. If you save, <em>${esc(u.resta)}</em> stays.`)
+        : T("intanto è arrivata un'altra modifica. Se salvi, resta la tua.", "meanwhile another change arrived. If you save, yours stays."))
+      : sa ? T(`c'era anche un'altra modifica. Resta <em>${esc(u.resta)}</em>, quella fatta qui. L'altra era <em>${esc(u.altra)}</em>.`, `there was another change too. <em>${esc(u.resta)}</em> stays, the one made here. The other was <em>${esc(u.altra)}</em>.`)
+        : T("c'era anche un'altra modifica. Resta quella fatta qui.", "there was another change too. The one made here stays."))
+      : u.scheda ? (sa ? T(`intanto un altro dispositivo ha scritto <em>${esc(u.altra)}</em>. Se salvi, resta <em>${esc(u.resta)}</em>.`, `meanwhile another device wrote <em>${esc(u.altra)}</em>. If you save, <em>${esc(u.resta)}</em> stays.`)
+        : T("intanto è arrivata una modifica da un altro dispositivo. Se salvi, resta la tua.", "meanwhile a change arrived from another device. If you save, yours stays."))
+      : sa ? T(`due modifiche diverse su due dispositivi. Resta <em>${esc(u.resta)}</em>, l'ultima. L'altra era <em>${esc(u.altra)}</em>.`, `two different changes on two devices. <em>${esc(u.resta)}</em> stays, the latest. The other was <em>${esc(u.altra)}</em>.`)
+      : T("due modifiche diverse su due dispositivi. Resta l'ultima.", "two different changes on two devices. The latest stays.");
+    return `<p>${l}: ${frase}</p>${lungo && u.altra != null ? `<p>${T("L'altro testo:", "The other text:")}</p><div class="urt">${esc(u.altra)}</div>` : ""}`; };
+  el.innerHTML = [...per.values()].map(v => `<div class="ur"><b>${esc(v[0].nome)}</b>${v.map(riga).join("")}</div>`).join("") + `<div class="urf"><button class="btn ann" data-urx>${T("Chiudi", "Close")}</button></div>`;
+  el.querySelector("[data-urx]").onclick = () => { URTI = []; KS.set("urti", URTI); urtoDraw(); };
+}
+/* dall'unione: solo i campi che cambi tu, detti a parole */
+window.KAIROS_URTO = l => { const out = [];
+  l.forEach(u => { if (!URTI_L[u.campo]) return;
+    const resta = u.qui ? u.mia : u.altra, altra = u.qui ? u.altra : u.mia, x = resta || {};
+    const az = u.parte === "blocchi" ? A(x.a) : null; if (u.parte === "blocchi" && !az) return;
+    const a = urtoVal(u.campo, resta[u.campo], resta), b = urtoVal(u.campo, altra[u.campo], altra); if (a != null && a === b) return;   // per chi legge sono uguali
+    out.push({id: u.id, nome: az ? az.t : x.t || x.cl || x.breve || x.titolo || x.nome || "", campo: u.campo, resta: a, altra: b}); });
+  if (out.length) urtoAdd(out); };
+KS.get("urti").then(l => { if (Array.isArray(l) && l.length) { URTI = [...l.filter(u => !u.scheda), ...URTI]; } urtoDraw();
+  if (window.KAIROS_URTI) { const u = window.KAIROS_URTI; window.KAIROS_URTI = null; window.KAIROS_URTO(u); } });
 function openEdit(id){
   const a = A(id); if (!a) return; clearPops();
-  const d = a.due ? dueDate(a.due) : null, rep = repKeyOf(a.rip), due = d ? promKey(d) : "";
-  state.qadd = {...qDefaults("azione"), edit: a.id, t: a.t, due, due0: due, time: a.time != null ? a.time : null, rep, rep0: rep,
-    rem: a.rem || "", link: linkKey(a), dur: a.dur, stato: a.stato, stato0: a.stato, nota: a.nota || ""};
+  const o = qDi.azione(a);
+  state.qadd = {...qDefaults("azione"), edit: a.id, ...o, o, due0: o.due, rep0: o.rep, stato0: o.stato};
   state.qanim = true; K.suono.premi(); render();
 }
 function openQuick(type){ clearPops(); state.qadd = qDefaults(type); state.qanim = true; state.qfocus = true; K.suono.premi(); render(); }
@@ -10203,7 +10467,7 @@ document.addEventListener("click", e => { const b = e.target.closest && e.target
 document.addEventListener("keydown", e => { if (state.delAsk && e.key === "Escape") { e.preventDefault(); e.stopPropagation(); delChiudi(); } }, true);
 let qFullBack = null;   // Indietro nella pagina intera di un'azione o di un promemoria (renderQuickAdd): salva, se c'è qualcosa da salvare
 function renderQuickAdd(){
-  const q = state.qadd, msOpen = milestones.filter(m => (!["raggiunto","abbandonato"].includes(m.stato) && !m.futuro || m.id === q?.link) && (m.goal ? G(m.goal) : m.da));   // in Modifica c'è anche il traguardo dell'azione, se è già raggiunto (9 dicembre 2026)
+  const q = state.qadd, msOpen = milestones.filter(m => (!["raggiunto","abbandonato"].includes(m.stato) && !m.futuro || m.id === q?.link) && (m.goal ? G(m.goal) : m.da || m.id === q?.link));   // in Modifica c'è anche il traguardo dell'azione, se è già raggiunto (9 dicembre 2026)
   /* 14 dicembre 2026, sera (Francesco, mockup/azione-a-tutto-schermo.html, «A · pillole sotto il titolo, come Superlist»): sul telefono
      un'azione e un promemoria, quando li apri e quando li crei, sono una pagina intera. In alto Indietro e Salva (o Aggiungi); sotto
      l'anello e il titolo grande (24 px); poi ogni campo è una pillola che si tocca per cambiarlo, piena con un valore, tratteggiata se
@@ -10249,7 +10513,7 @@ function renderQuickAdd(){
     return `<div class="qftop"><button class="qfback" data-qfback aria-label="${T("Indietro", "Back")}">${ICO("al", 18, 2.2)}</button><span class="sp"></span><button class="btn main" data-qsave>${edit ? T("Salva", "Save") : T("Aggiungi", "Add")}</button></div>
       ${edit ? "" : `<div class="qtypes">${QTYPES.map(([k, l]) => `<button data-qtype="${k}" class="${q.type === k ? "on" : ""}">${l}</button>`).join("")}</div>`}
       <div class="qftit ${q.type === "azione" && q.stato === "fatta" || prom && q.fatto ? "fatta" : ""}">${ring}<textarea id="qt" rows="1" aria-label="${edit ? lbl : T("Aggiungi", "Add")}" placeholder="${prom ? T("Cosa devi ricordarti?", "What should you remember?") : T("Cosa devi fare?", "What do you need to do?")}">${esc(q.t)}</textarea></div>
-      <div class="qpills">${pills}</div>${mid}<div class="qfsep"></div>${fondo}`; };
+      <div class="qpills">${pills}</div>${qPassatoP(q, "qfnote")}${mid}<div class="qfsep"></div>${fondo}`; };
   if (q.pick) {   // sotto il selettore della data resta la pagina, ferma (senza i suoi id, che userebbe il selettore)
     if (full) $("#face").insertAdjacentHTML("beforeend", `<div class="qsheet qfull qsotto" aria-hidden="true">${fullHtml().replace(/ id="[^"]*"/g, "")}</div>`);
     renderDatePick(q); return; }
@@ -10257,7 +10521,7 @@ function renderQuickAdd(){
   const areaChips = `<div class="qlab">Area</div>${chips("area", [["L", `${adot("L")}${AREA.L}`], ["P", `${adot("P")}${AREA.P}`]])}`;
   const big = ["obiettivo","progetto","journey"].includes(q.type);
   const body = q.type === "azione" ? `<input class="qin" id="qt" placeholder="${T("Cosa devi fare?", "What do you need to do?")}" value="${esc(q.t)}" autocomplete="off">
-      <div class="qlab">${T("Scadenza", "Deadline")}</div><button class="qdate ${q.due ? "set" : ""}" data-qpick>${ICO("calchk", 17, 1.8)}<span>${dueSummary(q)}</span>${ICO("chev", 15, 2)}</button>
+      <div class="qlab">${T("Scadenza", "Deadline")}</div><button class="qdate ${q.due ? "set" : ""}" data-qpick>${ICO("calchk", 17, 1.8)}<span>${dueSummary(q)}</span>${ICO("chev", 15, 2)}</button>${qPassatoP(q, "qnote")}
       ${q.edit && blocksAhead(q.edit).length ? (bs => `<div class="qlab">${T("In calendario", "In the calendar")}</div><div class="qdate set" style="cursor:default">${ICO("clock", 17, 1.8)}<span style="${q.unplan ? "text-decoration:line-through;opacity:.55" : ""}">${bs.map(b => `${dayName(fromKey(b.date))} ${hhmm(b.s)} – ${hhmm(b.s + b.dur)}`).join(", ")}</span><button class="btn ghost" data-qunplan style="flex:none;width:auto;margin-left:auto;padding:5px 12px">${q.unplan ? T("Rimetti", "Put back") : T("Togli", "Remove")}</button></div>${q.unplan ? `<p class="qnote" style="margin:2px 2px 0;font-size:12.5px;color:var(--faint)">${T("Quando salvi esce dal calendario e resta tra le azioni, con la sua scadenza.", "When you save, it leaves the calendar and stays with your actions, keeping its deadline.")}</p>` : ""}`)(blocksAhead(q.edit)) : ""}
       <div class="qlab">${T("Di cosa fa parte", "Part of")}</div><select class="qsel" id="qlink"><option value="off:L" ${q.link === "off:L" ? "selected" : ""}>${T("Lavoro · il resto", "Work · the rest")}</option><option value="off:P" ${q.link === "off:P" ? "selected" : ""}>${T("Personale · il resto", "Personal · the rest")}</option>${goals.filter(g => g.stato !== "abbandonato" && !msOpen.some(m => m.goal === g.id)).map(g => `<option value="g:${g.id}" ${q.link === "g:" + g.id ? "selected" : ""}>${esc(g.breve || g.titolo)}</option>`).join("")}${msOpen.map(m => `<option value="${m.id}" ${q.link === m.id ? "selected" : ""}>${esc(m.goal ? G(m.goal).breve + " · " + m.titolo : m.breve || m.titolo)}</option>`).join("")}</select>
       ${q.edit ? (() => { const inCal = !q.unplan && blocksAhead(q.edit).length > 0, a0 = A(q.edit) || {};
@@ -10270,12 +10534,12 @@ function renderQuickAdd(){
     : q.type === "promemoria" ? `<input class="qin" id="qt" placeholder="${T("Cosa devi ricordarti?", "What should you remember?")}" value="${esc(q.t)}" autocomplete="off">
       <div class="nbsheet" id="qdescEd"></div>
       <div class="qlab">${T("Quando", "When")}</div><div class="qchips">${promQuick().map(([l, d, m], i) => `<button data-qpq="${i}" class="${q.due === dueKey(d) && q.time === m ? "on" : ""}">${l}<small>${hhmm(m)}</small></button>`).join("")}</div>
-      <button class="qdate ${q.due ? "set" : ""}" data-qpick>${ICO("bell", 17, 1.8)}<span>${q.due ? dueSummary(q) : T("Scegli giorno e ora", "Pick day and time")}</span>${ICO("chev", 15, 2)}</button>
+      <button class="qdate ${q.due ? "set" : ""}" data-qpick>${ICO("bell", 17, 1.8)}<span>${q.due ? dueSummary(q) : T("Scegli giorno e ora", "Pick day and time")}</span>${ICO("chev", 15, 2)}</button>${qPassatoP(q, "qnote")}
       ${areaChips}`
     : q.type === "traguardo" ? `<input class="qin" id="qt" placeholder="${T("Il traguardo, per esempio: video 7 e 8 montati", "The milestone, e.g. videos 7 and 8 edited")}" value="${esc(q.t)}" autocomplete="off">
       <div class="qlab">${T("Di quale obiettivo", "Which goal")}</div><select class="qsel" id="qgoal">${goals.filter(g => g.stato !== "abbandonato").map(g => `<option value="${g.id}" ${q.goal === g.id ? "selected" : ""}>${esc(g.breve || g.titolo)}</option>`).join("")}</select>
       <div class="qlab">${T("Entro", "Due by")}</div><button class="qdate ${q.due ? "set" : ""}" data-qpick>${ICO("calchk", 17, 1.8)}<span>${dueSummary(q)}</span>${ICO("chev", 15, 2)}</button>`
-    : q.type === "obiettivo" ? `<input class="qin" id="qt" placeholder="${T(`Cosa vuoi ottenere entro il ${SEASON.a}?`, `What do you want to achieve by ${showD(SEASON.a)}?`)}" value="${esc(q.t)}" autocomplete="off">
+    : q.type === "obiettivo" ? `<input class="qin" id="qt" placeholder="${T(`Cosa vuoi ottenere entro il ${showD(SEASON.a)}?`, `What do you want to achieve by ${showD(SEASON.a)}?`)}" value="${esc(q.t)}" autocomplete="off">
       ${areaChips}
       <div class="qlab">${T("Come lo misuri", "How you measure it")}</div>${chips("mis", [["traguardi", T("Con i traguardi", "With milestones")], ["numero", T("Con un numero", "With a number")]])}
       ${q.mis === "numero" ? `<div class="qrow"><input class="qsel num" id="qnum" type="number" min="1" placeholder="10" value="${esc(q.num)}"><input class="qsel" id="qunit" placeholder="${T("video, clienti, km…", "videos, clients, km…")}" value="${esc(q.unita)}" autocomplete="off"></div>` : ""}`
@@ -10385,7 +10649,8 @@ function renderQuickAdd(){
     if (q.type === "azione") {
       const off = !q.link || q.link.startsWith("off:");
       actions.push({id: "a" + (++uid), t: q.t.trim(), ms: !off && !q.link.startsWith("g:") ? q.link : undefined, goal: !off && q.link.startsWith("g:") ? q.link.slice(2) : undefined, area: off ? (q.link ? q.link.slice(4) : state.filter === "L" ? "L" : "P") : undefined, dur: q.dur || 30, stato: "da_fare", due: q.due || undefined, nota: (q.nota || "").trim() || undefined,
-        time: q.due && q.time != null ? q.time : undefined, rem: q.due && q.rem ? q.rem : undefined, rip: q.due && q.rep ? repFromKey(q.rep, dueDate(q.due)) : undefined});
+        time: q.due && q.time != null ? q.time : undefined, rem: q.due && q.rem ? q.rem : undefined, rip: q.due && q.rep ? repFromKey(q.rep, dueDate(q.due)) : q.rip0 || undefined,
+        fase: q.fase && q.fase[0] === q.link ? q.fase[1] : undefined});   // rip0 e fase: scelte nella colonna, prima di aprire i dettagli con la freccia
       state.qadd = null; render(); sorrisoMini(T("Aggiunta", "Added"), q.t.trim()); return; }
     if (q.type === "traguardo") {
       if (!goals.some(g => g.id === q.goal && g.stato !== "abbandonato")) return;   // 14 dicembre 2026: senza un obiettivo a cui legarlo non nasce niente (prima un traguardo fantasma, e un errore)
@@ -10452,7 +10717,7 @@ function promOn(p, dt){ let d = promDay(p); const t = new Date(dt.getFullYear(),
 const promOpen = p => !!p.due && !p.fatto;
 const promList = () => reminders.filter(p => promOpen(p) && okArea(p.area || "P")).sort((x, y) => promAt(x) - promAt(y));
 const promLblD = (d, m) => { const n = Math.round((d - TD) / 864e5);
-  return `${n === -1 ? T("ieri", "yesterday") : n === 0 ? T("oggi", "today") : n === 1 ? T("domani", "tomorrow") : `${GD3[d.getDay()]} ${d.getDate()}`} · ${hhmm(m)}`; };
+  return `${n === -1 ? T("ieri", "yesterday") : n === 0 ? T("oggi", "today") : n === 1 ? T("domani", "tomorrow") : dayShort(d)} · ${hhmm(m)}`; };
 const promLbl = p => promLblD(promDay(p), promMin(p));
 const hmOf = ms => { const x = new Date(ms); return x.getHours() * 60 + x.getMinutes(); };
 /* le scelte rapide del "+": tra un'ora (al quarto d'ora), stasera alle 18 (finché è prima delle 17), domani alle 9 */
@@ -10473,7 +10738,7 @@ function promUndo(p){
 }
 /* i tasselli delle proprietà: oggi solo la descrizione (un tocco la copia) */
 const promTas = p => p.desc ? `<span class="ptas"><button class="ptile" data-pcopy="${p.id}" aria-label="${T("Copia la descrizione", "Copy the description")}">${ICO("note", 14, 2)}</button></span>` : "";
-const promRow = p => { const dd = `<span class="dd ${promLate(p) ? "late" : ""}">${promLbl(p)}${p.rip && p.rip.unit ? ICO("rep", 11, 2.2) : ""}</span>`, tas = promTas(p);
+const promRow = p => { const dd = `<span class="dd ${promLate(p) ? "late" : ""} ${annoD(promDay(p)) ? "yr" : ""}">${promLbl(p)}${p.rip && p.rip.unit ? ICO("rep", 11, 2.2) : ""}</span>`, tas = promTas(p);
   return `<div class="act drow prom ${tas ? "pt" : ""}" data-pedit="${p.id}"><span class="ring" data-pdone="${p.id}" role="checkbox" aria-checked="false" aria-label="${T("Segna come fatto", "Mark as done")}"></span>
   <span class="dmain"><span class="t">${esc(p.t)}</span><small>${ICO("bell", 11, 2)}${T("Promemoria", "Reminder")}</small></span>
   ${tas ? `<span class="ptx">${dd}${tas}</span>` : dd}</div>`; };
@@ -10486,8 +10751,8 @@ function copyText(s){
 }
 function openPromEdit(id){
   const p = PR(id); if (!p) return; clearPops();
-  const d = promDay(p), rep = repKeyOf(p.rip), due = d ? promKey(d) : "";
-  state.qadd = {...qDefaults("promemoria"), edit: p.id, t: p.t, desc: p.desc || "", due, due0: due, time: promMin(p), rep, rep0: rep, area: p.area || "P"};
+  const o = qDi.promemoria(p);
+  state.qadd = {...qDefaults("promemoria"), edit: p.id, ...o, o, due0: o.due, rep0: o.rep};
   state.qanim = true; K.suono.premi(); render();
 }
 /* spuntare un promemoria: l'anello si riempie, il titolo si barra, la riga scivola via verso l'Archivio */
@@ -10514,8 +10779,8 @@ function renderActions(onlyRip){
   const gut = (a, prev) => {
     if (!a.due) return "<div></div>";
     const d = dueDate(a.due), same = prev && prev.due === a.due, n = days(d);
-    const rel = n < 0 ? T("scaduta", "overdue") : n === 0 ? T("oggi", "today") : n === 1 ? T("domani", "tomorrow") : n <= 7 ? `<i class="lo">${T(`tra ${n} giorni`, `in ${n} days`)}</i><i class="sh">${T(`tra ${n} gg`, `in ${n}d`)}</i>` : MS3[d.getMonth()];
-    return `<div class="gut ${same?"rep":""}"><b>${GD3[d.getDay()]} ${d.getDate()}</b><span class="${n<=2?"s":""}">${rel}</span></div>`;
+    const rel = n < 0 ? T("scaduta", "overdue") : n === 0 ? T("oggi", "today") : n === 1 ? T("domani", "tomorrow") : n <= 7 ? `<i class="lo">${T(`tra ${n} giorni`, `in ${n} days`)}</i><i class="sh">${T(`tra ${n} gg`, `in ${n}d`)}</i>` : `${MS3[d.getMonth()]}${annoD(d).replace(",", "")}`;
+    return `<div class="gut ${same?"rep":""}"><b>${GD3[d.getDay()]} ${d.getDate()}</b>${n <= 7 && annoD(d) ? `<span>${MS3[d.getMonth()]}${annoD(d).replace(",", "")}</span>` : ""}<span class="${n<=2?"s":""}">${rel}</span></div>`;
   };
   // senza la giornata accanto (tolta il 1 dicembre 2026), "oggi" mette il blocco oggi, nel primo spazio libero
   const plusLbl = `${I.calIn}${T("oggi", "today")}`;
@@ -10548,9 +10813,9 @@ function renderActions(onlyRip){
   const plan = vis.filter(a => a.stato === "pianificata"), done = vis.filter(a => a.stato === "fatta");
   // i promemoria sul Mac (9 dicembre 2026): in cima a destra, i prossimi sei; sul telefono stanno in Scadenze
   const pl = phoneMQ.matches ? [] : promList(), arch = !phoneMQ.matches && archItems().length;
-  const promAside = pl.length || arch ? `<div class="gh">${T("Promemoria", "Reminders")}${pl.length ? `<span class="n">${pl.length}</span>` : ""}${arch ? `<button class="parch" data-darch><span>${T("Archivio", "Archive")}</span>${ICO("chev", 13, 2)}</button>` : ""}</div>${pl.length ? `<div class="card">${pl.slice(0, 6).map(p => { const du = `<span class="du ${promLate(p) ? "late" : ""}">${promLbl(p)}${p.rip && p.rip.unit ? ICO("rep", 11, 2.2) : ""}</span>`, tas = promTas(p);
+  const promAside = pl.length || arch ? `<div class="gh">${T("Promemoria", "Reminders")}${pl.length ? `<span class="n">${pl.length}</span>` : ""}${arch ? `<button class="parch" data-darch><span>${T("Archivio", "Archive")}</span>${ICO("chev", 13, 2)}</button>` : ""}</div>${pl.length ? `<div class="card">${pl.map(p => { const du = `<span class="du ${promLate(p) ? "late" : ""}">${promLbl(p)}${p.rip && p.rip.unit ? ICO("rep", 11, 2.2) : ""}</span>`, tas = promTas(p);
       return `<div class="rw nog prom ${tas ? "pt" : ""}" data-pedit="${p.id}"><span class="ring" data-pdone="${p.id}" role="checkbox" aria-checked="false" aria-label="${T("Segna come fatto", "Mark as done")}"></span>
-      <div><div class="tt">${esc(p.t)}</div></div>${tas ? `<span class="ptx">${du}${tas}</span>` : du}</div>`; }).join("")}${pl.length > 6 ? `<div class="pmore">${T(`altri ${pl.length - 6}`, `${pl.length - 6} more`)}</div>` : ""}</div>` : ""}` : "";
+      <div><div class="tt">${esc(p.t)}</div></div>${tas ? `<span class="ptx">${du}${tas}</span>` : du}</div>`; }).join("")}</div>` : ""}` : "";
   const aside = onlyRip ? "" : `<div class="aside">
     ${promAside}
     ${sec(T("In corso", "In progress"), prog, {h:"", row:{nog:true, noplus:true}})}
@@ -10691,6 +10956,115 @@ function gBody(e){
   body.extendedProperties = {private: {...((body.extendedProperties || {}).private || {}), kemo: em, ...(e.cal ? {kcal: e.cal} : {})}};   // kcal: il calendario di Kairos (8 dicembre 2026)
   return body;
 }
+/* 18 dicembre 2026 (Francesco, dalla Bacheca: «salva solo l'ultimo pezzo di aggiornamento e sovrascrive quello di prima»): anche gli eventi
+   di Google si uniscono campo per campo, come i dati di Kairos (app/store.js). Prima ogni salvataggio rimandava a Google quasi tutta la
+   scheda: la descrizione cambiata sul telefono spariva se sul Mac, prima di rileggere, spostavi l'ora. Ora:
+   - la base è quello che Google aveva l'ultima volta che l'hai letto (GEV, e nella coda «gcoda» per gli eventi in attesa);
+   - prima di scrivere si rilegge l'evento: i campi che non hai toccato prendono il valore di Google, a Google va solo quello che hai cambiato;
+   - invitati e link si uniscono come elenchi (quelli aggiunti altrove restano, quelli che hai tolto tu se ne vanno);
+   - lo stesso campo cambiato qui e altrove: resta quello fatto qui (anche se aspettava da ore senza rete), e l'avviso dei due valori lo dice (urtoAdd).
+   pers: la scheda aperta, dove il titolo di un evento di altri è quello solo tuo (withTit), non quello di Google */
+const gQ = e => e.d != null ? iso(addD(WEEK0, e.d)) : e.date;
+const gNoCr = s => String(s || "").replace(/\r\n?/g, "\n");
+const GCAMPI = {
+  quando: [e => JSON.stringify(e.allDay ? [gQ(e), 1, e.days || 1] : [gQ(e), e.s, e.dur]),
+    (e, f) => { e.d = dOff(fromIso(gQ(f))); if ("date" in e) e.date = gQ(f); e.s = f.s; e.dur = f.dur; e.allDay = !!f.allDay; e.days = f.days || 1; }],
+  t: [(e, p) => JSON.stringify(p || !(e.guest || e.oth) ? [e.t || "", e.emoji || ""] : [e.gt || "", e.gemoji || ""]),
+    (e, f, p) => { if (p || !(f.guest || f.oth)) { e.t = f.t; e.emoji = f.emoji; } if (f.gt !== undefined) { e.gt = f.gt; e.gemoji = f.gemoji; } }],
+  cal: [e => e.cal || "", (e, f) => { e.cal = f.cal; if (f.acc) e.acc = f.acc; }],
+  loc: [e => e.loc || "", (e, f) => { e.loc = f.loc || ""; }],
+  desc: [e => gNoCr(e.desc), (e, f) => { e.desc = f.desc || ""; }],
+  busy: [e => e.busy === "libero" ? "libero" : "occupato", (e, f) => { e.busy = f.busy; }],
+  vis: [e => visK(e.vis), (e, f) => { e.vis = visK(f.vis); }],
+  meet: [e => !!e.meet, (e, f) => { e.meet = f.meet || ""; e.hangout = f.hangout || ""; }],
+  ans: [e => e.ans || "", (e, f) => { e.ans = f.ans; }]};
+const GLISTE = {guests: g => String(g[1] || "").toLowerCase(), links: l => l[1]};
+const GPERM = {mod: false, inv: true, see: true};
+// quello che arriva da Google e non si cambia nella scheda: di chi è l'evento, dove sta, la tua risposta da invitato, il link di Meet
+const GDA = ["calId", "guest", "oth", "org", "selfMail", "gans", "gbusy", "meAtt", "pend", "me", "kl", "series", "ost", "hangout"];
+function gUnisci(e, B, F, pers){
+  const urti = [], diff = new Set();
+  for (const [k, [v, set]] of Object.entries(GCAMPI)) { if (k === "ans" && !F.guest) continue;
+    const m = v(e, pers), b = v(B, pers), f = v(F, pers);
+    if (m === b || m === f) { set(e, F, pers); continue; }
+    diff.add(k); if (f !== b) urti.push(k); }
+  for (const [k, key] of Object.entries(GLISTE)) {
+    const lb = B[k] || [], lm = e[k] || [], lf = F[k] || [], kb = new Set(lb.map(key)), km = new Set(lm.map(key)), kf = new Set(lf.map(key));
+    const out = [...lf.filter(x => !kb.has(key(x)) || km.has(key(x))), ...lm.filter(x => !kb.has(key(x)) && !kf.has(key(x)))];
+    e[k] = out; if (out.map(key).join("\n") !== lf.map(key).join("\n")) diff.add(k); }
+  if (e.perm || F.perm) { const pm = e.perm || F.perm || GPERM, pb = B.perm || F.perm || GPERM, pf = F.perm || GPERM, out = {};
+    Object.keys(GPERM).forEach(k => { out[k] = !!pm[k] === !!pb[k] ? !!pf[k] : !!pm[k]; if (out[k] !== !!pf[k]) diff.add("perm"); });
+    e.perm = out; }
+  if (!pers) { GDA.forEach(k => { if (k in F) e[k] = F[k]; else delete e[k]; });
+    if (e.guest || e.oth) { const w = withTit(e); e.t = w.t; e.emoji = w.emoji; } }
+  return {urti, diff};
+}
+// i campi in cui e non è come ref (a Google va solo questo)
+function gDiff(e, ref){ const d = new Set();
+  for (const [k, [v]] of Object.entries(GCAMPI)) if (k !== "ans" && v(e) !== v(ref)) d.add(k);
+  for (const [k, key] of Object.entries(GLISTE)) if ((e[k] || []).map(key).join("\n") !== (ref[k] || []).map(key).join("\n")) d.add(k);
+  if (e.perm && Object.keys(GPERM).some(k => !!e.perm[k] !== !!(ref.perm || GPERM)[k])) d.add("perm");
+  return d; }
+/* il corpo da mandare a Google con i soli campi cambiati. raw: l'evento come l'ha Google (per una serie, l'evento principale); ref: il
+   punto di partenza, quello da cui si contano gli invitati e i link aggiunti o tolti (che si tolgono o aggiungono a quelli di raw) */
+function gCorpo(e, campi, raw, ref){
+  const all = gBody(e), b = {}, pv = {};
+  if (campi.has("t")) { b.summary = all.summary; pv.kemo = all.extendedProperties.private.kemo; }
+  [["loc", "location"], ["desc", "description"], ["busy", "transparency"], ["vis", "visibility"]].forEach(([k, g]) => { if (campi.has(k)) b[g] = all[g]; });
+  if (campi.has("perm")) [["mod", "guestsCanModify"], ["inv", "guestsCanInviteOthers"], ["see", "guestsCanSeeOtherGuests"]].forEach(([k, g]) => { if (!!e.perm[k] !== !!(ref.perm || GPERM)[k]) b[g] = !!e.perm[k]; });
+  if (campi.has("quando")) Object.assign(b, gTime(addD(WEEK0, e.d), e.s, e.dur, e.allDay, e.days));
+  if (campi.has("guests")) { const key = GLISTE.guests, kr = new Set((ref.guests || []).map(key)), ke = new Set((e.guests || []).map(key));
+    const via = new Set([...kr].filter(k => !ke.has(k))), att = (raw.attendees || []).filter(a => a.self || !via.has(String(a.email || "").toLowerCase()));
+    const ci = new Set(att.map(a => String(a.email || "").toLowerCase()));
+    b.attendees = [...att, ...(e.guests || []).filter(g => !kr.has(key(g)) && !ci.has(key(g))).map(g => ({email: g[1]}))]; }
+  if (campi.has("links")) { let kl = []; try { kl = JSON.parse(((raw.extendedProperties || {}).private || {}).klinks || "[]"); } catch (er) {}
+    const ora = [...(raw.attachments || []).map(a => [a.title || a.fileUrl, a.fileUrl, 1]), ...kl], key = GLISTE.links;
+    const kr = new Set((ref.links || []).map(key)), ke = new Set((e.links || []).map(key)), ko = new Set(ora.map(key));
+    const out = [...ora.filter(l => !kr.has(key(l)) || ke.has(key(l))), ...(e.links || []).filter(l => !kr.has(key(l)) && !ko.has(key(l)))];
+    const g = gBody({...e, links: out, kl: kl.length > 0}); b.attachments = g.attachments; if ("klinks" in g.extendedProperties.private) pv.klinks = g.extendedProperties.private.klinks; }
+  if (campi.has("meet") && e.meet && !e.hangout) b.conferenceData = {createRequest: {requestId: newId("m"), conferenceSolutionKey: {type: "hangoutsMeet"}}};
+  if (Object.keys(b).length || campi.has("cal")) { if (e.cal) pv.kcal = e.cal; }
+  if (Object.keys(pv).length) b.extendedProperties = {private: pv};
+  return b;
+}
+// un evento come lo dà Google, nella forma di Kairos (come in gread)
+function gRec(ev, calId){
+  const cals = KGC.cals || [], c = cals.find(x => x.id === calId), W = new Set(cals.filter(x => x.ruolo === "owner" || x.ruolo === "writer").map(x => x.id));
+  const x = fromG(ev, kcalOf(ev, (c && kOfG(c, cals)) || BASE.L, calId, cals), W); x.calId = calId; return x;
+}
+// rilegge un evento da Google; cancellato o sparito: 404, come per una scrittura rifiutata
+async function gFresco(calId, id){
+  const ev = await KG.get(calId, id);
+  if (!ev || ev.status === "cancelled") throw Object.assign(new Error("google"), {code: "google", status: 404});
+  return {ev, rec: gRec(ev, calId)};
+}
+const gBaseOf = id => GEV.find(x => x.id === id);
+function gBasePut(r){ const x = {...r}; delete x.d; const i = GEV.findIndex(y => y.id === r.id); if (i >= 0) GEV[i] = x; else GEV.push(x); }
+const gVia = new WeakSet();   // gli eventi che Google, rileggendoli, non aveva più: se la rilettura non li trova altrove, lo dice l'avviso
+// l'avviso dei due valori, per un evento
+function evVal(k, e){
+  if (k === "quando") { const d = fromIso(gQ(e)); return e.allDay ? `${dayName(d)}${T(", tutto il giorno", ", all day")}` : `${dayName(d)} ${hhmm(e.s)} – ${hhmm((e.s + e.dur) % 1440)}`; }
+  if (k === "t") { const t = e.oth || e.guest ? [e.gt, e.gemoji] : [e.t, e.emoji]; return ((t[1] ? t[1] + " " : "") + (t[0] || "")).trim() || T("niente", "nothing"); }
+  if (k === "busy") return e.busy === "libero" ? T("libero", "free") : T("occupato", "busy");
+  if (k === "vis") return {predefinita: T("visibilità predefinita", "default visibility"), pubblica: T("pubblico", "public"), privata: T("privato", "private")}[visK(e.vis)];
+  if (k === "ans") return {accepted: T("sì", "yes"), tentative: T("forse", "maybe"), declined: T("no", "no")}[e.ans] || T("nessuna", "none");
+  if (k === "desc") return String(e.desc || "").replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "");
+  return e[k] || T("niente", "nothing");
+}
+function urtoEv(e, F, ks, scheda){ if (!ks.length) return;
+  urtoAdd(ks.map(k => ({id: e.id || (F && F.id), nome: (e.t || "").trim() || (F && F.t) || "", campo: k, resta: evVal(k, e), altra: evVal(k, F), g: true, ...(scheda ? {scheda: true} : {})}))); }
+/* la scheda aperta su un evento: i campi che non hai toccato prendono i valori nuovi (come qAggiorna per azioni e promemoria). o0: l'evento
+   com'era quando l'hai aperta, o all'ultimo aggiornamento. subito: al Salva, quando l'avviso non deve più dire «se salvi» */
+const evSnap = o => ({...newDraft(o.d, o.s, o.dur), ...JSON.parse(JSON.stringify(o)), cal: calOfEvent(o)});
+function evAggiorna(subito){
+  const dr = state.evDraft; if (!dr || dr.ref == null || !dr.o0) return;
+  const o = gevents[dr.ref]; if (!o) return;
+  const F = evSnap(o); if (JSON.stringify(F) === JSON.stringify(dr.o0)) return;
+  const {urti} = gUnisci(dr, dr.o0, F, true);
+  ["gt", "gemoji", "org", "guest", "oth", "hangout"].forEach(k => { if (k in F) dr[k] = F[k]; });
+  urtoEv({...dr, id: o.id}, F, urti, !subito);
+  dr.o0 = F; dr._o = evDsig(F);
+}
 /* 6 dicembre 2026: le serie come in Google. Una volta di una serie ha l'inizio originale (originalStartTime, o in fondo all'id);
    "tutti" cambia l'evento principale (l'orario spostato di quanto si è spostata questa volta), "seguenti" chiude la serie il giorno
    prima (UNTIL) e ne apre una nuova da qui con la stessa regola, "tronca" la chiude e basta */
@@ -10705,6 +11079,15 @@ async function serOp(o){
   let op = o.op;
   if ((op === "seguenti" || op === "tronca") && (!ost || ost <= mStart)) op = op === "tronca" ? "via" : "tutti";   // dalla prima volta: è tutta la serie
   if (op === "via") { await KG.remove(o.calId, o.series); return; }
+  /* 18 dicembre 2026: si rilegge anche la volta da cui parte la modifica. I campi che non hai toccato prendono quello che ha Google, e a
+     «tutti gli eventi» va solo quello che hai cambiato. Se la volta non c'è più (la serie è stata spostata altrove), «da qui in poi»
+     non saprebbe più da dove tagliare: si ferma e lo dice */
+  let Fi = null, sparita = false;
+  if (o.id) try { const ev = await KG.get(o.calId, o.id); if (ev && ev.status !== "cancelled") Fi = gRec(ev, o.calId); }
+    catch (er) { if (!gRefused(er) || er.status !== 404) throw er; sparita = true; }
+  if (sparita && op !== "tutti") throw Object.assign(new Error("serie"), {code: "google", status: 409, serie: true});
+  if (o.x && Fi) { const u = gUnisci(o.x, o.base || Fi, Fi); urtoEv({...o.x, id: o.id}, Fi, u.urti); o.base = Fi; }
+  const ref = Fi || o.base || null;
   const su = o.notify || "all", x = o.x || {}, calId = calIdOf(x.cal) || o.calId;
   const meet = b => { if (x.meet && x.meet !== o.hangout) b.conferenceData = {createRequest: {requestId: newId("m"), conferenceSolutionKey: {type: "hangoutsMeet"}}};
     else if (x.meet && m.conferenceData) { const {createRequest, ...cd} = m.conferenceData; b.conferenceData = cd; } return b; };
@@ -10718,13 +11101,14 @@ async function serOp(o){
     await KG.insert(calId, meet({...gBody(x), ...gTime(date, x.s, x.dur, x.allDay, x.days)}), su); return;
   }
   if (op === "tutti") {
-    const dd = x.d - o.old.d, moved = dd || x.s !== o.old.s || x.dur !== o.old.dur || !!x.allDay !== o.old.allDay || (x.days || 1) !== o.old.days;
-    const body = gBody(x);
+    const campi = ref ? gDiff(x, ref) : null, dd = x.d - (ref ? dOff(fromIso(ref.date)) : o.old.d);
+    const moved = campi ? campi.has("quando") : dd || x.s !== o.old.s || x.dur !== o.old.dur || !!x.allDay !== o.old.allDay || (x.days || 1) !== o.old.days;
+    const body = campi ? gCorpo(x, campi, m, ref) : gBody(x); delete body.start; delete body.end;
     if (moved) { const nd = addD(mDay, dd); Object.assign(body, gTime(nd, x.s, x.dur, x.allDay, x.days)); if (dd) body.recurrence = rec.map(r => fixByday(r, nd)); }
     if (nr) body.recurrence = [RRULE(nr, addD(mDay, dd))];
     if (x.meet && x.meet !== o.hangout) meet(body);
     if (calId !== o.calId) await KG.move(o.calId, o.series, calId);
-    await KG.patch(calId, o.series, body, su); return;
+    if (Object.keys(body).length) await KG.patch(calId, o.series, body, su); return;
   }
   // chiude la serie prima di questa volta
   await KG.patch(o.calId, o.series, {recurrence: cutRec()}, su);
@@ -10748,7 +11132,7 @@ allBlocks().forEach(b => { if (b.gid) bkSet(b); });
 const gDirty = e => !e.id || e.gsig !== evSig(e, addD(WEEK0, e.d));
 let gqLast = null;
 function gQueue(){
-  const q = JSON.stringify({w0: iso(WEEK0), ev: gevents.filter(gDirty).map(e => { const {d, ...r} = e; return {...r, date: iso(addD(WEEK0, d))}; }), del: GDEL, ser: GSER});
+  const q = JSON.stringify({w0: iso(WEEK0), ev: gevents.filter(gDirty).map(e => { const {d, ...r} = e, base = e.id ? gBaseOf(e.id) : null; return {...r, date: iso(addD(WEEK0, d)), ...(base ? {base} : {})}; }), del: GDEL, ser: GSER});
   if (q === gqLast) return Promise.resolve();
   gqLast = q; return KS.set("gcoda", JSON.parse(q));
 }
@@ -10766,7 +11150,7 @@ function gsync(){
 /* 13 dicembre 2026: ogni scrittura ha il suo try. Prima il primo rifiuto di Google fermava tutte le scritture dopo, a ogni giro, senza
    dirlo; ora quella cosa resta com'è qui, l'avviso in basso lo dice, e il giro va avanti */
 async function gsyncRun(){
-  gBusy = true; let changed = false, reread = false, no = "";
+  gBusy = true; let changed = false, reread = false, no = "", visto = false;
   try {
     // blocchi di Kairos
     const now = allBlocks();
@@ -10795,41 +11179,69 @@ async function gsyncRun(){
         else no = T(`Google non ha accettato «${a.t}»: resta solo qui`, `Google didn't accept “${a.t}”: it stays only here`); }
     }
     // impegni di Google creati, cambiati o cancellati qui
-    for (const e of gevents) {
-      const date = addD(WEEK0, e.d), sig = evSig(e, date), calId = calIdOf(e.cal) || e.calId; if (!calId) continue;
+    /* 18 dicembre 2026: un evento che c'è già su Google si rilegge prima di scriverlo, si unisce campo per campo (gUnisci) e a Google va
+       solo quello che hai cambiato. Prima andava quasi tutta la scheda, e una modifica fatta altrove nel frattempo spariva */
+    for (const e0 of gevents) {
+      let e = e0, date = addD(WEEK0, e.d), sig = evSig(e, date), calId = calIdOf(e.cal) || e.calId; if (!calId) continue;
+      if (e.guest ? !(e.id && e.gsig !== sig) : (e.id && e.gsig === sig && !(e.rep !== "serie" && RRULE(e.rep, date) && !e.repSent))) continue;
+      if (gRej.get(e) === sig) continue;   // Google l'ha già rifiutato così com'è
+      let raw = null, campi = null;
+      if (e.id) {
+        try { const fr = await gFresco(e.calId || calId, e.id); raw = fr.ev;
+          const i = gFind(e); if (i < 0) continue;   // eliminato mentre si rileggeva
+          e = gevents[i];
+          const sp = evSig(e, addD(WEEK0, e.d)), {urti, diff} = gUnisci(e, gBaseOf(e.id) || fr.rec, fr.rec); gBasePut(fr.rec); campi = diff; changed = true;
+          if (evSig(e, addD(WEEK0, e.d)) !== sp) visto = true;   // è arrivato qualcosa da Google: la pagina si ridisegna alla fine del giro
+          urtoEv(e, fr.rec, urti);
+          if (state.evDraft && gevents[state.evDraft.ref] === e && !typingNow()) evAggiorna();
+          date = addD(WEEK0, e.d); sig = evSig(e, date); calId = calIdOf(e.cal) || e.calId;
+        } catch (er) { if (!gRefused(er)) throw er; console.warn("Google, rilettura", er); gRej.set(e, sig);
+          if (er.status === 404) { gVia.add(e); reread = true; }   // non c'è più, o è stato spostato: la rilettura lo trova o lo toglie (applyGoogle)
+          else no = T(`Google non ha accettato «${e.oth || e.guest ? e.gt || e.t : e.t}»: resta solo qui`, `Google didn't accept “${e.oth || e.guest ? e.gt || e.t : e.t}”: it stays only here`);
+          continue; }
+      }
       if (e.guest) {   // 7 dicembre 2026: da invitato solo la tua risposta (attendeesOmitted: solo te, gli altri restano come sono) e occupato/libero
-        if (e.id && e.gsig !== sig) { const b = {};
-          if (e.busy !== e.gbusy) b.transparency = e.busy === "libero" ? "transparent" : "opaque";
-          if (e.ans && e.ans !== e.gans && e.selfMail) { b.attendeesOmitted = true; b.attendees = [{email: e.selfMail, responseStatus: e.ans}]; }
-          try { if (Object.keys(b).length) { gSeq++; await KG.patch(e.calId || calId, e.id, b, b.attendees ? "all" : "none"); }   // la risposta arriva a chi organizza, come da Google
-            e.gbusy = e.busy; e.gans = e.ans; }
-          catch (er) { if (!gRefused(er)) throw er; console.warn("Google, risposta", er);   // rifiutata: torna quella che ha Google
-            e.busy = e.gbusy; e.ans = e.gans; toast(T("Google non ha accettato la tua risposta", "Google didn't accept your answer")); }
-          e.gsig = evSig(e, date); changed = true; }
+        const b = {};
+        if (e.busy !== e.gbusy) b.transparency = e.busy === "libero" ? "transparent" : "opaque";
+        if (e.ans && e.ans !== e.gans && e.selfMail) { b.attendeesOmitted = true; b.attendees = [{email: e.selfMail, responseStatus: e.ans}]; }
+        try { if (Object.keys(b).length) { gSeq++; await KG.patch(e.calId || calId, e.id, b, b.attendees ? "all" : "none"); }   // la risposta arriva a chi organizza, come da Google
+          e.gbusy = e.busy; e.gans = e.ans; }
+        catch (er) { if (!gRefused(er)) throw er; console.warn("Google, risposta", er);   // rifiutata: torna quella che ha Google
+          e.busy = e.gbusy; e.ans = e.gans; toast(T("Google non ha accettato la tua risposta", "Google didn't accept your answer")); }
+        e.gsig = evSig(e, date); changed = true;
         continue; }
       const needNew = !e.id, rr = e.rep !== "serie" ? RRULE(e.rep, date) : null, needRep = !!rr && !e.repSent;   // la ripetizione parte una volta sola (repSent), fuori dalla firma: così gli eventi già salvati non sembrano cambiati
-      if (!needNew && e.gsig === sig && !needRep) continue;
-      if (gRej.get(e) === sig) continue;   // Google l'ha già rifiutato così com'è
-      const body = {...gBody(e), ...gTime(date, e.s, e.dur, e.allDay, e.days)};
-      if (e.meet && !e.hangout) body.conferenceData = {createRequest: {requestId: newId("m"), conferenceSolutionKey: {type: "hangoutsMeet"}}};
+      if (!needNew && !campi.size && !needRep) { e.gsig = sig; delete e.notify; continue; }   // era già tutto su Google
+      let body;
+      if (needNew) { body = {...gBody(e), ...gTime(date, e.s, e.dur, e.allDay, e.days)};
+        if (e.meet && !e.hangout) body.conferenceData = {createRequest: {requestId: newId("m"), conferenceSolutionKey: {type: "hangoutsMeet"}}}; }
+      else body = gCorpo(e, campi, raw, gBaseOf(e.id));
       if (needRep) body.recurrence = [rr];
       try {
         if (needNew) {
           gSeq++; const ev = await KG.insert(calId, body); e.id = ev.id; e.calId = calId; e.gsig = sig; e.hangout = ev.hangoutLink || ""; if (e.hangout) e.meet = e.hangout; gKnown.set(e.id, calId); changed = true;
+          gBasePut(gRec(ev, calId));
           if (needRep) { e.repSent = true; reread = true; }
         } else {
           if (e.calId && e.calId !== calId) { gSeq++; await KG.move(e.calId, e.id, calId); e.calId = calId; }
-          gSeq++; const ev = await KG.patch(calId, e.id, body, e.notify); e.gsig = sig; delete e.notify; if (ev && ev.hangoutLink) e.meet = e.hangout = ev.hangoutLink; gKnown.set(e.id, calId); changed = true;
-          if (needRep) { e.repSent = true; reread = true; }
+          const sent = JSON.parse(JSON.stringify(e)), su = e.notify;
+          gSeq++; const ev = Object.keys(body).length ? await KG.patch(calId, e.id, body, su) : raw;
+          /* quello che Google ha adesso diventa la base; quello che hai cambiato mentre si scriveva resta da scrivere */
+          const R = gRec(ev || raw, calId); if (sent.meet && !R.meet) { R.meet = sent.meet; }   // il link di Meet nuovo arriva con la rilettura
+          const i = gFind(e), live = i < 0 ? null : gevents[i];
+          if (live) { gUnisci(live, sent, R); live.gsig = evSig(R, fromIso(R.date)); if (live.notify === su) delete live.notify; if (needRep) live.repSent = true; gKnown.set(live.id, calId); }
+          gBasePut(R); changed = true;
+          if (needRep) reread = true;
         }
-      } catch (er) { if (!gRefused(er)) throw er; console.warn("Google, evento", er); gRej.set(e, sig);
+      } catch (er) { if (!gRefused(er)) throw er; console.warn("Google, evento", er); gRej.set(e, evSig(e, addD(WEEK0, e.d)));
         const t = e.oth ? e.gt || e.t : e.t;   // l'evento resta com'è qui e resta in coda: riparte quando lo cambi o alla prossima apertura
-        if (!needNew && er.status === 404) { reread = true; no = T(`«${t}» su Google non c'è più`, `“${t}” is no longer on Google`); }
+        if (!needNew && er.status === 404) { gVia.add(e); reread = true; }
         else no = T(`Google non ha accettato «${t}»: resta solo qui`, `Google didn't accept “${t}”: it stays only here`); }
     }
     // le serie: tutte le volte, o da una in poi (6 dicembre 2026)
     while (GSER.length) { const o = GSER[0];
-      try { gSeq++; await serOp(o); } catch (er) { if (!gRefused(er)) throw er; console.warn("Google, serie", er); toast(T("Google non ha accettato la modifica della serie", "Google didn't accept the change to the series")); }
+      try { gSeq++; await serOp(o); } catch (er) { if (!gRefused(er)) throw er; console.warn("Google, serie", er);
+      toast(er.serie ? T("La serie è cambiata altrove: rifai la modifica", "The series changed elsewhere: make the change again") : T("Google non ha accettato la modifica della serie", "Google didn't accept the change to the series")); }
       GSER.shift(); changed = true; reread = true; }
     while (GDEL.length) { const [cal, id, t, blk] = GDEL[0];
       if (cal) try { gSeq++; await KG.remove(cal, id); }
@@ -10848,7 +11260,7 @@ async function gsyncRun(){
     gBusy = false;
     gQueue();   // la coda com'è dopo questo giro: quello che è arrivato esce, quello che non è partito resta
     if (changed) KS.save(collect());
-    if (no) toast(no);
+    if (no) toast(no); else if (visto && !typingNow()) render();
     if (gAgain) { gAgain = false; setTimeout(gsync, 50); }
     if (reread) { const rr = () => { if (state.evDraft) setTimeout(rr, 1000); else gread(); }; setTimeout(rr, 400); }   // 7 dicembre 2026: a scheda aperta riprova finché si chiude   // una serie nuova: le sue volte (con lo stesso link) arrivano subito, non fra 5 minuti
   }
@@ -10943,21 +11355,32 @@ async function gread(){
    aperta e la domanda dopo uno spostamento seguono il loro evento nel posto nuovo (prima la scheda si chiudeva e la domanda finiva
    su un altro evento); si chiudono solo se quell'evento su Google non c'è più */
 function applyGoogle(){
+  let no = "";
   const dr = state.evDraft, drEv = dr && dr.ref != null ? gevents[dr.ref] : null, mv = state.mvAsk, mvEv = mv ? mv.ev || gevents[mv.i] : null;
-  const pend = gevents.filter(gDirty);
+  const pend = gevents.filter(gDirty), prima = new Map(GEV.map(x => [x.id, x]));   // prima: quello che Google aveva alla lettura di prima, la base dell'unione
   GEV.length = 0; GEV.push(...KGC.eventi);
   gevents = GEV.map(e => withTit({...e, d: dOff(fromIso(e.date)), gsig: evSig(e, fromIso(e.date))}));
-  { const at = new Map(gevents.map((e, i) => [e.id, i]));
+  { const at = new Map(gevents.map((e, i) => [e.id, i])), urti = [];
     pend.forEach(p => { if (!p.id) { gevents.push(p); return; }
-      const i = at.get(p.id); if (i == null) return;   // su Google non c'è più: la modifica non ha più dove andare
-      const f = gevents[i]; p.calId = f.calId; p.gsig = f.gsig; if (p.guest) { p.gbusy = f.gbusy; p.gans = f.gans; }   // resta com'è qui; da Google solo dove sta e la firma di quello che ha
-      gevents[i] = p; }); }
+      const B = prima.get(p.id); let i = at.get(p.id);
+      /* 18 dicembre 2026: una volta di una serie spostata altrove (tutta la serie a un'altra ora) cambia id: è la volta della stessa serie nello
+         stesso giorno, se ce n'è una sola */
+      if (i == null && p.series && B) { const c = gevents.map((x, n) => n).filter(n => gevents[n].series === p.series && gevents[n].date === B.date && !gDirty(gevents[n]) && !pend.some(q => q.id === gevents[n].id));
+        if (c.length === 1) { i = c[0]; p.id = gevents[i].id; p.ost = gevents[i].ost; } }
+      if (i == null) { if (gVia.has(p)) no = T(`«${p.oth || p.guest ? p.gt || p.t : p.t}» su Google non c'è più`, `“${p.oth || p.guest ? p.gt || p.t : p.t}” is no longer on Google`); return; }   // su Google non c'è più: la modifica non ha più dove andare
+      const f = gevents[i], R = GEV[i]; if (p.calId !== f.calId) gRej.delete(p);   // spostato in un altro calendario: si riprova lì
+      /* 18 dicembre 2026: i campi che qui non hai toccato prendono quello che è arrivato da Google; quelli che hai cambiato restano tuoi */
+      const u = gUnisci(p, B || R, R); if (u.urti.length) urti.push([p, R, u.urti]);
+      p.gsig = f.gsig; gVia.delete(p);
+      gevents[i] = p; });
+    urti.forEach(([p, R, ks]) => urtoEv(p, R, ks)); }
   if (GDEL.length) { const via = new Set(GDEL.map(x => x[1])); gevents = gevents.filter(e => !via.has(e.id) && !(e.series && via.has(e.series))); }
   gKnown.clear(); gevents.forEach(e => { if (e.id) gKnown.set(e.id, e.calId); });
   if (drEv) { const i = gFind(drEv); if (i < 0) state.evDraft = null; else dr.ref = i; }
   if (mv) { const i = gFind(mvEv); if (i < 0) { state.mvAsk = null; const o = $("#mvask"); if (o) o.remove(); } else { mv.i = i; mv.ev = gevents[i]; } }
+  evAggiorna();   // 18 dicembre 2026: la scheda aperta prende i valori nuovi dei campi che non hai toccato
   gQueue();
-  render();
+  if (no) toast(no); else render();
 }
 /* --- dati cambiati da un altro dispositivo --- */
 window.KAIROS_REMOTE = D => {
@@ -10970,6 +11393,7 @@ window.KAIROS_REMOTE = D => {
   blocks = []; FUT.length = 0;
   D.blocchi.forEach(b => { const d = fromIso(b.date), i = baseIdx(d), {date, ...r} = b; if (i >= 0) blocks.push({...r, d: i}); else FUT.push({...r, date: key(d)}); });
   legami();   // 15 dicembre 2026
+  qAggiorna();   // 16 dicembre 2026: la scheda aperta prende i valori nuovi dei campi che non hai toccato
   /* la stagione è cambiata su un altro dispositivo: si riparte. 13 dicembre 2026: solo dopo aver preso anche i blocchi. Prima la pagina si
      ricaricava coi blocchi vecchi ancora in mano e, chiudendosi, li salvava: quelli arrivati da fuori risultavano tolti */
   if (D.stagione && (D.stagione.da !== STG.da || (D.stagione.durata || 12) !== SN)) { location.reload(); return; }
@@ -10987,9 +11411,10 @@ gevents.forEach(e => { e.gsig = evSig(e, addD(WEEK0, e.d)); });
     (q.del || []).forEach(x => GDEL.push(x));
     (q.ser || []).forEach(o => { if (sh && o.x && o.old) { o.x.d += sh; o.old.d += sh; } GSER.push(o); });
     const at = new Map(gevents.map((e, i) => [e.id, i]));
-    (q.ev || []).forEach(x => { const {date, ...r} = x, e = {...r, d: dOff(fromIso(date))};
+    (q.ev || []).forEach(x => { const {date, base, ...r} = x, e = {...r, d: dOff(fromIso(date))};
       if (!e.id) { delete e.gsig; gevents.push(e); return; }
       const i = at.get(e.id); if (i == null) return;
+      const R = gBaseOf(e.id); if (R) { const u = gUnisci(e, base || R, R); if (u.urti.length) setTimeout(() => urtoEv(e, R, u.urti), 0); }   // 18 dicembre 2026: come in applyGoogle
       e.calId = gevents[i].calId; e.gsig = "in attesa"; gevents[i] = e; });
     if (GDEL.length) { const via = new Set(GDEL.map(x => x[1])); gevents = gevents.filter(e => !via.has(e.id) && !(e.series && via.has(e.series))); }
   } catch (e) { console.warn("coda di Google", e); } }
@@ -11028,6 +11453,35 @@ setInterval(() => { const n = new Date();
   if (!sameD(n, TD)) { if (mustRoll(n, {vista: document.visibilityState === "visible", rete: navigator.onLine !== false, fermo: Date.now() - lastTouch, aperto: !!(state.evDraft || state.qadd || MENU.el || typingNow() || document.querySelector("#fveil.on"))})) newDay(); return; }
   NOW_MIN = n.getHours() * 60 + n.getMinutes(); const nw = $(".now"); if (nw && document.visibilityState === "visible" && !state.evDraft && !state.qadd && !MENU.el && !typingNow()) render(); }, 60e3);   // 13 dicembre 2026: non mentre scrivi (la linea dell'ora si sposta al minuto dopo)
 
+/* 16 dicembre 2026 (Francesco, dalla Bacheca) · tirare giù la pagina sul telefono la ricarica. Prima non succedeva niente: la pagina di Goals è ferma
+   e scorrono i riquadri dentro, quindi il gesto del browser non partiva mai. Si tira dalla cima (nel Piano la stagione, che sta sopra il bordo, compare
+   e si va avanti con lo stesso dito). Non parte con una scheda, un menu o una domanda aperta, né con qualcosa scritto e non ancora aggiunto.
+   Prima di ricaricare si salva e si manda in rete quello che c'è, al massimo 4 secondi: il resto è già sul telefono e parte alla riapertura */
+let ricaricando = false;
+function ricarica(){ if (ricaricando) return; ricaricando = true; KAIROS_FLUSH();
+  Promise.race([Promise.all([KS.flush(), window.KSF ? KSF.flush() : 0, gQueue()]), new Promise(r => setTimeout(r, 4000))]).catch(() => {}).finally(() => location.reload()); }
+const aMeta = () => formOpen() && formDirty() || [...$$("#root input:not([type=checkbox]):not([type=radio]), #root textarea")].some(el => kEdited.has(el) && el.value.trim() && (el === document.activeElement || el.closest(".aadd, .msnew, .fnew")));
+{ const VIA = 76, LUNGO = 2 * Math.PI * 9; let g = null;   // VIA: quanto si tira, in px già frenati, perché lasciando ricarichi
+  const segno = () => { let el = $("#tira"); if (!el) { document.body.insertAdjacentHTML("beforeend", `<div id="tira" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-dasharray="${LUNGO}"/></svg></div>`); el = $("#tira"); } return el; };
+  const mostra = t => { const el = segno(), k = Math.min(1, t / VIA); el.className = k >= 1 ? "ok" : ""; el.style.opacity = Math.min(1, k * 1.6); el.style.transform = `translateY(${Math.min(t, VIA * 1.25) * .8 - 46}px)`;
+    el.querySelector("circle").style.strokeDashoffset = LUNGO * (1 - .86 * k); };
+  const via = () => { const el = $("#tira"); if (el) { el.className = "torna"; el.style.opacity = 0; el.style.transform = "translateY(-46px)"; } };
+  document.addEventListener("touchstart", e => { if (g) { g = null; via(); }   // un gesto rimasto a metà (la pagina ridisegnata sotto il dito)
+    if (!phoneMQ.matches || state.face !== "kai" || ricaricando || e.touches.length !== 1 || state.qadd || state.delAsk || state.confirm || MENU.el || !e.target.closest("#main, #day.gside") || e.target.closest(".reppop, .altpop") || aMeta()) return;
+    const sc = []; for (let el = e.target; el && el !== document.body; el = el.parentElement) if (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)) sc.push(el);
+    const ps = $("#pseason"), sopra = ps && sc.includes($("#pscroll")) ? ps.offsetHeight + 12 : 0;   // la stagione nascosta sopra il Piano
+    if (sc.some(el => el.scrollTop > (el.id === "pscroll" ? sopra : 0) + 1)) return;
+    const t = e.touches[0]; g = {x: t.clientX, y: t.clientY, y0: null, sc, on: false, t: 0}; }, {passive: true, capture: true});
+  document.addEventListener("touchmove", e => { if (!g) return;
+    if (e.touches.length !== 1 || document.body.classList.contains("kmove")) { g = null; via(); return; }
+    const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
+    if (!g.on) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; if (dy < 0 || Math.abs(dx) > dy) { g = null; return; } g.on = true; }
+    if (g.sc.some(el => el.scrollTop > 1)) { g.y0 = null; g.t = 0; mostra(0); return; }
+    if (g.y0 == null) g.y0 = t.clientY;   // da qui in poi la pagina è in cima: conta solo quanto si tira ancora
+    const era = g.t >= VIA; g.t = Math.max(0, t.clientY - g.y0) * .55; mostra(g.t); if (g.t >= VIA && !era) K.suono.scelta(1, 1.3); }, {passive: true, capture: true});
+  const fine = e => { const s = g; g = null; if (!s || !s.on) return; if (e.type === "touchend" && s.t >= VIA) { segno().className = "ok va"; ricarica(); } else via(); };
+  document.addEventListener("touchend", fine, true); document.addEventListener("touchcancel", fine, true); }
+
 document.addEventListener("keydown", e => {
   if ((e.key === "n" || e.key === "N") && !e.metaKey && !e.ctrlKey && !e.altKey && state.face === "kai" && !state.qadd && !e.target.closest("input, textarea, select, [contenteditable]")) {
     e.preventDefault(); openQuick("azione"); } });
@@ -11052,7 +11506,47 @@ document.addEventListener("keydown", e => { if (e.key !== "Escape") return;
   else if (state.gopen && state.screen === "obiettivi") guardForm(closePanel);
   else if (state.projOpen && state.screen === "obiettivi") closeProj(); });
 phoneMQ.addEventListener("change", () => render());
-renderBar(); render();
+/* 16 dicembre 2026 (Francesco, dalla Bacheca: «fare refresh su mobile o desktop ti fa rimanere nella pagina corrente») · ricaricare ti lascia dove
+   eri: la faccia, la pagina, la vista, il filtro, l'obiettivo o il progetto aperto, il giorno o la settimana, e a che punto avevi scorso. Vale per
+   ogni ricaricamento (⌘R, tirare giù, una versione nuova, la mezzanotte), non per un'apertura nuova: quella parte dall'inizio come prima.
+   Se guardavi oggi e intanto il giorno è cambiato, resti su oggi e non sulla data di ieri. Le schede aperte non si riaprono.
+   Sta in sessionStorage: vale per questa finestra e sparisce chiudendola */
+const SCORRE = ".scroll,.board,.pcb,.fcols,.pmbody,.hm,.dl";   // i riquadri che scorrono in Goals
+const scrPrendi = () => { const n = {}, out = []; $$("#main").forEach(m => m.querySelectorAll(SCORRE).forEach(el => { const c = el.dataset.col ? "col:" + el.dataset.col : el.classList[0], k = c + "|" + (n[c] = (n[c] || 0) + 1);
+  if (el.id !== "pscroll" && (el.scrollTop > 0 || el.scrollLeft > 0)) out.push([k, el.scrollTop, el.scrollLeft]); })); return out; };
+const scrRimetti = l => { if (!l || !l.length) return; const at = new Map(l.map(x => [x[0], x])), n = {};
+  $$("#main").forEach(m => m.querySelectorAll(SCORRE).forEach(el => { const c = el.dataset.col ? "col:" + el.dataset.col : el.classList[0], x = at.get(c + "|" + (n[c] = (n[c] || 0) + 1)); if (x) { el.scrollTop = x[1]; el.scrollLeft = x[2]; } })); };
+const POSTO = ["screen", "pv", "filter", "gtab", "right", "projOpen", "projMode", "projDay", "pScroll", "pScrollFor", "gdetFor", "gdetScroll", "peekSide", "rview", "showDone", "kPrev", "archFrom", "dueArch", "tl", "calView", "calScreen", "setTab"];
+function postoSegna(){ if (EMBED) return;
+  const p = {g: iso(TD), face: state.face, st: {}, anchor: iso(state.anchor), day: iso(addD(WEEK0, state.day)), scr: state.face === "kai" ? scrPrendi() : [], fin: window.KF && KF.posto ? KF.posto() : null};
+  POSTO.forEach(k => { if (state[k] !== undefined) p.st[k] = state[k]; });
+  if (state.gopen && state.gsel && !String(state.gsel).startsWith("__")) p.gsel = state.gsel;
+  if (state.planScroll > 60) p.st.planScroll = state.planScroll;   // in cima la stagione torna nascosta
+  if (state.tlAuto === false) Object.assign(p.st, {tlFor: state.tlFor, tlHr: state.tlHr, tlAuto: false});
+  if (state.calView === "anno" && state.yrY != null) ["yrFor", "yrFrom", "yrTo", "yrY"].forEach(k => { if (state[k] != null) p.st[k] = state[k]; });
+  try { sessionStorage.setItem("kairos-posto", JSON.stringify(p)); } catch (e) {} }
+function postoRiprendi(){ if (EMBED || params.has("apri")) return null;   // toccata una notifica si apre la sua cosa
+  let p = null; try { const n = performance.getEntriesByType("navigation")[0]; if (!n || n.type !== "reload") return null; p = JSON.parse(sessionStorage.getItem("kairos-posto")); } catch (e) {}
+  if (!p || !p.st || !["kai", "cal", "fin"].includes(p.face)) return null;
+  if (window.KAIROS_APP !== "cal" && window.KAIROS_APP !== "fin") { state.face = p.face; state.turns = p.face === "cal" ? 1 : 0; }
+  Object.assign(state, p.st);
+  if (!["piano", "home", "ripianifica", "scadenze", "obiettivi", "azioni", "revisione", "impostazioni", "profilo"].includes(state.screen) || (!phoneMQ.matches && ["home", "ripianifica"].includes(state.screen))) state.screen = "piano";
+  if (!CVORD.includes(state.calView)) state.calView = phoneMQ.matches ? "giorno" : "settimana";
+  if (state.projOpen && !M(state.projOpen)) state.projOpen = null;   // eliminati altrove nel frattempo
+  if (p.gsel && (G(p.gsel) || J(p.gsel) || C(p.gsel) || M(p.gsel))) { state.gsel = p.gsel; state.gopen = true; }
+  render.inSet = state.screen === "impostazioni" || state.calScreen === "impostazioni";   // resta la scheda delle Impostazioni in cui eri
+  const era = fromIso(p.g), a = fromIso(p.anchor), d = fromIso(p.day), nuovo = !sameD(era, TD);
+  // passata la mezzanotte: chi guardava il periodo di oggi resta sul periodo di oggi
+  const diOggi = sameD(a, era) || nuovo && (state.calView === "settimana" ? sameD(monday(a), monday(era)) : state.calView === "mese" ? a.getFullYear() === era.getFullYear() && a.getMonth() === era.getMonth() : state.calView === "anno" && a.getFullYear() === era.getFullYear());
+  if (diOggi) { if (nuovo) { state.tlAuto = true; state.tlFor = null; } }
+  else { state.anchor = a; syncDay(); }
+  if (state.face !== "cal" && !sameD(d, era) && baseIdx(d) >= 0) state.day = baseIdx(d);   // il giorno della colonna a destra, in Goals
+  if (p.fin && window.KF && KF.posto) KF.posto(p.fin);
+  return p; }
+addEventListener("pagehide", postoSegna);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") postoSegna(); });   // sul telefono, se Android la chiude da dietro, pagehide può non arrivare
+const eraQui = postoRiprendi();
+renderBar(); render(); if (eraQui) scrRimetti(eraQui.scr);
 /* 14 dicembre 2026 (Francesco): toccare una notifica apre la cosa di cui parla. Il service worker (app/build.py, notificationclick)
    passa il tag della notifica: ?apri=<tag> quando l'app si apre col tocco, un messaggio quando era già aperta.
    rem-<id>: un'azione con «Ricordamelo» (si apre l'azione); rem-<id>-<AAAA-MM-GG>: una volta di un promemoria (si apre il promemoria);
